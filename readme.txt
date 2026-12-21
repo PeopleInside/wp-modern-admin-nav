@@ -4,13 +4,18 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.1 =
+* Feature: Enabled **Keep active parent menu open and highlight the current submenu item** (`expand_active_submenu`) by default (including a one-time upgrade migration from <= 1.6.0), so clicking a submenu item keeps its parent menu expanded after the page loads instead of collapsing it. Can still be turned off anytime in Settings -> Admin Moderno.
+* Enhancement: Highlighted the active submenu item (`li.current > a`, `a.current`, `aria-current="page"`, and inside floating flyouts) with bold text, active background, and a left accent bar in both Dark Mode and Light Mode across all 6 color kits.
+* Fix: Fixed the mobile sidebar CSS so an active parent submenu also stays expanded on screens `<= 782px` when the option is enabled.
 
 = 1.6.0 =
 * Enhancement: Added full Dark Mode compatibility for **GDPR-Compliant ReCaptcha for all forms** (`gdpr-compliant-recaptcha-for-all-forms`) — fixing unreadable light-gray message accordion rows, hover/expanded panels, tables, inputs, tabs, and pagination while preserving primary action buttons (`Apply`, `Delete all`).

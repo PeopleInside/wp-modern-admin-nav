@@ -349,6 +349,7 @@ final class Assets {
 			'rememberScroll'    => (bool) $opts['remember_scroll_position'],
 			'expandActive'      => (bool) $opts['expand_active_submenu'],
 			'hoverSubmenus'     => (bool) $opts['enable_hover_submenus'],
+			'smartDarkColorFix' => ! empty( $opts['smart_dark_color_fix'] ),
 			'syncEditor'        => (bool) $opts['sync_editor_iframe'],
 			'darkSurface'       => (string) $opts['dark_surface'],
 			'darkCanvas'        => (string) $opts['dark_canvas'],

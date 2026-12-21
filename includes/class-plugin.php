@@ -45,6 +45,8 @@ final class Plugin {
 		$this->wp_dark_mode->register_hooks();
 
 		if ( is_admin() ) {
+			$this->maybe_migrate_expand_active_submenu();
+			$this->maybe_restore_reduced_motion();
 			$this->settings->register_hooks();
 			$this->assets->register_hooks();
 			$this->admin_page->register_hooks();
@@ -56,6 +58,38 @@ final class Plugin {
 				array( $this, 'add_settings_action_link' )
 			);
 		}
+	}
+
+	/**
+	 * One-time v1.6.1 migration: enable keeping the active parent menu expanded
+	 * on sites upgrading from <= 1.6.0 while respecting any later manual opt-out.
+	 */
+	private function maybe_migrate_expand_active_submenu(): void {
+		if ( get_option( 'man_v161_expand_active_migrated', false ) ) {
+			return;
+		}
+		$stored = get_option( Settings::OPTION_KEY, null );
+		if ( is_array( $stored ) ) {
+			$stored['expand_active_submenu'] = true;
+			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $stored ), false );
+		}
+		update_option( 'man_v161_expand_active_migrated', 1, false );
+	}
+
+	/**
+	 * One-time repair: the settings form had no reduced_motion_respect field,
+	 * so every save stored it as false. Restore the default once.
+	 */
+	private function maybe_restore_reduced_motion(): void {
+		if ( get_option( 'man_reduced_motion_restored', false ) ) {
+			return;
+		}
+		$stored = get_option( Settings::OPTION_KEY, null );
+		if ( is_array( $stored ) ) {
+			$stored['reduced_motion_respect'] = true;
+			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $stored ), false );
+		}
+		update_option( 'man_reduced_motion_restored', 1, false );
 	}
 
 	/**
@@ -246,6 +280,10 @@ final class Plugin {
 
 		if ( ! empty( $opts['expand_active_submenu'] ) ) {
 			$extra[] = 'man-expand-active-submenu';
+		}
+
+		if ( ! empty( $opts['smart_dark_color_fix'] ) ) {
+			$extra[] = 'man-smart-dark-colors';
 		}
 
 		if ( ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] ) ) {

@@ -243,3 +243,6 @@ msgstr ""
 
 msgid "Lower values scroll faster across the top bar (default: 1150ms). Applies to both top bar styles."
 msgstr ""
+
+msgid "Slow down loader animations when the system asks for reduced motion"
+msgstr ""

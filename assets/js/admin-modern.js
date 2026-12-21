@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.6.0 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.6.1 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -403,6 +403,13 @@
       custBtn.setAttribute('aria-pressed', String(resolved === 'dark'));
       custBtn.setAttribute('aria-label', cycleLabel + ' (' + labelText + ')');
       custBtn.setAttribute('title', labelText);
+    }
+
+    const floatBtn = document.querySelector('.man-floating-theme-toggle');
+    if (floatBtn) {
+      floatBtn.setAttribute('aria-pressed', String(resolved === 'dark'));
+      floatBtn.setAttribute('aria-label', cycleLabel + ' (' + labelText + ')');
+      floatBtn.setAttribute('title', labelText + ' — ' + cycleLabel);
     }
   }
 
@@ -1903,6 +1910,14 @@
       const link = document.createElement('a');
       link.setAttribute('role', 'menuitem');
       link.href = origLink.getAttribute('href') || '#';
+      if (
+        origLink.classList.contains('current') ||
+        origLink.getAttribute('aria-current') === 'page' ||
+        origLink.parentElement?.classList.contains('current')
+      ) {
+        link.classList.add('current');
+        link.setAttribute('aria-current', 'page');
+      }
       const clone = origLink.cloneNode(true);
       clone.querySelectorAll('.count-0, .screen-reader-text').forEach((el) => el.remove());
       clone.querySelectorAll('.update-plugins, .awaiting-mod, .theme-count, .plugin-count, .menu-counter').forEach((el) => {
@@ -2679,6 +2694,7 @@
 
   function initDashboardDarkModeFixer() {
     if (!document.body) return;
+    if (isBraveEditorPage()) return;
     const originals = new WeakMap();
     const fixedEls = new Set();
     const boundIframes = new WeakSet();
@@ -2686,9 +2702,10 @@
     let isRunning = false;
     let lastTheme = null;
 
+    const smartColorFix = cfg.smartDarkColorFix !== false;
     const SKIP_TAGS = new Set([
       'IMG', 'SVG', 'PATH', 'CIRCLE', 'RECT', 'LINE', 'POLYGON', 'POLYLINE',
-      'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'INPUT', 'SELECT', 'TEXTAREA',
+      'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'SELECT', 'TEXTAREA',
       'OPTION', 'STYLE', 'SCRIPT', 'NOSCRIPT', 'BR', 'HR', 'OBJECT', 'EMBED',
     ]);
     const SKIP_SELECTOR = [
@@ -2715,6 +2732,7 @@
       '.block-editor-writing-flow',
       '#customize-preview',
       '.man-customizer-theme-toggle',
+      '.man-floating-theme-toggle',
       '.customize-controls-close',
       '.devices',
       '#adminmenumain',
@@ -2755,7 +2773,11 @@
       'blockquote', 'fieldset', 'ul', 'ol', 'strong', 'small', 'label',
       'code', 'pre', 'dt', 'dd', 'em', 'b', 'i', 'caption', 'legend',
       'summary', 'details', 'output', 'time', 'mark',
-    ].join(', ');
+    ].concat(
+      smartColorFix
+        ? ['input[type="text"]', 'input:not([type])', 'input[type="search"]', 'input[type="url"]', 'input[type="email"]', 'input[type="number"]']
+        : []
+    ).join(', ');
     const SYNC_VAR_NAMES = [
       '--man-canvas', '--man-surface', '--man-surface-subtle',
       '--man-border', '--man-text', '--man-text-muted',
@@ -2982,6 +3004,13 @@
           el.classList.contains('button-link-delete'));
       if (isCoreOrEditorButton) return;
 
+      const isTextInput = el.tagName === 'INPUT';
+      if (isTextInput) {
+        if (!smartColorFix) return;
+        const inputType = (el.getAttribute('type') || 'text').toLowerCase();
+        if (!['text', 'search', 'url', 'email', 'number'].includes(inputType)) return;
+      }
+
       const cs = window.getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
       // Skip fullscreen fixed overlays unless explicitly scanning a floating portal popover/menu.
@@ -3028,17 +3057,22 @@
           el.setAttribute('data-man-dark-fix', 'surface');
           fixedEls.add(el);
           bgDarkened = true;
-        } else if (bgIsOpaque && lum >= 0.56 && spread > 26 && el.tagName !== 'BUTTON') {
+        } else if (smartColorFix && bgIsOpaque && lum >= 0.50 && spread > 26 && el.tagName !== 'BUTTON') {
           saveOriginal(el);
           const hsl = rgbToHsl(bg.r, bg.g, bg.b);
-          const sat = Math.round(Math.max(0.32, Math.min(0.62, hsl.s)) * 100);
+          const sat = Math.round(Math.max(0.28, Math.min(0.40, hsl.s)) * 100);
+          const borderSat = Math.max(20, sat - 6);
           const tintedBg = preserveAlpha
             ? 'hsla(' + hsl.h + ', ' + sat + '%, 17%, ' + bg.a.toFixed(3) + ')'
             : 'hsl(' + hsl.h + ', ' + sat + '%, 17%)';
           el.style.setProperty('background-color', tintedBg, 'important');
-          darkenNeutralBorders(el, cs);
-          if (fg && luminance(fg) < 0.35) {
-            el.style.setProperty('color', 'hsl(' + hsl.h + ', ' + Math.min(85, sat + 18) + '%, 78%)', 'important');
+          el.style.setProperty('border-color', 'hsl(' + hsl.h + ', ' + borderSat + '%, 28%)', 'important');
+          if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) {
+            el.style.setProperty('background-image', 'none', 'important');
+          }
+          const fgSat = Math.min(68, sat + 24);
+          if (isTextInput || !fg || luminance(fg) < 0.45 || contrastRatio(fg, { r: 30, g: 42, b: 36, a: 1 }) < 4.5) {
+            el.style.setProperty('color', 'hsl(' + hsl.h + ', ' + fgSat + '%, 82%)', 'important');
             tintedTextApplied = true;
           }
           el.setAttribute('data-man-dark-fix', 'tint');
@@ -3047,6 +3081,7 @@
         }
       }
 
+      if (isTextInput) return;
       if (tintedTextApplied || !fg || !hasDirectText(el)) return;
 
       const effectiveBg = bgDarkened
@@ -3068,6 +3103,17 @@
           el.style.setProperty('color', targetColor, 'important');
           el.setAttribute('data-man-contrast-fix', isLinkLike(el) ? 'link-dark' : 'text-dark');
           fixedEls.add(el);
+        } else if (smartColorFix && bgLum < 0.25 && fgLum >= 0.25) {
+          const fgSpread = Math.max(effectiveFg.r, effectiveFg.g, effectiveFg.b) - Math.min(effectiveFg.r, effectiveFg.g, effectiveFg.b);
+          if (fgSpread > 140) {
+            const fgHsl = rgbToHsl(effectiveFg.r, effectiveFg.g, effectiveFg.b);
+            if (fgHsl.s > 0.72) {
+              saveOriginal(el);
+              el.style.setProperty('color', 'hsl(' + fgHsl.h + ', 60%, 74%)', 'important');
+              el.setAttribute('data-man-contrast-fix', 'soft-neon-text');
+              fixedEls.add(el);
+            }
+          }
         } else if (bgLum > 0.65 && fgLum > 0.65 && ratio < 3.5) {
           saveOriginal(el);
           el.style.setProperty('color', '#1e2128', 'important');
@@ -3875,10 +3921,571 @@
     bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
+  function initSidebarOverlapFix() {
+    if (!document.body) return;
+    if (
+      document.body.classList.contains('block-editor-page') ||
+      document.body.classList.contains('site-editor-php') ||
+      document.body.classList.contains('wp-customizer') ||
+      isBraveEditorPage()
+    ) {
+      return;
+    }
+
+    const menuWrap = document.getElementById('adminmenuwrap');
+    if (!menuWrap) return;
+
+    const originals = new WeakMap();
+    const adjusted = new Set();
+    let timer = null;
+
+    const save = (el) => {
+      if (originals.has(el)) return;
+      originals.set(el, {
+        left: el.style.getPropertyValue('left'),
+        leftPrio: el.style.getPropertyPriority('left'),
+        width: el.style.getPropertyValue('width'),
+        widthPrio: el.style.getPropertyPriority('width'),
+        maxWidth: el.style.getPropertyValue('max-width'),
+        maxWidthPrio: el.style.getPropertyPriority('max-width'),
+        marginLeft: el.style.getPropertyValue('margin-left'),
+        marginLeftPrio: el.style.getPropertyPriority('margin-left'),
+      });
+    };
+
+    const restoreAll = () => {
+      adjusted.forEach((el) => {
+        const orig = originals.get(el);
+        if (orig) {
+          const restore = (prop, val, prio) => {
+            if (val) el.style.setProperty(prop, val, prio);
+            else el.style.removeProperty(prop);
+          };
+          restore('left', orig.left, orig.leftPrio);
+          restore('width', orig.width, orig.widthPrio);
+          restore('max-width', orig.maxWidth, orig.maxWidthPrio);
+          restore('margin-left', orig.marginLeft, orig.marginLeftPrio);
+        }
+        el.removeAttribute('data-man-sidebar-offset');
+      });
+      adjusted.clear();
+    };
+
+    const SKIP_OVERLAP = [
+      '#adminmenumain', '#adminmenuback', '#adminmenuwrap', '#adminmenu',
+      '#wpadminbar', '#wpfooter', '.man-floating-submenu',
+      '.man-floating-theme-toggle',
+      '.man-loader-overlay', '.man-loader-topbar', '.man-settings-wrap',
+      '.media-modal', '.media-modal-backdrop', '.components-modal__frame',
+      '.components-popover', '#TB_window', '.ui-dialog',
+      '[role="dialog"]', '[aria-modal="true"]', 'dialog',
+      '[class*="overlay"]', '[class*="backdrop"]', '[class*="modal"]',
+    ].join(', ');
+
+    const run = () => {
+      restoreAll();
+      if (window.innerWidth < 783) return;
+      const menuCs = window.getComputedStyle(menuWrap);
+      if (menuCs.display === 'none' || menuCs.visibility === 'hidden') return;
+      const menuRect = menuWrap.getBoundingClientRect();
+      if (menuRect.width < 20 || menuRect.right <= 20 || menuRect.left > 10) return;
+
+      const sidebarRight = Math.round(menuRect.right);
+      const isFolded = document.body.classList.contains('folded');
+      const offsetVar = isFolded ? 'var(--man-sidebar-folded)' : 'var(--man-sidebar-width)';
+
+      const wpContent = document.getElementById('wpcontent');
+      const candidates = new Set();
+      if (wpContent) {
+        wpContent.querySelectorAll('header, [class*="header"], [class*="banner"], [class*="topbar"], [class*="navbar"], [id*="header"]').forEach((el) => candidates.add(el));
+        wpContent.querySelectorAll('#wpbody-content > *, #wpbody-content > * > *').forEach((el) => candidates.add(el));
+      }
+      document.querySelectorAll('#wpwrap > *, body > div').forEach((el) => {
+        if (window.getComputedStyle(el).position === 'fixed') candidates.add(el);
+      });
+
+      candidates.forEach((el) => {
+        if (!el || el.nodeType !== 1) return;
+        if (el.closest(SKIP_OVERLAP)) return;
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 200 || rect.height < 24 || rect.height > window.innerHeight * 0.45) return;
+        if (rect.left >= sidebarRight - 1 || rect.right <= 0) return;
+
+        if (cs.position === 'fixed' || cs.position === 'absolute') {
+          if (rect.left < 0) return;
+          const op = el.offsetParent;
+          const isViewportAnchored =
+            cs.position === 'fixed' ||
+            !op ||
+            op === document.body ||
+            op === document.documentElement ||
+            op.id === 'wpwrap';
+          // Shift hardcoded WP-core sidebar offsets (e.g. left: 160px / 36px) to the real sidebar edge.
+          if (isViewportAnchored && (cs.position === 'fixed' || (rect.left >= 24 && rect.left <= 180))) {
+            save(el);
+            el.style.setProperty('left', offsetVar, 'important');
+            if (cs.right === 'auto' || cs.width.includes('calc') || rect.right > window.innerWidth - 2) {
+              el.style.setProperty('width', 'calc(100% - ' + offsetVar + ')', 'important');
+            }
+            el.style.setProperty('max-width', 'calc(100% - ' + offsetVar + ')', 'important');
+            el.setAttribute('data-man-sidebar-offset', 'fixed');
+            adjusted.add(el);
+          }
+        } else {
+          const ml = parseFloat(cs.marginLeft) || 0;
+          if (ml < -2 && rect.left >= sidebarRight - 120) {
+            save(el);
+            el.style.setProperty('margin-left', '0px', 'important');
+            el.setAttribute('data-man-sidebar-offset', 'margin');
+            adjusted.add(el);
+          }
+        }
+      });
+    };
+
+    const schedule = (delay = 80) => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(run, delay);
+    };
+
+    run();
+    window.addEventListener('load', () => schedule(50), { once: true });
+    window.addEventListener('resize', () => schedule(80), { passive: true });
+    const bodyObs = new MutationObserver(() => schedule(60));
+    bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const rootObs = new MutationObserver(() => schedule(80));
+    rootObs.observe(root, { attributes: true, attributeFilter: ['style'] });
+    const contentObs = new MutationObserver((mutations) => {
+      for (let i = 0; i < mutations.length; i += 1) {
+        if (mutations[i].addedNodes.length > 0) {
+          schedule(120);
+          return;
+        }
+      }
+    });
+    const observeRoot = document.getElementById('wpbody-content') || document.body;
+    contentObs.observe(observeRoot, { childList: true, subtree: true });
+  }
+
+  function isBravePopupPage() {
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      const page = (params.get('page') || '').toLowerCase();
+      if (page.startsWith('bravepop')) return true;
+    } catch (_err) {}
+    return Boolean(
+      document.querySelector('[id*="bravepop"], [id*="brave_editor"], [class*="bravepop"], [class*="brave_editor"]')
+    );
+  }
+
+  function isBraveEditorPage() {
+    if (!isBravePopupPage()) return false;
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      if (params.has('id') || params.has('popup') || params.has('template')) return true;
+    } catch (_err) {}
+    if (document.querySelector('#bravepop_editor, .bravepopup_editor, .brave_editor, [id*="bravepop"][id*="editor"]')) {
+      return true;
+    }
+    const bar = document.getElementById('wpadminbar');
+    if (!bar) return true;
+    const cs = window.getComputedStyle(bar);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || bar.getBoundingClientRect().height < 10) {
+      return true;
+    }
+    return false;
+  }
+
+  function initBraveDarkModeFix() {
+    if (!document.body || !isBravePopupPage()) return;
+
+    const originals = new WeakMap();
+    const fixedEls = new Set();
+    let timer = null;
+    let isRunning = false;
+    let lastTheme = null;
+
+    const SKIP_TAGS = new Set([
+      'IMG', 'SVG', 'PATH', 'CIRCLE', 'RECT', 'LINE', 'POLYGON', 'POLYLINE',
+      'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'STYLE', 'SCRIPT', 'NOSCRIPT',
+      'BR', 'HR', 'OBJECT', 'EMBED', 'OPTION',
+    ]);
+    const SKIP_SELECTOR = [
+      '.man-floating-theme-toggle',
+      '.man-preserve-color',
+      '.man-loader-overlay',
+      '.man-loader-topbar',
+      '.man-loader-close',
+      '.wp-dark-mode-ignore',
+      '.wp-color-result',
+      '.wp-picker-container',
+      '.components-color-picker',
+      '.sketch-picker',
+      '.chrome-picker',
+      '.twitter-picker',
+      '.hue-horizontal',
+      '.saturation-white',
+      '.CodeMirror',
+      '.cm-editor',
+      '.ace_editor',
+      '[class*="brave_popup"]',
+      '[id^="brave_popup"]',
+      '[class*="brave_element"]',
+      '[id^="brave_element"]',
+      '[class*="popup_inner"]',
+      '[class*="popup__inner"]',
+      '[class*="popup_preview"]',
+      '[class*="step__popup"]',
+      '[data-element]',
+      '[data-element-id]',
+    ].join(', ');
+
+    const parseRgba = (str) => {
+      if (!str || str === 'transparent') return null;
+      const comma = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+      const space = !comma
+        ? str.match(/rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i)
+        : null;
+      const m = comma || space;
+      if (!m) return null;
+      let a = 1;
+      if (m[4] !== undefined) {
+        a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+      }
+      return {
+        r: Math.min(255, Math.max(0, parseFloat(m[1]))),
+        g: Math.min(255, Math.max(0, parseFloat(m[2]))),
+        b: Math.min(255, Math.max(0, parseFloat(m[3]))),
+        a: Math.min(1, Math.max(0, Number.isFinite(a) ? a : 1)),
+      };
+    };
+
+    const luminance = (c) => {
+      const ch = (v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+    };
+
+    const spreadOf = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+
+    const hasDirectText = (el) => {
+      for (let n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim().length > 0) return true;
+      }
+      return false;
+    };
+
+    const isToggleKnob = (el, cs, rect) => {
+      if (rect.width > 28 || rect.height > 28 || rect.width < 6 || rect.height < 6) return false;
+      const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      const bg = parseRgba(cs.backgroundColor);
+      return rad >= Math.min(rect.width, rect.height) * 0.4 && bg && bg.a >= 0.8 && luminance(bg) >= 0.8 && spreadOf(bg) <= 20;
+    };
+
+    const save = (el) => {
+      if (originals.has(el)) return;
+      originals.set(el, {
+        bg: el.style.getPropertyValue('background-color'),
+        bgPrio: el.style.getPropertyPriority('background-color'),
+        color: el.style.getPropertyValue('color'),
+        colorPrio: el.style.getPropertyPriority('color'),
+        bt: el.style.getPropertyValue('border-top-color'),
+        btPrio: el.style.getPropertyPriority('border-top-color'),
+        br: el.style.getPropertyValue('border-right-color'),
+        brPrio: el.style.getPropertyPriority('border-right-color'),
+        bb: el.style.getPropertyValue('border-bottom-color'),
+        bbPrio: el.style.getPropertyPriority('border-bottom-color'),
+        bl: el.style.getPropertyValue('border-left-color'),
+        blPrio: el.style.getPropertyPriority('border-left-color'),
+      });
+    };
+
+    const restoreAll = () => {
+      fixedEls.forEach((el) => {
+        const orig = originals.get(el);
+        if (orig) {
+          const set = (p, v, pr) => {
+            if (v) el.style.setProperty(p, v, pr);
+            else el.style.removeProperty(p);
+          };
+          set('background-color', orig.bg, orig.bgPrio);
+          set('color', orig.color, orig.colorPrio);
+          set('border-top-color', orig.bt, orig.btPrio);
+          set('border-right-color', orig.br, orig.brPrio);
+          set('border-bottom-color', orig.bb, orig.bbPrio);
+          set('border-left-color', orig.bl, orig.blPrio);
+        }
+        el.removeAttribute('data-man-brave-fix');
+      });
+      fixedEls.clear();
+    };
+
+    const darkenBorders = (el, cs) => {
+      const sides = [
+        ['border-top-color', cs.borderTopWidth, cs.borderTopColor],
+        ['border-right-color', cs.borderRightWidth, cs.borderRightColor],
+        ['border-bottom-color', cs.borderBottomWidth, cs.borderBottomColor],
+        ['border-left-color', cs.borderLeftWidth, cs.borderLeftColor],
+      ];
+      sides.forEach(([prop, wStr, cStr]) => {
+        if ((parseFloat(wStr) || 0) <= 0) return;
+        const c = parseRgba(cStr);
+        if (!c || c.a <= 0.05 || spreadOf(c) > 26) return;
+        if (luminance(c) >= 0.35) {
+          save(el);
+          el.style.setProperty(prop, 'var(--man-border)', 'important');
+          fixedEls.add(el);
+        }
+      });
+    };
+
+    const styleChromeElement = (el, isSurfaceContainer) => {
+      if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName)) return;
+      if (el.closest(SKIP_SELECTOR)) return;
+      const cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      if (isToggleKnob(el, cs, rect)) return;
+
+      const bg = parseRgba(cs.backgroundColor);
+      const isInput = el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA';
+      if (bg && bg.a >= 0.45) {
+        const lum = luminance(bg);
+        const spread = spreadOf(bg);
+        if (lum >= 0.65 && spread <= 24) {
+          save(el);
+          el.style.setProperty(
+            'background-color',
+            isInput ? 'var(--man-surface-subtle)' : (isSurfaceContainer ? 'var(--man-surface)' : 'var(--man-surface-subtle)'),
+            'important'
+          );
+          el.setAttribute('data-man-brave-fix', isInput ? 'input' : 'surface');
+          fixedEls.add(el);
+        } else if (spread > 26) {
+          // Keep vivid buttons/badges (e.g. SAVE button) and their text intact.
+          return;
+        }
+      }
+
+      darkenBorders(el, cs);
+
+      if (isInput || hasDirectText(el)) {
+        const fg = parseRgba(cs.color);
+        if (fg && fg.a >= 0.35) {
+          const fgLum = luminance(fg);
+          const fgSpread = spreadOf(fg);
+          // Only lift dark neutral text on darkened chrome — preserve accent/vivid text like Upgrade links.
+          if (fgLum < 0.42 && fgSpread <= 26) {
+            save(el);
+            el.style.setProperty('color', fgLum > 0.16 ? 'var(--man-text-muted)' : 'var(--man-text)', 'important');
+            el.setAttribute('data-man-brave-fix', el.getAttribute('data-man-brave-fix') || 'text');
+            fixedEls.add(el);
+          }
+        }
+      }
+    };
+
+    const getTheme = () => {
+      const attr = root.getAttribute('data-man-theme');
+      if (attr === 'dark' || attr === 'light') return attr;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    };
+
+    const scan = () => {
+      if (isRunning) return;
+      const active = isBraveEditorPage();
+      document.body.classList.toggle('man-brave-editor', active);
+      const theme = getTheme();
+
+      if (!active || theme !== 'dark') {
+        if (lastTheme === 'dark' || !active) restoreAll();
+        lastTheme = theme;
+        return;
+      }
+
+      if (lastTheme !== 'dark') restoreAll();
+      lastTheme = theme;
+      isRunning = true;
+
+      try {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const all = document.body.querySelectorAll('div, section, header, aside, nav, main');
+        const chromeRoots = new Set();
+
+        all.forEach((el) => {
+          if (el.nodeType !== 1 || el.closest(SKIP_SELECTOR)) return;
+          const cs = window.getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') return;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 36 || rect.height < 28) return;
+
+          // 1. Top editor header bar
+          const isTopBar = rect.top <= 10 && rect.height >= 36 && rect.height <= 96 && rect.width >= vw * 0.65;
+          // 2. Right settings inspector panel
+          const isRightPanel = rect.right >= vw - 12 && rect.width >= 180 && rect.width <= 480 && rect.height >= vh * 0.45 && rect.left >= vw * 0.5;
+          // 3. Left vertical toolbar
+          const isLeftBar = rect.left <= 12 && rect.width >= 36 && rect.width <= 260 && rect.height >= vh * 0.45;
+          // 4. Outer workspace backdrop / blank desktop stage box (do NOT recurse into inner popup widgets!)
+          const isLargeStage = rect.width >= vw * 0.42 && rect.height >= vh * 0.45;
+
+          if (isTopBar || isRightPanel || isLeftBar) {
+            chromeRoots.add(el);
+            styleChromeElement(el, true);
+          } else if (isLargeStage) {
+            const bg = parseRgba(cs.backgroundColor);
+            const hasBgImg = cs.backgroundImage && cs.backgroundImage !== 'none';
+            if (bg && bg.a >= 0.45 && !hasBgImg && luminance(bg) >= 0.72 && spreadOf(bg) <= 22) {
+              save(el);
+              const isFullBackdrop = rect.width >= vw * 0.78 && rect.height >= vh * 0.72;
+              el.style.setProperty('background-color', isFullBackdrop ? 'var(--man-canvas)' : 'var(--man-surface-subtle)', 'important');
+              el.setAttribute('data-man-brave-fix', 'canvas');
+              fixedEls.add(el);
+            }
+            darkenBorders(el, cs);
+          }
+        });
+
+        chromeRoots.forEach((panel) => {
+          panel.querySelectorAll('div, section, header, nav, ul, li, span, p, label, button, a, input, select, textarea, h1, h2, h3, h4, strong, small').forEach((child) => {
+            styleChromeElement(child, false);
+          });
+        });
+      } finally {
+        isRunning = false;
+      }
+    };
+
+    const schedule = (delay = 90) => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(scan, delay);
+    };
+
+    scan();
+    window.addEventListener('load', () => schedule(60), { once: true });
+    window.addEventListener('resize', () => schedule(100), { passive: true });
+    const themeObs = new MutationObserver(() => schedule(20));
+    themeObs.observe(root, { attributes: true, attributeFilter: ['data-man-theme'] });
+    const domObs = new MutationObserver((mutations) => {
+      if (isRunning) return;
+      for (let i = 0; i < mutations.length; i += 1) {
+        if (mutations[i].addedNodes.length > 0) {
+          schedule(140);
+          return;
+        }
+      }
+    });
+    domObs.observe(document.body, { childList: true, subtree: true });
+    window.setTimeout(() => schedule(50), 900);
+    window.setTimeout(() => schedule(50), 2200);
+  }
+
+  function initFloatingThemeToggle() {
+    if (!document.body || cfg.enableAdminBarToggle === false) return;
+    if (window.self !== window.top) return;
+    if (
+      cfg.isCustomizer ||
+      document.body.classList.contains('wp-customizer') ||
+      document.body.classList.contains('block-editor-page') ||
+      document.body.classList.contains('site-editor-php')
+    ) {
+      return;
+    }
+    if (document.querySelector('.man-floating-theme-toggle')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.hidden = true;
+    btn.className = 'man-floating-theme-toggle man-preserve-color wp-dark-mode-ignore';
+    btn.innerHTML =
+      '<svg class="man-icon-system" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>' +
+      '</svg>' +
+      '<svg class="man-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>' +
+      '</svg>' +
+      '<svg class="man-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="4"/>' +
+        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' +
+      '</svg>';
+
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      lastUserToggleAt = Date.now();
+      const cur = root.getAttribute('data-man-mode') || readStoredMode();
+      const next = cur === 'system' ? 'light' : cur === 'light' ? 'dark' : 'system';
+      applyTheme(next, { persist: true, notifyWpdm: true, forceWpdmSync: true });
+    });
+
+    document.body.appendChild(btn);
+
+    let timer = null;
+    const isAdminBarVisible = () => {
+      const bar = document.getElementById('wpadminbar');
+      if (!bar) return false;
+      const cs = window.getComputedStyle(bar);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+      const rect = bar.getBoundingClientRect();
+      if (rect.height < 12 || rect.bottom <= 0) return false;
+      if (typeof document.elementFromPoint === 'function') {
+        const hit = document.elementFromPoint(Math.min(window.innerWidth - 20, Math.round(window.innerWidth / 2)), Math.max(4, Math.round(rect.top + rect.height / 2)));
+        if (hit && !bar.contains(hit)) {
+          if (hit.closest('.man-loader-overlay, .media-modal, .media-modal-backdrop, .components-modal__screen-overlay, [role="dialog"], [aria-modal="true"]')) {
+            return true;
+          }
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const sync = () => {
+      const show = isBraveEditorPage() || !isAdminBarVisible();
+      btn.hidden = !show;
+      if (!show) return;
+
+      const vh = window.innerHeight;
+      let leftOffset = 16;
+      const sideCandidates = document.body.querySelectorAll('div, aside, nav, section');
+      for (let i = 0; i < sideCandidates.length; i += 1) {
+        const el = sideCandidates[i];
+        if (el === btn || el.id === 'adminmenuwrap' || el.closest('#adminmenumain')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.left <= 10 && r.width >= 32 && r.width <= 96 && r.height >= vh * 0.5 && r.top <= 120) {
+          leftOffset = Math.max(leftOffset, Math.round(r.right) + 12);
+        }
+      }
+      btn.style.setProperty('--man-float-toggle-left', leftOffset + 'px');
+
+      const curMode = root.getAttribute('data-man-mode') || readStoredMode();
+      updateToggleUI(curMode, resolveTheme(curMode));
+    };
+
+    const schedule = (delay = 100) => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(sync, delay);
+    };
+
+    sync();
+    window.addEventListener('load', () => schedule(80), { once: true });
+    window.addEventListener('resize', () => schedule(100), { passive: true });
+    const domObs = new MutationObserver(() => schedule(180));
+    domObs.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
+    window.setTimeout(() => schedule(80), 900);
+    window.setTimeout(() => schedule(80), 2200);
+  }
+
   function boot() {
     initThemeSync();
     initCustomizerThemeToggle();
     initGutenbergTopOffset();
+    initSidebarOverlapFix();
     initLogoMediaPicker();
     initGutenbergLogoWatcher();
     initSidebarSearch();
@@ -3889,7 +4496,9 @@
     initCollapseButton();
     initResponsiveTableWrappers();
     initRuntimeDarkModeConflictCheck();
+    initBraveDarkModeFix();
     initDashboardDarkModeFixer();
+    initFloatingThemeToggle();
     initActionLoader();
   }
 

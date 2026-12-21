@@ -671,6 +671,25 @@ final class Admin_Page {
 								</div>
 							</td>
 						</tr>
+						<tr>
+							<th scope="row"><?php echo esc_html( I18n::t( '"View site" link' ) ); ?></th>
+							<td>
+								<?php $this->render_feature_checkbox( $key, 'custom_logo_show_view_site', I18n::t( 'Show "View site" link next to the top-left logo' ), ! empty( $opts['custom_logo_show_view_site'] ), ! empty( $defaults['custom_logo_show_view_site'] ) ); ?>
+								<p class="description"><?php echo esc_html( I18n::t( 'Restores quick access to your public site when the custom logo replaces the site name.' ) ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="man-custom-logo-view-site-target"><?php echo esc_html( I18n::t( 'Open "View site" in' ) ); ?></label></th>
+							<td>
+								<div class="man-inline-field">
+									<select id="man-custom-logo-view-site-target" name="<?php echo esc_attr( $key ); ?>[custom_logo_view_site_target]" data-field="custom_logo_view_site_target" data-default="<?php echo esc_attr( (string) $defaults['custom_logo_view_site_target'] ); ?>">
+										<option value="same" <?php selected( $opts['custom_logo_view_site_target'] ?? 'same', 'same' ); ?>><?php echo esc_html( I18n::t( 'Same window' ) ); ?></option>
+										<option value="new_tab" <?php selected( $opts['custom_logo_view_site_target'] ?? 'same', 'new_tab' ); ?>><?php echo esc_html( I18n::t( 'New tab' ) ); ?></option>
+									</select>
+									<?php $this->render_reset_icon_button( 'custom_logo_view_site_target', (string) $defaults['custom_logo_view_site_target'], I18n::t( 'Open "View site" in' ), ( $opts['custom_logo_view_site_target'] ?? 'same' ) === $defaults['custom_logo_view_site_target'] ); ?>
+								</div>
+							</td>
+						</tr>
 					</tbody>
 				</table>
 
@@ -885,7 +904,6 @@ final class Admin_Page {
 									$this->render_feature_checkbox( $key, 'loader_on_navigation', I18n::t( 'Show on page navigation (menus and internal admin links)' ), ! empty( $opts['loader_on_navigation'] ), ! empty( $defaults['loader_on_navigation'] ) );
 									$this->render_feature_checkbox( $key, 'loader_on_actions', I18n::t( 'Show on buttons and plugin actions (Save, Update, Activate, Deactivate, Delete)' ), ! empty( $opts['loader_on_actions'] ), ! empty( $defaults['loader_on_actions'] ) );
 									$this->render_feature_checkbox( $key, 'loader_show_label', I18n::t( 'Show contextual status label inside loader' ), ! empty( $opts['loader_show_label'] ), ! empty( $defaults['loader_show_label'] ) );
-									$this->render_feature_checkbox( $key, 'reduced_motion_respect', I18n::t( 'Slow down loader animations when the system asks for reduced motion' ), ! empty( $opts['reduced_motion_respect'] ), ! empty( $defaults['reduced_motion_respect'] ) );
 									?>
 								</td>
 							</tr>

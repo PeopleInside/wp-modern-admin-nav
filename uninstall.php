@@ -21,7 +21,6 @@ $man_cleanup_site = static function (): void {
 	if ( is_array( $man_opts ) && ! empty( $man_opts['delete_data_on_uninstall'] ) ) {
 		delete_option( 'man_settings' );
 		delete_option( 'man_v161_expand_active_migrated' );
-		delete_option( 'man_reduced_motion_restored' );
 		delete_metadata( 'user', 0, 'man_theme_preference', '', true );
 		delete_metadata( 'user', 0, 'man_dismissed_conflict_sig', '', true );
 	}

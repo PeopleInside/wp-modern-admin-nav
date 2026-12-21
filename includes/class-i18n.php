@@ -179,6 +179,8 @@ final class I18n {
 		'Never (hide close button)'                                                  => 'Mai (nascondi pulsante di chiusura)',
 		'If loading takes longer than this delay, a close (×) button appears so you can dismiss it manually.' => 'Se il caricamento rimane attivo oltre questo tempo, compare una × per chiuderlo manualmente.',
 		'Close loader'                                                               => 'Chiudi loader',
+		'Scroll admin bar left'                                                      => 'Scorri barra admin a sinistra',
+		'Scroll admin bar right'                                                     => 'Scorri barra admin a destra',
 	);
 
 	public static function is_italian(): bool {

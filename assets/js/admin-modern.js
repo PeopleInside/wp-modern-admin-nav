@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.5.4 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.5.6 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -1988,6 +1988,304 @@
     }
   }
 
+  function initMobileAdminBarScroll() {
+    const adminBar = document.getElementById('wpadminbar');
+    if (!adminBar) return;
+    const quicklinks = adminBar.querySelector('.quicklinks');
+    if (!quicklinks || adminBar.dataset.manScrollInit === '1') return;
+    adminBar.dataset.manScrollInit = '1';
+
+    const createHelper = (tag, className, attrs = {}) => {
+      const el = document.createElement(tag);
+      el.className = className + ' man-preserve-color wp-dark-mode-ignore';
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    };
+
+    const createChevronSvg = (direction) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '14');
+      svg.setAttribute('height', '14');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', direction === 'left' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6');
+      svg.appendChild(path);
+      return svg;
+    };
+
+    const fadeLeft = createHelper('div', 'man-adminbar-fade man-adminbar-fade-left', { 'aria-hidden': 'true' });
+    const fadeRight = createHelper('div', 'man-adminbar-fade man-adminbar-fade-right', { 'aria-hidden': 'true' });
+
+    const leftLabel = i18n.scrollBarLeft || 'Scroll admin bar left';
+    const rightLabel = i18n.scrollBarRight || 'Scroll admin bar right';
+    const prevBtn = createHelper('button', 'man-adminbar-scroll-btn man-adminbar-scroll-prev', {
+      type: 'button',
+      'aria-label': leftLabel,
+      title: leftLabel,
+    });
+    prevBtn.appendChild(createChevronSvg('left'));
+
+    const nextBtn = createHelper('button', 'man-adminbar-scroll-btn man-adminbar-scroll-next', {
+      type: 'button',
+      'aria-label': rightLabel,
+      title: rightLabel,
+    });
+    nextBtn.appendChild(createChevronSvg('right'));
+
+    const progressTrack = createHelper('div', 'man-adminbar-progress', { 'aria-hidden': 'true' });
+    const progressThumb = createHelper('div', 'man-adminbar-progress-thumb', { 'aria-hidden': 'true' });
+    progressTrack.appendChild(progressThumb);
+
+    adminBar.appendChild(fadeLeft);
+    adminBar.appendChild(fadeRight);
+    adminBar.appendChild(prevBtn);
+    adminBar.appendChild(nextBtn);
+    adminBar.appendChild(progressTrack);
+
+    const isMobile = () => window.innerWidth <= 782;
+    let rafId = 0;
+
+    const getScrollMetrics = () => {
+      const maxScroll = Math.max(0, quicklinks.scrollWidth - quicklinks.clientWidth);
+      const isRtl = window.getComputedStyle(quicklinks).direction === 'rtl';
+      const rawLeft = quicklinks.scrollLeft;
+      const offset = isRtl ? Math.min(maxScroll, Math.abs(rawLeft)) : Math.max(0, Math.min(maxScroll, rawLeft));
+      return { maxScroll, offset, isRtl };
+    };
+
+    const updateScrollState = () => {
+      rafId = 0;
+      if (!isMobile()) {
+        adminBar.classList.remove('is-overflowing', 'is-scrolled-left');
+        fadeLeft.classList.remove('is-visible');
+        fadeRight.classList.remove('is-visible');
+        prevBtn.classList.remove('is-visible');
+        nextBtn.classList.remove('is-visible');
+        return;
+      }
+
+      const { maxScroll, offset } = getScrollMetrics();
+      const overflowing = maxScroll > 2;
+      const canScrollLeft = overflowing && offset > 2;
+      const canScrollRight = overflowing && offset < maxScroll - 2;
+
+      adminBar.classList.toggle('is-overflowing', overflowing);
+      adminBar.classList.toggle('is-scrolled-left', canScrollLeft);
+      fadeLeft.classList.toggle('is-visible', canScrollLeft);
+      prevBtn.classList.toggle('is-visible', canScrollLeft);
+      fadeRight.classList.toggle('is-visible', canScrollRight);
+      nextBtn.classList.toggle('is-visible', canScrollRight);
+
+      if (overflowing) {
+        const trackW = progressTrack.clientWidth || Math.max(1, quicklinks.clientWidth - 46);
+        const visibleRatio = Math.max(0.16, Math.min(1, quicklinks.clientWidth / Math.max(1, quicklinks.scrollWidth)));
+        const thumbW = Math.round(trackW * visibleRatio);
+        const ratio = maxScroll > 0 ? offset / maxScroll : 0;
+        const maxShift = Math.max(0, trackW - thumbW);
+        progressThumb.style.width = thumbW + 'px';
+        progressThumb.style.transform = 'translateX(' + Math.round(ratio * maxShift) + 'px)';
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScrollState);
+    };
+
+    const scrollByStep = (direction) => {
+      const step = Math.max(140, Math.round(quicklinks.clientWidth * 0.65));
+      const { isRtl } = getScrollMetrics();
+      const delta = direction === 'left' ? -step : step;
+      quicklinks.scrollBy({
+        left: isRtl ? -delta : delta,
+        behavior: 'smooth',
+      });
+    };
+
+    prevBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMobileSubmenus();
+      scrollByStep('left');
+    });
+
+    nextBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMobileSubmenus();
+      scrollByStep('right');
+    });
+
+    // Convert vertical mouse wheel to smooth horizontal scroll on narrow screens.
+    adminBar.addEventListener('wheel', (event) => {
+      if (!isMobile()) return;
+      if (event.target && event.target.closest && event.target.closest('.ab-sub-wrapper')) return;
+      const { maxScroll } = getScrollMetrics();
+      if (maxScroll <= 2) return;
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        event.preventDefault();
+        if (typeof quicklinks.scrollBy === 'function') {
+          quicklinks.scrollBy({ left: event.deltaY, behavior: 'auto' });
+        } else {
+          quicklinks.scrollLeft += event.deltaY;
+        }
+      }
+    }, { passive: false });
+
+    // Mobile submenu floating positioning so dropdowns escape overflow-x clipping.
+    const topLevelSelector = '#wp-admin-bar-root-default > li.menupop, #wp-admin-bar-top-secondary > li.menupop';
+
+    const resetSubmenuPosition = (sub) => {
+      if (!sub) return;
+      sub.style.removeProperty('left');
+      sub.style.removeProperty('right');
+      sub.style.removeProperty('top');
+    };
+
+    const closeMobileSubmenus = (exceptLi = null) => {
+      adminBar.querySelectorAll(topLevelSelector).forEach((item) => {
+        if (item === exceptLi) return;
+        item.classList.remove('hover');
+        resetSubmenuPosition(item.querySelector(':scope > .ab-sub-wrapper'));
+      });
+    };
+
+    const positionSubmenu = (li) => {
+      if (!li || !isMobile()) return;
+      const sub = li.querySelector(':scope > .ab-sub-wrapper');
+      if (!sub) return;
+      if (!li.classList.contains('hover')) {
+        resetSubmenuPosition(sub);
+        return;
+      }
+      const rect = li.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const margin = 8;
+      // Temporarily align left to measure rendered width accurately.
+      sub.style.top = '46px';
+      sub.style.right = 'auto';
+      sub.style.left = margin + 'px';
+      const subW = Math.min(sub.offsetWidth || 220, vw - (margin * 2));
+      const idealLeft = Math.round(rect.left);
+      const clampedLeft = Math.max(margin, Math.min(vw - subW - margin, idealLeft));
+      sub.style.left = clampedLeft + 'px';
+    };
+
+    const syncOpenSubmenus = () => {
+      if (!isMobile()) {
+        adminBar.querySelectorAll(topLevelSelector).forEach((item) => {
+          resetSubmenuPosition(item.querySelector(':scope > .ab-sub-wrapper'));
+        });
+        return;
+      }
+      const openItems = adminBar.querySelectorAll('#wp-admin-bar-root-default > li.menupop.hover, #wp-admin-bar-top-secondary > li.menupop.hover');
+      openItems.forEach((item) => positionSubmenu(item));
+    };
+
+    // Watch .hover class toggles produced by WordPress core admin-bar.js on tap.
+    const hoverObserver = new MutationObserver((mutations) => {
+      if (!isMobile()) return;
+      for (const m of mutations) {
+        if (m.type === 'attributes' && m.attributeName === 'class' && m.target instanceof HTMLElement) {
+          if (m.target.matches(topLevelSelector)) {
+            if (m.target.classList.contains('hover')) {
+              closeMobileSubmenus(m.target);
+              positionSubmenu(m.target);
+            } else {
+              resetSubmenuPosition(m.target.querySelector(':scope > .ab-sub-wrapper'));
+            }
+          }
+        }
+      }
+    });
+
+    const observeMenuItems = () => {
+      adminBar.querySelectorAll(topLevelSelector).forEach((li) => {
+        if (li.dataset.manHoverObs === '1') return;
+        li.dataset.manHoverObs = '1';
+        hoverObserver.observe(li, { attributes: true, attributeFilter: ['class'] });
+      });
+    };
+    observeMenuItems();
+
+    // Ensure touch taps reliably open/position submenus even when parent scrolls slightly.
+    quicklinks.addEventListener('click', (event) => {
+      if (!isMobile()) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (target.closest('.ab-sub-wrapper')) return;
+      const li = target.closest(topLevelSelector);
+      if (!li) return;
+      window.requestAnimationFrame(() => {
+        if (li.classList.contains('hover')) {
+          closeMobileSubmenus(li);
+          positionSubmenu(li);
+        }
+      });
+    });
+
+    const menuToggleLink = adminBar.querySelector('#wp-admin-bar-menu-toggle > a');
+    if (menuToggleLink) {
+      menuToggleLink.addEventListener('click', () => {
+        if (isMobile()) closeMobileSubmenus();
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!isMobile()) return;
+      if (event.target instanceof Element && event.target.closest('#wpadminbar')) return;
+      closeMobileSubmenus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isMobile()) {
+        closeMobileSubmenus();
+      }
+    });
+
+    quicklinks.addEventListener('scroll', () => {
+      scheduleUpdate();
+      if (isMobile()) {
+        closeMobileSubmenus();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      scheduleUpdate();
+      if (isMobile()) {
+        syncOpenSubmenus();
+      } else {
+        closeMobileSubmenus();
+        syncOpenSubmenus();
+      }
+    }, { passive: true });
+
+    const rootList = document.getElementById('wp-admin-bar-root-default');
+    const secList = document.getElementById('wp-admin-bar-top-secondary');
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(scheduleUpdate);
+      ro.observe(quicklinks);
+      if (rootList) ro.observe(rootList);
+      if (secList) ro.observe(secList);
+    }
+
+    // Recalculate if third-party plugins inject admin bar nodes asynchronously.
+    const nodeObserver = new MutationObserver(() => {
+      observeMenuItems();
+      scheduleUpdate();
+    });
+    if (rootList) nodeObserver.observe(rootList, { childList: true });
+    if (secList) nodeObserver.observe(secList, { childList: true });
+
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready.then(scheduleUpdate).catch(() => {});
+    }
+
+    window.addEventListener('load', scheduleUpdate, { once: true });
+    scheduleUpdate();
+  }
+
   function initResponsiveTableWrappers() {
     if (!document.body) return;
     const supportedScreens = [
@@ -3030,6 +3328,7 @@
     initSidebarSearch();
     initScrollRestoration();
     initFloatingSubmenus();
+    initMobileAdminBarScroll();
     hideZeroMenuBadges();
     initCollapseButton();
     initResponsiveTableWrappers();

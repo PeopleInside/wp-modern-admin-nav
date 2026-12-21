@@ -1,7 +1,7 @@
-# Translation template for Modern Admin Nav 1.5.4
+# Translation template for Modern Admin Nav 1.5.6
 msgid ""
 msgstr ""
-"Project-Id-Version: Modern Admin Nav 1.5.4\n"
+"Project-Id-Version: Modern Admin Nav 1.5.6\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -226,3 +226,8 @@ msgstr ""
 msgid "Deleting…"
 msgstr ""
 
+msgid "Scroll admin bar left"
+msgstr ""
+
+msgid "Scroll admin bar right"
+msgstr ""

@@ -352,6 +352,8 @@ final class Assets {
 				'installing'            => I18n::t( 'Installing…' ),
 				'deleting'              => I18n::t( 'Deleting…' ),
 				'closeLoader'           => I18n::t( 'Close loader' ),
+				'scrollBarLeft'         => I18n::t( 'Scroll admin bar left' ),
+				'scrollBarRight'        => I18n::t( 'Scroll admin bar right' ),
 			),
 		);
 

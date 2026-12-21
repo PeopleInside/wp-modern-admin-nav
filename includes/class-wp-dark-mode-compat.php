@@ -795,6 +795,9 @@ final class Wp_Dark_Mode_Compat {
 			'.man-dismissed-notices-box',
 			'.man-runtime-conflict-notice',
 			'.man-adminbar-toggle',
+			'.man-adminbar-scroll-btn',
+			'.man-adminbar-fade',
+			'.man-adminbar-progress',
 		);
 
 		if ( $opts['preserve_accent_contrast'] ) {

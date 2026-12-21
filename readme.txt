@@ -4,13 +4,19 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.4
+Stable tag: 1.5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.5.6 =
+* Enhancement: Upgraded the mobile top admin bar (<= 782px) with smooth horizontal scrolling so all core and third-party plugin items are visible and reachable instead of hidden or clipped.
+* Enhancement: Kept the mobile drawer hamburger button pinned at the left edge while scrolling, added theme-aware edge fade masks, optional chevron scroll buttons, mouse-wheel horizontal scroll on narrow screens, and a subtle bottom scroll progress indicator.
+* Enhancement: Added floating viewport-clamped mobile submenu dropdowns (.ab-sub-wrapper) that escape the horizontal scroll container cleanly and close on scroll, resize, Escape, or outside tap.
+* Enhancement: Full Light Mode, Dark Mode, System Mode, Color Kit, and WP Dark Mode protection for all new mobile admin bar controls and fade indicators.
 
 = 1.5.4 =
 * Fix: Hardened Light Mode across Dashboard widgets, `#wpcontent`, `#wpbody`, `#screen-meta-links`, `.postbox`, inputs/selects, and `#wpadminbar` text/icons with explicit Light Mode variable re-assertion to prevent mixed dark/light screens when WP Dark Mode is installed.

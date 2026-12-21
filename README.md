@@ -6,6 +6,9 @@ A modern WordPress admin interface featuring persistent dark mode, a System Mode
 
 You can test this plugin directly in your browser, without any local installation or configuration, using [WordPress Playground](https://playground.wordpress.net/).
 
+<img width="1916" height="953" alt="Screenshot 2026-12-21 161946" src="https://github.com/user-attachments/assets/790a60e7-2d2d-43be-8099-c4078748c2b4" />
+
+
 <img width="1915" height="951" alt="Screenshot 2026-12-21 161727" src="https://github.com/user-attachments/assets/66372e9f-aab3-45b5-a7d5-45470f312515" />
 
 <img width="1900" height="949" alt="Screenshot 2026-12-21 161804" src="https://github.com/user-attachments/assets/b99fecae-1540-4cfa-ab74-dbfa5e819c5d" />

@@ -4,13 +4,21 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.2 =
+* Feature: Added a **"View site"** link (`custom_logo_show_view_site`, enabled by default) next to the top-left custom admin bar logo so quick access to the public site is restored when the site name is replaced.
+* Feature: Added an **Open "View site" in** option (`custom_logo_view_site_target`) to open the link in the **Same window** (default) or a **New tab** (`target="_blank" rel="noopener noreferrer"`), with live preview support in Settings -> Admin Moderno.
+* Fix: Styled the Media Attachment Details modal (`.edit-attachment-frame` / `.attachment-info`) in Dark Mode across all color kits.
+* Feature: Added **Smart dark mode color correction** (`smart_dark_color_fix`, enabled by default and toggleable) to soften overly bright/neon plugin colors (including readonly shortcode fields such as Content Views) and overly saturated neon text on dark backgrounds.
+* Fix: Prevented expanded/folded left sidebar from overlapping plugin headers using hardcoded WordPress core offsets (e.g. WP-Optimize).
+* Enhancement: Added safe Dark Mode styling for the **Brave Popup Builder** editor chrome (preserving popup preview WYSIWYG) and a floating theme toggle shown on fullscreen builders when `#wpadminbar` is hidden or covered.
 
 = 1.6.1 =
 * Feature: Enabled **Keep active parent menu open and highlight the current submenu item** (`expand_active_submenu`) by default (including a one-time upgrade migration from <= 1.6.0), so clicking a submenu item keeps its parent menu expanded after the page loads instead of collapsing it. Can still be turned off anytime in Settings -> Admin Moderno.

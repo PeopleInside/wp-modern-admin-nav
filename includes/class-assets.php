@@ -359,6 +359,7 @@ final class Assets {
 			'accentColor'       => (string) $opts['accent_color'],
 			'darkLink'          => (string) $opts['dark_link'],
 			'adminUrl'          => esc_url_raw( admin_url() ),
+			'homeUrl'           => esc_url_raw( home_url( '/' ) ),
 			'siteName'          => (string) get_bloginfo( 'name' ),
 			'customLogoActive'  => $custom_logo_active,
 			'customLogoUrl'     => $custom_logo_active ? esc_url_raw( (string) $opts['custom_logo_url'] ) : '',
@@ -384,6 +385,10 @@ final class Assets {
 				'darkModeLabel'      => I18n::t( 'Dark Mode' ),
 				'lightModeLabel'     => I18n::t( 'Light Mode' ),
 				'cycleThemeLabel'    => I18n::t( 'Cycle theme mode' ),
+				'viewSiteLabel'       => I18n::t( 'View site' ),
+				'viewSiteNewTabTitle' => I18n::t( 'View site (opens in a new tab)' ),
+				'openInSameWindow'    => I18n::t( 'Open in same window' ),
+				'openInNewTab'        => I18n::t( 'Open in new tab' ),
 				'mediaTitle'         => I18n::t( 'Select admin bar logo' ),
 				'mediaButton'        => I18n::t( 'Use this logo' ),
 				'unsavedWarning'     => I18n::t( 'You have unsaved changes. Leave without saving?' ),
@@ -517,6 +522,61 @@ final class Assets {
 						),
 					)
 				);
+
+				if ( ! empty( $opts['custom_logo_show_view_site'] ) ) {
+					$target_mode = ( 'new_tab' === (string) ( $opts['custom_logo_view_site_target'] ?? 'same' ) ) ? 'new_tab' : 'same';
+					$is_new_tab  = ( 'new_tab' === $target_mode );
+					$view_label  = I18n::t( 'View site' );
+					$view_title  = $is_new_tab ? I18n::t( 'View site (opens in a new tab)' ) : $view_label;
+
+					$view_icon = $is_new_tab
+						? '<svg class="man-view-site-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+						: '<svg class="man-view-site-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>';
+
+					$view_meta = array(
+						'class' => 'man-view-site-node man-preserve-color',
+						'title' => $view_title,
+					);
+					if ( $is_new_tab ) {
+						$view_meta['target'] = '_blank';
+						$view_meta['rel']    = 'noopener noreferrer';
+					}
+
+					$wp_admin_bar->add_node(
+						array(
+							'id'    => 'man-view-site',
+							'title' => $view_icon . '<span class="man-view-site-label">' . esc_html( $view_label ) . '</span>',
+							'href'  => esc_url( home_url( '/' ) ),
+							'meta'  => $view_meta,
+						)
+					);
+
+					$wp_admin_bar->add_node(
+						array(
+							'id'     => 'man-view-site-same',
+							'parent' => 'man-view-site',
+							'title'  => esc_html( I18n::t( 'Open in same window' ) ),
+							'href'   => esc_url( home_url( '/' ) ),
+							'meta'   => array(
+								'class' => 'man-view-site-subnode',
+							),
+						)
+					);
+
+					$wp_admin_bar->add_node(
+						array(
+							'id'     => 'man-view-site-new-tab',
+							'parent' => 'man-view-site',
+							'title'  => esc_html( I18n::t( 'Open in new tab' ) ),
+							'href'   => esc_url( home_url( '/' ) ),
+							'meta'   => array(
+								'class'  => 'man-view-site-subnode',
+								'target' => '_blank',
+								'rel'    => 'noopener noreferrer',
+							),
+						)
+					);
+				}
 			} else {
 				$wp_admin_bar->add_node(
 					array(

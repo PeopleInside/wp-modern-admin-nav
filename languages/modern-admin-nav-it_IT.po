@@ -244,6 +244,3 @@ msgstr "Velocità scorrimento barra in alto"
 
 msgid "Lower values scroll faster across the top bar (default: 1150ms). Applies to both top bar styles."
 msgstr "Valori più bassi rendono lo scorrimento più veloce (predefinito: 1150ms). Si applica a entrambi gli stili barra superiore."
-
-msgid "Slow down loader animations when the system asks for reduced motion"
-msgstr "Rallenta le animazioni del loader se il sistema richiede movimento ridotto"

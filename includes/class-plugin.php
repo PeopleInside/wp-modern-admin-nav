@@ -46,7 +46,6 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			$this->maybe_migrate_expand_active_submenu();
-			$this->maybe_restore_reduced_motion();
 			$this->settings->register_hooks();
 			$this->assets->register_hooks();
 			$this->admin_page->register_hooks();
@@ -74,22 +73,6 @@ final class Plugin {
 			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $stored ), false );
 		}
 		update_option( 'man_v161_expand_active_migrated', 1, false );
-	}
-
-	/**
-	 * One-time repair: the settings form had no reduced_motion_respect field,
-	 * so every save stored it as false. Restore the default once.
-	 */
-	private function maybe_restore_reduced_motion(): void {
-		if ( get_option( 'man_reduced_motion_restored', false ) ) {
-			return;
-		}
-		$stored = get_option( Settings::OPTION_KEY, null );
-		if ( is_array( $stored ) ) {
-			$stored['reduced_motion_respect'] = true;
-			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $stored ), false );
-		}
-		update_option( 'man_reduced_motion_restored', 1, false );
 	}
 
 	/**

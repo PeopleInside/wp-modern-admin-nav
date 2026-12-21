@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.6.1 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.6.2 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -495,6 +495,31 @@ html[data-man-mode="light"] #wpadminbar .man-icon-sun {
 body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-custom-logo.man-logo-left {
   order: -100 !important;
   margin-right: 4px;
+}
+
+body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site {
+  order: -99 !important;
+  margin-right: 4px;
+}
+
+body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site > .ab-item {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  font-weight: 500;
+}
+
+body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site .man-view-site-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site:hover > .ab-item .man-view-site-icon,
+body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site:focus-within > .ab-item .man-view-site-icon {
+  opacity: 1;
 }
 
 body.wp-admin.man-enabled #wpadminbar .man-logo-hidden-native,
@@ -1069,6 +1094,26 @@ body.wp-admin.man-enabled .contextual-help-tabs .active a {
   body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-custom-logo.man-logo-left {
     order: -100 !important;
     margin-right: 2px !important;
+  }
+
+  body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site {
+    order: -99 !important;
+    margin-right: 2px !important;
+  }
+
+  body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site > .ab-item {
+    padding: 0 10px !important;
+    height: 46px !important;
+    line-height: 46px !important;
+  }
+
+  body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site .man-view-site-label {
+    display: none !important;
+  }
+
+  body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-view-site .man-view-site-icon {
+    width: 17px !important;
+    height: 17px !important;
   }
 
   body.wp-admin.man-enabled #wpadminbar .man-custom-logo-img {

@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.5.9 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.6.0 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -2749,7 +2749,7 @@
     ].join(', ');
     const SCAN_SELECTOR = [
       'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-      'button.button-link', '.js-update-details-toggle', 'a',
+      'button', '.js-update-details-toggle', 'a',
       'p', 'li', 'span', 'div', 'section', 'article', 'aside', 'header', 'footer',
       'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
       'blockquote', 'fieldset', 'ul', 'ol', 'strong', 'small', 'label',
@@ -2971,6 +2971,17 @@
       if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName)) return;
       if (el.closest(SKIP_SELECTOR)) return;
 
+      const isCoreOrEditorButton =
+        el.tagName === 'BUTTON' &&
+        !isLinkLike(el) &&
+        (el.classList.contains('components-button') ||
+          el.classList.contains('button') ||
+          el.classList.contains('button-primary') ||
+          el.classList.contains('button-secondary') ||
+          el.classList.contains('button-hero') ||
+          el.classList.contains('button-link-delete'));
+      if (isCoreOrEditorButton) return;
+
       const cs = window.getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
       // Skip fullscreen fixed overlays unless explicitly scanning a floating portal popover/menu.
@@ -3017,7 +3028,7 @@
           el.setAttribute('data-man-dark-fix', 'surface');
           fixedEls.add(el);
           bgDarkened = true;
-        } else if (bgIsOpaque && lum >= 0.56 && spread > 26) {
+        } else if (bgIsOpaque && lum >= 0.56 && spread > 26 && el.tagName !== 'BUTTON') {
           saveOriginal(el);
           const hsl = rgbToHsl(bg.r, bg.g, bg.b);
           const sat = Math.round(Math.max(0.32, Math.min(0.62, hsl.s)) * 100);
@@ -3037,7 +3048,6 @@
       }
 
       if (tintedTextApplied || !fg || !hasDirectText(el)) return;
-      if (el.tagName === 'BUTTON' && !isLinkLike(el)) return;
 
       const effectiveBg = bgDarkened
         ? parseRgba(window.getComputedStyle(el).backgroundColor) || getEffectiveBg(el.parentElement, fallbackBg)

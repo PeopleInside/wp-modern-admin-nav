@@ -4,13 +4,18 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.9
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.0 =
+* Enhancement: Added full Dark Mode compatibility for **GDPR-Compliant ReCaptcha for all forms** (`gdpr-compliant-recaptcha-for-all-forms`) — fixing unreadable light-gray message accordion rows, hover/expanded panels, tables, inputs, tabs, and pagination while preserving primary action buttons (`Apply`, `Delete all`).
+* Enhancement: Upgraded the Smart Contrast Auto-Fixer to also scan and repair plain third-party `<button>` elements (such as collapsible accordion headers and log rows) with bright neutral backgrounds or low-contrast text, while leaving WordPress core buttons, Gutenberg `.components-button` controls, and intentionally colored buttons untouched.
+* Fix: Optimized the Posts/Pages/CPT list table (`edit.php`) to fill `100%` width compactly without bloated gaps or unnecessary horizontal scrollbars (resetting WordPress core `.fixed` percentage widths, allowing headers to wrap cleanly, removing sortable link double padding, and pinning compact icon columns).
 
 = 1.5.9 =
 * Fix: Fixed dark/invisible headings, streamed progress lines, notices, links, and `button-link` ("Show details.") controls on WordPress core update screens (`update.php`, `update-core.php`, and the bulk upgrader iframe) in both Dark Mode and Light Mode across all color kits.

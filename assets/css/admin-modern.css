@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.5.8 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.5.9 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -205,18 +205,20 @@ body.wp-admin.man-enabled .man-footer-badge {
 }
 
 /* High-contrast links decoupled from button accent */
-body.wp-admin.man-enabled a {
+body.wp-admin.man-enabled a,
+body.wp-admin.man-enabled button.button-link:not(.button-link-delete) {
   color: var(--man-link);
 }
 
 body.wp-admin.man-enabled a:hover,
-body.wp-admin.man-enabled a:focus-visible {
+body.wp-admin.man-enabled a:focus-visible,
+body.wp-admin.man-enabled button.button-link:not(.button-link-delete):hover,
+body.wp-admin.man-enabled button.button-link:not(.button-link-delete):focus-visible {
   color: var(--man-link-hover);
 }
 
-body.wp-admin.man-enabled .wrap h1,
-body.wp-admin.man-enabled .wrap h2,
-body.wp-admin.man-enabled .wrap h3,
+body.wp-admin.man-enabled .wrap :is(h1, h2, h3, h4, h5, h6),
+body.wp-admin.man-enabled #wpbody-content :is(h1, h2, h3, h4, h5, h6),
 body.wp-admin.man-enabled .postbox .hndle,
 body.wp-admin.man-enabled .postbox-header h2,
 body.wp-admin.man-enabled .activity-block h3,
@@ -254,6 +256,7 @@ body.wp-admin.man-enabled #wpadminbar {
   box-shadow: none !important;
   filter: none !important;
   height: var(--man-adminbar-h) !important;
+  box-sizing: border-box !important;
 }
 
 body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-my-account img.avatar {
@@ -2587,18 +2590,38 @@ body.wp-admin.man-enabled.edit-php .wrap > h1.wp-heading-inline {
   margin-right: 10px;
 }
 
+/* Keep edit.php shell locked to the viewport so wide tables only scroll inside .man-table-scroll */
+body.wp-admin.man-enabled.edit-php,
+body.wp-admin.man-enabled.edit-php #wpwrap,
+body.wp-admin.man-enabled.edit-php #wpcontent,
+body.wp-admin.man-enabled.edit-php #wpbody,
+body.wp-admin.man-enabled.edit-php #wpbody-content,
+body.wp-admin.man-enabled.edit-php .wrap,
+body.wp-admin.man-enabled.edit-php #posts-filter {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.wp-admin.man-enabled.edit-php #wpwrap,
+body.wp-admin.man-enabled.edit-php #wpbody-content {
+  overflow-x: clip;
+}
+
 body.wp-admin.man-enabled.edit-php .subsubsub {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  margin: 14px 0 12px;
+  margin: 10px 0 8px;
   padding: 4px;
   background: var(--man-surface);
   border: 1px solid var(--man-border);
   border-radius: 10px;
-  float: none;
+  float: left;
   font-size: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 body.wp-admin.man-enabled.edit-php .subsubsub li {
@@ -2640,15 +2663,34 @@ body.wp-admin.man-enabled.edit-php .subsubsub .count {
 
 body.wp-admin.man-enabled.edit-php .search-box {
   float: right;
-  margin: 14px 0 12px;
+  margin: 10px 0 8px;
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 960px) {
+  body.wp-admin.man-enabled.edit-php .subsubsub,
+  body.wp-admin.man-enabled.edit-php .search-box {
+    float: none;
+  }
+
+  body.wp-admin.man-enabled.edit-php .search-box {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  body.wp-admin.man-enabled.edit-php .search-box input[type="search"] {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
 }
 
 body.wp-admin.man-enabled.edit-php .search-box input[type="search"] {
   height: 36px;
-  min-width: 240px;
+  min-width: 220px;
   padding: 0 12px;
   background: var(--man-surface) !important;
   border: 1px solid var(--man-border-strong) !important;
@@ -2668,6 +2710,8 @@ body.wp-admin.man-enabled.edit-php .tablenav {
   background: var(--man-surface);
   border: 1px solid var(--man-border);
   border-radius: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 body.wp-admin.man-enabled.edit-php .tablenav .actions {
@@ -2694,8 +2738,12 @@ body.wp-admin.man-enabled.edit-php .tablenav .displaying-num {
 
 /* Smooth horizontal scroll wrapper for wide wp-list-tables (8+ plugin columns) */
 body.wp-admin.man-enabled .man-table-scroll {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--man-border);
   border-radius: 12px;
@@ -2706,12 +2754,15 @@ body.wp-admin.man-enabled .man-table-scroll > table.wp-list-table {
   border: 0 !important;
   border-radius: 0 !important;
   margin: 0 !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
 }
 
 body.wp-admin.man-enabled.edit-php table.wp-list-table {
   table-layout: auto !important;
   width: 100% !important;
-  min-width: 100%;
+  min-width: 100% !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
   background: var(--man-surface) !important;
@@ -2728,15 +2779,47 @@ body.wp-admin.man-enabled.edit-php table.wp-list-table tfoot td {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 11px 12px !important;
+  line-height: 1.25;
+  padding: 10px 10px !important;
   border-bottom: 1px solid var(--man-border) !important;
   border-top: none !important;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  vertical-align: middle;
+}
+
+body.wp-admin.man-enabled.edit-php table.wp-list-table thead th a,
+body.wp-admin.man-enabled.edit-php table.wp-list-table tfoot th a {
+  color: inherit !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+body.wp-admin.man-enabled.edit-php table.wp-list-table thead th a:hover,
+body.wp-admin.man-enabled.edit-php table.wp-list-table tfoot th a:hover {
+  color: var(--man-text) !important;
+}
+
+body.wp-admin.man-enabled.edit-php table.wp-list-table th.sortable a .sorting-indicators,
+body.wp-admin.man-enabled.edit-php table.wp-list-table th.sorted a .sorting-indicators {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+body.wp-admin.man-enabled.edit-php table.wp-list-table tfoot th,
+body.wp-admin.man-enabled.edit-php table.wp-list-table tfoot td {
+  border-top: 1px solid var(--man-border) !important;
+  border-bottom: none !important;
 }
 
 body.wp-admin.man-enabled.edit-php table.wp-list-table tbody th,
 body.wp-admin.man-enabled.edit-php table.wp-list-table tbody td {
-  padding: 12px !important;
+  padding: 10px 10px !important;
   vertical-align: top;
   border-bottom: 1px solid var(--man-border) !important;
   background: var(--man-surface) !important;
@@ -2754,46 +2837,113 @@ body.wp-admin.man-enabled.edit-php table.wp-list-table tbody tr:last-child > td 
   border-bottom: none !important;
 }
 
-/* Guarantee generous readable Title column — never crush to 1-2 letters per line! */
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-title,
-body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-title,
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-primary,
-body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-primary {
-  min-width: 280px !important;
-  width: 30% !important;
-  white-space: normal !important;
-  word-break: normal !important;
-  overflow-wrap: break-word !important;
-}
+@media screen and (min-width: 783px) {
+  /* Reset WP core .fixed percentage widths (author 10%, date 14%, etc.) so table-layout: auto hugs content cleanly without giant empty gaps */
+  body.wp-admin.man-enabled.edit-php table.wp-list-table :where(th, td):not([colspan]) {
+    width: auto !important;
+  }
 
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-author,
-body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-author {
-  min-width: 110px !important;
-  white-space: nowrap;
-}
+  body.wp-admin.man-enabled.edit-php table.wp-list-table .check-column {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 38px !important;
+    padding-left: 8px !important;
+    padding-right: 4px !important;
+    text-align: center !important;
+  }
 
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-categories,
-body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-categories,
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-tags,
-body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-tags {
-  min-width: 120px !important;
-}
+  /* Compact icon/score columns (Comments, Yoast SEO dots & link counts) */
+  body.wp-admin.man-enabled.edit-php table.wp-list-table :is(th, td):is(
+    .column-comments,
+    .column-wpseo-score,
+    .column-wpseo-score-readability,
+    .column-wpseo-links,
+    .column-wpseo-linked
+  ) {
+    width: 44px !important;
+    min-width: 36px !important;
+    max-width: 56px !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
 
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-date,
-body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-date {
-  min-width: 145px !important;
-  white-space: nowrap;
-}
+  body.wp-admin.man-enabled.edit-php table.wp-list-table thead th:is(
+    .column-comments,
+    .column-wpseo-score,
+    .column-wpseo-score-readability,
+    .column-wpseo-links,
+    .column-wpseo-linked
+  ) a,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table tfoot th:is(
+    .column-comments,
+    .column-wpseo-score,
+    .column-wpseo-score-readability,
+    .column-wpseo-links,
+    .column-wpseo-linked
+  ) a {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
 
-body.wp-admin.man-enabled.edit-php table.wp-list-table th.manage-column:not(.check-column):not(.column-comments):not([class*="wpseo"]):not(.column-title) {
-  min-width: 108px;
+  /* Guarantee generous readable Title column — let it absorb spare horizontal space on wide monitors */
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-title,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-title,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-primary,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-primary {
+    min-width: 210px !important;
+    max-width: none !important;
+    width: auto !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-wpseo-title,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-wpseo-title,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-wpseo-metadesc,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-wpseo-metadesc {
+    min-width: 190px !important;
+    max-width: 320px;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-author,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-author {
+    min-width: 96px !important;
+    max-width: 180px;
+    white-space: normal;
+  }
+
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-categories,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-categories,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-tags,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-tags {
+    min-width: 100px !important;
+  }
+
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.column-date,
+  body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-date {
+    min-width: 130px !important;
+    max-width: 200px;
+    white-space: nowrap;
+  }
+
+  body.wp-admin.man-enabled.edit-php table.wp-list-table th.manage-column:not(.check-column):not(.column-comments):not([class*="wpseo"]):not(.column-title) {
+    min-width: 0;
+  }
 }
 
 body.wp-admin.man-enabled.edit-php table.wp-list-table td.column-title strong,
 body.wp-admin.man-enabled.edit-php table.wp-list-table a.row-title {
   font-size: 13.5px !important;
   font-weight: 600 !important;
-  line-height: 1.45 !important;
+  line-height: 1.4 !important;
   color: var(--man-text) !important;
 }
 
@@ -2805,16 +2955,16 @@ body.wp-admin.man-enabled.edit-php table.wp-list-table .row-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 6px;
+  gap: 1px 4px;
   font-size: 12px;
-  padding-top: 4px;
+  padding-top: 3px;
   position: static;
   left: auto;
 }
 
 body.wp-admin.man-enabled.edit-php table.wp-list-table .row-actions a {
   display: inline-block;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 5px;
   text-decoration: none;
   transition: background-color 120ms ease;
@@ -7933,3 +8083,836 @@ html.man-loader-safe-mode .man-loader-overlay:not([data-source="preview"]) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ==========================================================================
+ * v1.5.9 — Update Screens, Bulk Upgrader Iframe & High-Contrast Baseline
+ * Guarantees crisp readability across all 6 color kits in BOTH Light & Dark
+ * modes on update.php, update-core.php, bulk upgrader iframes, and untested
+ * third-party admin screens.
+ * ========================================================================== */
+
+/* Update & iframe canvases (even when .man-enabled is omitted inside an iframe) */
+html[data-man-theme="dark"] body.wp-admin.iframe,
+html[data-man-theme="dark"] body.wp-admin.update-php,
+html[data-man-theme="dark"] body.wp-admin.update-core-php,
+html[data-man-theme="dark"] body.wp-admin.iframe #wpbody-content,
+html[data-man-theme="dark"] body.wp-admin.update-php #wpbody-content,
+html[data-man-theme="dark"] body.wp-admin.update-core-php #wpbody-content,
+html[data-man-theme="light"] body.wp-admin.iframe,
+html[data-man-theme="light"] body.wp-admin.update-php,
+html[data-man-theme="light"] body.wp-admin.update-core-php,
+html[data-man-theme="light"] body.wp-admin.iframe #wpbody-content,
+html[data-man-theme="light"] body.wp-admin.update-php #wpbody-content,
+html[data-man-theme="light"] body.wp-admin.update-core-php #wpbody-content {
+  background-color: var(--man-canvas) !important;
+  color: var(--man-text) !important;
+}
+
+/* Headings & streamed status lines inside update.php / bulk upgrader iframe / update-core.php */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  :is(body.wp-admin.iframe, body.wp-admin.update-php, body.wp-admin.update-core-php)
+  :is(h1, h2, h3, h4, h5, h6, p, li, strong, small, label, th, td, dt, dd, summary, details, blockquote):not(.man-preserve-color) {
+  color: var(--man-text) !important;
+}
+
+/* Ensure streamed update-messages wrappers & headings stay high-contrast everywhere */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  .update-messages
+  :is(h1, h2, h3, h4, h5, h6, p, li, span, div, strong, em, b, small, code, pre, dt, dd):not(.dashicons):not(.man-preserve-color) {
+  color: var(--man-text) !important;
+}
+
+/* Muted secondary captions inside update screens */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe)
+  :is(.description, .update-from-upload-expired, .plugin-version-author-uri, .compatibility-untested) {
+  color: var(--man-text-muted) !important;
+}
+
+/* Semantic status cards inside update.php / .update-messages */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice, .updated, .error, .update-message, .update-nag) {
+  background-color: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"]
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice-success, .updated) {
+  border-left-color: #22c55e !important;
+}
+
+html[data-man-theme="light"]
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice-success, .updated) {
+  border-left-color: #16a34a !important;
+}
+
+html[data-man-theme="dark"]
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice-error, .error) {
+  border-left-color: #ef4444 !important;
+}
+
+html[data-man-theme="light"]
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice-error, .error) {
+  border-left-color: #dc2626 !important;
+}
+
+html[data-man-theme="dark"]
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice-warning, .update-nag) {
+  border-left-color: #f59e0b !important;
+}
+
+html[data-man-theme="light"]
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  :is(.notice-warning, .update-nag) {
+  border-left-color: #d97706 !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages)
+  .notice-info {
+  border-left-color: var(--man-accent) !important;
+}
+
+/* Streamed upgrader detail logs & code blocks */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .iframe, .update-messages)
+  :is(pre, code, .update-messages-details) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+/* High-contrast links & toggle buttons ("Maggiori dettagli." / "Show details.") in both modes */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages, .notice, .updated, .error, .update-message, .update-nag)
+  a:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.nav-tab):not(.notice-dismiss):not(.man-preserve-color):not(.ab-item),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  button.button-link:not(.button-link-delete):not(.man-preserve-color),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  .js-update-details-toggle {
+  color: var(--man-link) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe, .update-messages, .notice, .updated, .error, .update-message, .update-nag)
+  a:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.nav-tab):not(.notice-dismiss):not(.man-preserve-color):not(.ab-item):is(:hover, :focus-visible),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  button.button-link:not(.button-link-delete):not(.man-preserve-color):is(:hover, :focus-visible),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  .js-update-details-toggle:is(:hover, :focus-visible) {
+  color: var(--man-link-hover) !important;
+}
+
+/* Keep the expand/collapse caret arrow matching the link color */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(button.button-link, .js-update-details-toggle)
+  .dashicons {
+  color: currentColor !important;
+}
+
+/* Preserve semantic destructive color on delete links */
+html[data-man-theme="dark"] body.wp-admin button.button-link-delete:not(.man-preserve-color) {
+  color: #f87171 !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin button.button-link-delete:not(.man-preserve-color):is(:hover, :focus-visible) {
+  color: #fca5a5 !important;
+}
+
+html[data-man-theme="light"] body.wp-admin button.button-link-delete:not(.man-preserve-color) {
+  color: #b32d2e !important;
+}
+
+html[data-man-theme="light"] body.wp-admin button.button-link-delete:not(.man-preserve-color):is(:hover, :focus-visible) {
+  color: #8a2424 !important;
+}
+
+/* update-core.php tables & compatibility labels */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.update-core-php
+  :is(#update-plugins-table, #update-themes-table, .updates-table) {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.update-core-php
+  :is(#update-plugins-table, #update-themes-table, .updates-table)
+  :is(thead th, tfoot th, thead td, tfoot td) {
+  background-color: var(--man-surface-subtle) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.update-core-php
+  :is(#update-plugins-table, #update-themes-table, .updates-table)
+  tbody tr {
+  background-color: var(--man-surface) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.update-core-php
+  :is(#update-plugins-table, #update-themes-table, .updates-table)
+  tbody tr:nth-child(even) {
+  background-color: var(--man-surface-subtle) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.update-core-php
+  :is(#update-plugins-table, #update-themes-table, .updates-table)
+  :is(td, th, p, strong, span):not(.dashicons):not(.man-preserve-color) {
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.update-core-php
+  :is(#update-plugins-table, #update-themes-table, .updates-table)
+  a:not(.button):not(.button-primary):not(.button-secondary):not(.man-preserve-color) {
+  color: var(--man-link) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin .compatibility-compatible {
+  color: #4ade80 !important;
+}
+
+html[data-man-theme="light"] body.wp-admin .compatibility-compatible {
+  color: #15803d !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin .compatibility-incompatible {
+  color: #f87171 !important;
+}
+
+html[data-man-theme="light"] body.wp-admin .compatibility-incompatible {
+  color: #b91c1c !important;
+}
+
+/* Seamless background for embedded upgrader iframes */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  iframe[src*="update.php"],
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  iframe[name="upgrader"] {
+  background-color: var(--man-canvas) !important;
+  border-color: var(--man-border) !important;
+  color-scheme: light dark;
+}
+
+html[data-man-theme="dark"] body.wp-admin iframe[src*="update.php"],
+html[data-man-theme="dark"] body.wp-admin iframe[name="upgrader"] {
+  color-scheme: dark;
+}
+
+html[data-man-theme="light"] body.wp-admin iframe[src*="update.php"],
+html[data-man-theme="light"] body.wp-admin iframe[name="upgrader"] {
+  color-scheme: light;
+}
+
+/* General headings inside untested plugins outside .postbox / .wrap */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin.man-enabled
+  #wpbody-content
+  :is(h1, h2, h3, h4, h5, h6):not(.man-preserve-color) {
+  color: var(--man-text);
+}
+
+/* Ensure subtle separator visibility in bulk updater output */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe)
+  .wp-list-table,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"])
+  body.wp-admin
+  :is(.update-php, .update-core-php, .iframe)
+  hr {
+  border-color: var(--man-border) !important;
+}
+
+/* ==========================================================================
+ * WordPress Customizer (wp-admin/customize.php) — Dark & Light Mode Support
+ * Styles the Customizer controls shell, header/footer bars, accordions,
+ * forms, menus, widgets, and theme browser using active color kit tokens.
+ * Never alters content inside the live frontend preview iframe.
+ * ========================================================================== */
+
+/* Compact 3-state theme toggle button inside #customize-header-actions */
+body.wp-customizer #customize-header-actions .man-customizer-theme-toggle {
+  position: absolute;
+  top: 7px;
+  left: 52px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--man-border);
+  background: var(--man-surface);
+  color: var(--man-text);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+body.wp-customizer #customize-header-actions .man-customizer-theme-toggle:hover,
+body.wp-customizer #customize-header-actions .man-customizer-theme-toggle:focus-visible {
+  background: var(--man-surface-subtle);
+  border-color: var(--man-accent);
+  color: var(--man-link);
+  outline: none;
+}
+
+body.wp-customizer #customize-header-actions .man-customizer-theme-toggle svg {
+  display: none;
+  width: 15px;
+  height: 15px;
+}
+
+html[data-man-mode="system"] body.wp-customizer .man-customizer-theme-toggle .man-icon-system,
+html:not([data-man-mode]) body.wp-customizer .man-customizer-theme-toggle .man-icon-system,
+html[data-man-mode="dark"] body.wp-customizer .man-customizer-theme-toggle .man-icon-moon,
+html[data-man-mode="light"] body.wp-customizer .man-customizer-theme-toggle .man-icon-sun {
+  display: block;
+}
+
+/* Customizer root shell & overlay frame (both Light & Dark) */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-main,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-preview {
+  background-color: var(--man-canvas) !important;
+  color: var(--man-text);
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-sidebar,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-sidebar-content,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-theme-controls,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-pane-parent,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-pane-child,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-outer-theme-controls {
+  background-color: var(--man-sidebar-bg) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+/* Header actions bar (Close X, Toggle, Save / Publish, Gear) */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-header-actions {
+  background-color: var(--man-surface) !important;
+  border-bottom-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-controls-close {
+  background-color: var(--man-surface) !important;
+  border-right-color: var(--man-border) !important;
+  border-top-color: var(--man-accent) !important;
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-controls-close:is(:hover, :focus-visible) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-header-actions .button-primary {
+  background-color: var(--man-accent) !important;
+  border-color: var(--man-accent) !important;
+  color: var(--man-accent-contrast) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-header-actions .button-primary:hover:not(:disabled) {
+  background-color: var(--man-accent-hover) !important;
+  border-color: var(--man-accent-hover) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-header-actions .button-primary:disabled {
+  background-color: var(--man-surface-subtle) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-header-actions .spinner,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-save-button-wrapper .publish-settings {
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-save-button-wrapper .publish-settings {
+  background-color: var(--man-accent) !important;
+  border-color: var(--man-accent-hover) !important;
+  color: var(--man-accent-contrast) !important;
+}
+
+/* Info block, accordion panel/section titles, back buttons */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-info,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-info .accordion-section-title,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-info .accordion-section-content,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-panel-title,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-title,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .panel-meta.customize-info .accordion-section-title {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-info .preview-notice,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-title h3,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-panel-title h3,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-title .customize-action,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-control-title,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .panel-meta .panel-title {
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-title .customize-action,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-control-description,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-panel-description,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-description,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .description,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-info .panel-title {
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-panel-back,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-back {
+  background-color: var(--man-surface) !important;
+  border-right-color: var(--man-border) !important;
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-panel-back:is(:hover, :focus-visible),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-section-back:is(:hover, :focus-visible) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-link) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-theme-controls .accordion-section-title {
+  background-color: var(--man-surface) !important;
+  border-bottom-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-theme-controls .accordion-section-title::after {
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-theme-controls .control-section .accordion-section-title:is(:hover, :focus-visible),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-theme-controls .control-section:is(:hover, :focus-within) > .accordion-section-title {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-link) !important;
+  border-left-color: var(--man-accent) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .accordion-section-content,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .control-section .accordion-section-content,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .control-section-themes,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #accordion-section-themes .accordion-section-title {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-help-toggle {
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-help-toggle:is(:hover, :focus-visible) {
+  color: var(--man-link) !important;
+}
+
+/* Controls text, labels, links & help text */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls label,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls legend,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls .customize-control {
+  color: var(--man-text);
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls a:not(.button):not(.button-primary):not(.button-secondary):not(.customize-controls-close):not(.man-preserve-color),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls button.button-link:not(.button-link-delete):not(.man-preserve-color) {
+  color: var(--man-link) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls a:not(.button):not(.button-primary):not(.button-secondary):not(.customize-controls-close):not(.man-preserve-color):is(:hover, :focus-visible),
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls button.button-link:not(.button-link-delete):not(.man-preserve-color):is(:hover, :focus-visible) {
+  color: var(--man-link-hover) !important;
+}
+
+/* Form inputs, selects, textareas & secondary buttons inside Customizer */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  input[type="password"],
+  input[type="tel"],
+  select,
+  textarea
+) {
+  background-color: var(--man-input-bg) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  input[type="password"],
+  select,
+  textarea
+):focus {
+  border-color: var(--man-accent) !important;
+  box-shadow: 0 0 0 1px var(--man-accent) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls :is(.button, .button-secondary):not(.button-primary):not(.wp-color-result):not(.man-customizer-theme-toggle) {
+  background-color: var(--man-surface-subtle) !important;
+  border-color: var(--man-border-strong) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls :is(.button, .button-secondary):not(.button-primary):not(.wp-color-result):not(.man-customizer-theme-toggle):is(:hover, :focus-visible) {
+  border-color: var(--man-accent) !important;
+  color: var(--man-link) !important;
+}
+
+/* Color picker label button text (swatch itself stays untouched) */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-picker-container .wp-color-result-text {
+  background-color: var(--man-surface-subtle) !important;
+  border-left-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+/* Upload / media placeholder boxes inside Customizer */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .attachment-media-view .placeholder,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .attachment-media-view .button-add-media {
+  background-color: var(--man-surface-subtle) !important;
+  border-color: var(--man-border-strong) !important;
+  color: var(--man-text-muted) !important;
+}
+
+/* Widgets, Menus, and secondary slide-out panes */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer :is(
+  .widget-top,
+  .widget-inside,
+  .menu-item-bar .menu-item-handle,
+  .menu-item-settings,
+  #available-widgets,
+  #available-menu-items,
+  .available-menu-items-list,
+  .available-widgets-list,
+  .available-menu-items .item-tpl,
+  .available-widgets .widget-tpl
+) {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer :is(
+  .available-widgets-filter,
+  .available-menu-items-search,
+  #available-menu-items-search
+) {
+  background-color: var(--man-surface-subtle) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer :is(
+  .widget-title h3,
+  .menu-item-title,
+  .item-title,
+  .widget-tpl .widget-title
+) {
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer :is(
+  .widget-description,
+  .item-type,
+  .item-type-label,
+  .available-widgets .widget-description
+) {
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer :is(.available-menu-items .item-tpl:hover, .available-widgets .widget-tpl:hover) {
+  background-color: var(--man-surface-subtle) !important;
+  border-left-color: var(--man-accent) !important;
+}
+
+/* Themes browser overlay inside Customizer */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer :is(
+  .customize-themes-panel,
+  .themes-section,
+  .themes-header,
+  .themes-filter-bar,
+  .theme-overlay .theme-wrap,
+  .theme-overlay .theme-header,
+  .theme-overlay .theme-actions
+) {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .theme-browser .theme {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .theme-browser .theme .theme-name {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+  box-shadow: none !important;
+}
+
+/* Publish settings drawer & notices */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-publish-settings-section,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-outer-theme-controls .accordion-section-content,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-controls .notice,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer #customize-notifications-area .notification-message {
+  background-color: var(--man-surface-subtle) !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+/* Footer actions bar & responsive device buttons */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-footer {
+  background-color: var(--man-surface) !important;
+  border-top-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-footer .devices {
+  background-color: var(--man-surface) !important;
+  box-shadow: none !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-footer .devices button {
+  color: var(--man-text-muted) !important;
+  border-top-color: transparent !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-footer .devices button::before {
+  color: inherit !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-footer .devices button.active,
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-footer .devices button:is(:hover, :focus-visible) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-link) !important;
+  border-top-color: var(--man-accent) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .collapse-sidebar {
+  color: var(--man-text-muted) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .collapse-sidebar:is(:hover, :focus-visible) {
+  color: var(--man-link) !important;
+}
+
+/* Additional CSS CodeMirror editor frame border on Customizer */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .customize-control-code_editor .CodeMirror {
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-customizer .customize-control-code_editor .CodeMirror {
+  background-color: var(--man-input-bg) !important;
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] body.wp-customizer .customize-control-code_editor .CodeMirror-gutters {
+  background-color: var(--man-surface-subtle) !important;
+  border-right-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-customizer .customize-control-code_editor .CodeMirror-linenumber {
+  color: var(--man-text-muted) !important;
+}
+
+/* Subtle scrollbar inside Customizer sidebar */
+:is(html[data-man-theme="dark"], html[data-man-theme="light"]) body.wp-customizer .wp-full-overlay-sidebar-content {
+  scrollbar-color: var(--man-scrollbar-thumb) transparent;
+}
+
+/* ==========================================================================
+ * Gutenberg / WordPress 7.2 Popovers, Viewport Preview Menu & Portal Menus
+ * Covers both classic .components-popover/.components-dropdown and WP 7.2
+ * Ariakit / @wordpress/ui [role="menu"] portals rendered directly on <body>.
+ * ========================================================================== */
+
+html[data-man-theme="dark"] {
+  --wp-components-color-background: var(--man-surface);
+  --wp-components-color-foreground: var(--man-text);
+  --wp-components-color-foreground-inverted: var(--man-canvas);
+  --wp-components-color-gray-100: var(--man-surface-subtle);
+  --wp-components-color-gray-200: var(--man-border);
+  --wp-components-color-gray-300: var(--man-border-strong);
+  --wp-components-color-gray-600: var(--man-text-muted);
+  --wp-components-color-gray-700: var(--man-text-muted);
+  --wp-components-color-gray-900: var(--man-text);
+  --wp-components-color-accent: var(--man-accent);
+  --wp-components-color-accent-darker-10: var(--man-accent-hover);
+  --wp-components-color-accent-darker-20: var(--man-accent-hover);
+  --wp-components-color-accent-inverted: var(--man-accent-contrast);
+  --wpds-color-bg-surface-neutral-strong: var(--man-surface);
+  --wpds-color-bg-surface-neutral-weak: var(--man-surface-subtle);
+  --wpds-color-fg-content-neutral: var(--man-text);
+  --wpds-color-fg-content-neutral-weak: var(--man-text-muted);
+  --wpds-color-stroke-surface-neutral: var(--man-border);
+}
+
+html[data-man-theme="dark"] :is(
+  .components-popover .components-popover__content,
+  .components-dropdown__content .components-popover__content,
+  .components-dropdown-menu__menu,
+  .components-dropdown-menu__popover .components-popover__content,
+  .editor-preview-dropdown__menu,
+  .editor-preview-dropdown__content,
+  .components-menu-group,
+  [data-wp-component="Popover"],
+  [data-wp-component="Menu"],
+  [data-wp-component="DropdownMenu"],
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu)
+) {
+  background-color: var(--man-surface) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+  box-shadow: var(--man-shadow-flyout) !important;
+}
+
+html[data-man-theme="dark"] :is(
+  .components-menu-group + .components-menu-group,
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu) [role="separator"],
+  .components-popover__content hr
+) {
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] :is(
+  .components-menu-item__button,
+  .components-menu-item__item,
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"])
+) {
+  background-color: transparent !important;
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] :is(
+  .components-menu-item__button,
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"])
+):is(:hover, :focus-visible, [data-active-item="true"], [aria-checked="true"], .is-selected) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] :is(
+  .components-menu-item__info,
+  .components-menu-group__label,
+  .components-popover__content .components-truncate,
+  .components-popover__content .components-text,
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu) :is(small, p, span[class*="info"], span[class*="description"], span[class*="hint"])
+) {
+  color: var(--man-text-muted) !important;
+}
+
+html[data-man-theme="dark"] :is(
+  .components-menu-item__button,
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"])
+) :is(.components-menu-item__item, strong) {
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] :is(
+  .components-popover__content,
+  [role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu)
+) :is([aria-disabled="true"], :disabled) {
+  color: var(--man-text-muted) !important;
+  opacity: 0.65;
+}
+
+/* Gutenberg / plugin popover arrow & subtle dividers */
+html[data-man-theme="dark"] .components-popover.is-positioned .components-popover__content {
+  border: 1px solid var(--man-border-strong) !important;
+}
+
+/* Floating third-party dropdowns & menus (Select2, jQuery UI, Tippy, Floating UI) */
+html[data-man-theme="dark"] :is(
+  .select2-dropdown,
+  .select2-results__options,
+  .ui-autocomplete,
+  .ui-menu,
+  .ui-widget-content:not(.ui-slider),
+  .tippy-box
+) {
+  background-color: var(--man-surface) !important;
+  border-color: var(--man-border-strong) !important;
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] :is(.select2-results__option--highlighted, .ui-menu-item-wrapper.ui-state-active) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-link) !important;
+}
+
+/* Universal neutral card border safety inside Video Scanner Fix & similar plugins */
+html[data-man-theme="dark"] body.wp-admin.man-enabled [data-man-dark-fix="surface"] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================================================================
+ * Gutenberg Top Bar Offset Sync (0px overlap with taller custom #wpadminbar)
+ * ========================================================================== */
+@media screen and (min-width: 783px) {
+  body.wp-admin.man-enabled.block-editor-page .interface-interface-skeleton,
+  body.wp-admin.man-enabled.edit-post-php .interface-interface-skeleton,
+  body.wp-admin.man-enabled.site-editor-php .interface-interface-skeleton {
+    top: var(--man-gutenberg-top, var(--man-adminbar-h)) !important;
+  }
+
+  body.wp-admin.man-enabled.block-editor-page .interface-interface-skeleton__header,
+  body.wp-admin.man-enabled.edit-post-php .interface-interface-skeleton__header,
+  body.wp-admin.man-enabled.site-editor-php .interface-interface-skeleton__header {
+    top: 0 !important;
+    margin-top: 0 !important;
+  }
+}
+
+

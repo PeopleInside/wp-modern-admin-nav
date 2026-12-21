@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.5.8 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.5.9 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -382,19 +382,27 @@
   }
 
   function updateToggleUI(mode, resolved) {
+    const labelText =
+      mode === 'system'
+        ? (i18n.systemModeLabel || 'System Mode')
+        : mode === 'dark'
+          ? (i18n.darkModeLabel || 'Dark Mode')
+          : (i18n.lightModeLabel || 'Light Mode');
+    const cycleLabel = i18n.cycleThemeLabel || 'Cycle theme mode';
+
     const link = document.querySelector('#wp-admin-bar-man-theme-toggle > a');
-    if (!link) return;
-    link.setAttribute('aria-pressed', String(resolved === 'dark'));
-    link.setAttribute('aria-label', i18n.cycleThemeLabel || 'Cycle theme mode');
-    const label = link.querySelector('.man-toggle-label');
-    if (label) {
-      if (mode === 'system') {
-        label.textContent = i18n.systemModeLabel || 'System Mode';
-      } else if (mode === 'dark') {
-        label.textContent = i18n.darkModeLabel || 'Dark Mode';
-      } else {
-        label.textContent = i18n.lightModeLabel || 'Light Mode';
-      }
+    if (link) {
+      link.setAttribute('aria-pressed', String(resolved === 'dark'));
+      link.setAttribute('aria-label', cycleLabel);
+      const label = link.querySelector('.man-toggle-label');
+      if (label) label.textContent = labelText;
+    }
+
+    const custBtn = document.querySelector('.man-customizer-theme-toggle');
+    if (custBtn) {
+      custBtn.setAttribute('aria-pressed', String(resolved === 'dark'));
+      custBtn.setAttribute('aria-label', cycleLabel + ' (' + labelText + ')');
+      custBtn.setAttribute('title', labelText);
     }
   }
 
@@ -1169,8 +1177,10 @@
     const href = safeLink || sanitizeHttpUrl(cfg.adminUrl || '') || '#';
     const px = Math.max(16, Math.min(42, parseInt(opts.height, 10) || 22));
 
+    const barH = (enabled && px > 22 ? Math.max(32, px + 12) : 32) + 'px';
     root.style.setProperty('--man-logo-height', px + 'px');
-    root.style.setProperty('--man-adminbar-h', (enabled && px > 22 ? Math.max(32, px + 12) : 32) + 'px');
+    root.style.setProperty('--man-adminbar-h', barH);
+    root.style.setProperty('--wp-admin--admin-bar--height', barH);
 
     if (document.body) {
       document.body.classList.toggle('man-has-custom-logo', enabled);
@@ -2671,21 +2681,113 @@
     if (!document.body) return;
     const originals = new WeakMap();
     const fixedEls = new Set();
+    const boundIframes = new WeakSet();
     let scanTimer = null;
     let isRunning = false;
+    let lastTheme = null;
 
-    const SKIP_TAGS = new Set(['IMG', 'SVG', 'PATH', 'CIRCLE', 'RECT', 'LINE', 'POLYGON', 'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'INPUT', 'SELECT', 'TEXTAREA', 'OPTION', 'STYLE', 'SCRIPT', 'BR', 'HR']);
-    const SKIP_SELECTOR = '.man-settings-wrap, .man-preserve-color, .wp-dark-mode-ignore, .wp-color-result, .man-swatch-preview, .man-preset-swatches, .man-loader-overlay, .man-loader-topbar, .dashicons, .ab-icon, .button-primary, .components-color-picker, [role="dialog"], [role="alertdialog"], dialog, [aria-modal="true"], [class*="inactivity"], [id*="inactivity"], [class*="overlay"], [id*="overlay"], [class*="backdrop"], [id*="backdrop"]';
+    const SKIP_TAGS = new Set([
+      'IMG', 'SVG', 'PATH', 'CIRCLE', 'RECT', 'LINE', 'POLYGON', 'POLYLINE',
+      'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'INPUT', 'SELECT', 'TEXTAREA',
+      'OPTION', 'STYLE', 'SCRIPT', 'NOSCRIPT', 'BR', 'HR', 'OBJECT', 'EMBED',
+    ]);
+    const SKIP_SELECTOR = [
+      '.man-settings-wrap',
+      '.man-preserve-color',
+      '.wp-dark-mode-ignore',
+      '.wp-color-result',
+      '.wp-picker-container',
+      '.man-swatch-preview',
+      '.man-preset-swatches',
+      '.man-loader-overlay',
+      '.man-loader-topbar',
+      '.man-loader-close',
+      '.dashicons',
+      '.ab-icon',
+      '.button-primary',
+      '.button-link-delete',
+      '.components-color-picker',
+      '.CodeMirror',
+      '.cm-editor',
+      '.ace_editor',
+      '.mce-content-body',
+      '[contenteditable="true"]',
+      '.block-editor-writing-flow',
+      '#customize-preview',
+      '.man-customizer-theme-toggle',
+      '.customize-controls-close',
+      '.devices',
+      '#adminmenumain',
+      '#wpadminbar',
+      '#wpfooter',
+      '[role="dialog"]',
+      '[role="alertdialog"]',
+      'dialog',
+      '[aria-modal="true"]',
+      '[class*="inactivity"]',
+      '[id*="inactivity"]',
+      '[class*="overlay"]:not(.wp-full-overlay):not(.wp-full-overlay-sidebar):not(.wp-full-overlay-sidebar-content):not(.wp-full-overlay-main):not(.wp-full-overlay-header):not(.wp-full-overlay-footer)',
+      '[id*="overlay"]',
+      '[class*="backdrop"]',
+      '[id*="backdrop"]',
+    ].join(', ');
+    const PORTAL_SELECTOR = [
+      '.components-popover__content',
+      '.components-dropdown__content',
+      '.components-dropdown-menu__menu',
+      '.editor-preview-dropdown__menu',
+      '.components-modal__frame',
+      '[data-wp-component="Popover"]',
+      '[data-wp-component="Menu"]',
+      '[data-wp-component="DropdownMenu"]',
+      '[role="menu"]:not(#adminmenu):not(.wp-submenu):not(.ab-submenu)',
+      '[role="listbox"]',
+      '[data-floating-ui-portal]',
+      '.select2-dropdown',
+      '.ui-autocomplete',
+      '.tippy-box',
+    ].join(', ');
+    const SCAN_SELECTOR = [
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      'button.button-link', '.js-update-details-toggle', 'a',
+      'p', 'li', 'span', 'div', 'section', 'article', 'aside', 'header', 'footer',
+      'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+      'blockquote', 'fieldset', 'ul', 'ol', 'strong', 'small', 'label',
+      'code', 'pre', 'dt', 'dd', 'em', 'b', 'i', 'caption', 'legend',
+      'summary', 'details', 'output', 'time', 'mark',
+    ].join(', ');
+    const SYNC_VAR_NAMES = [
+      '--man-canvas', '--man-surface', '--man-surface-subtle',
+      '--man-border', '--man-text', '--man-text-muted',
+      '--man-link', '--man-link-hover', '--man-accent', '--man-accent-hover',
+    ];
+
+    const getActiveTheme = () => {
+      const attr = root.getAttribute('data-man-theme');
+      if (attr === 'dark' || attr === 'light') return attr;
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
+    };
 
     const parseRgba = (str) => {
       if (!str || str === 'transparent') return null;
-      const m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+      const comma = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+      const space = !comma
+        ? str.match(/rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i)
+        : null;
+      const m = comma || space;
       if (!m) return null;
+      let alpha = 1;
+      if (m[4] !== undefined) {
+        alpha = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+      }
       return {
         r: Math.min(255, Math.max(0, parseFloat(m[1]))),
         g: Math.min(255, Math.max(0, parseFloat(m[2]))),
         b: Math.min(255, Math.max(0, parseFloat(m[3]))),
-        a: m[4] === undefined ? 1 : Math.min(1, Math.max(0, parseFloat(m[4]))),
+        a: Math.min(1, Math.max(0, Number.isFinite(alpha) ? alpha : 1)),
       };
     };
 
@@ -2695,6 +2797,64 @@
         return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
       };
       return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+    };
+
+    const contrastRatio = (c1, c2) => {
+      const l1 = luminance(c1);
+      const l2 = luminance(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+
+    const alphaBlend = (fg, bg) => {
+      const a = fg.a;
+      if (a >= 0.999) return { r: fg.r, g: fg.g, b: fg.b, a: 1 };
+      const outA = a + bg.a * (1 - a);
+      if (outA <= 0) return { r: bg.r, g: bg.g, b: bg.b, a: 0 };
+      return {
+        r: (fg.r * a + bg.r * bg.a * (1 - a)) / outA,
+        g: (fg.g * a + bg.g * bg.a * (1 - a)) / outA,
+        b: (fg.b * a + bg.b * bg.a * (1 - a)) / outA,
+        a: outA,
+      };
+    };
+
+    const getFallbackBg = (theme) => {
+      const bodyBg = parseRgba(window.getComputedStyle(document.body).backgroundColor);
+      if (bodyBg && bodyBg.a >= 0.9) return bodyBg;
+      const htmlBg = parseRgba(window.getComputedStyle(root).backgroundColor);
+      if (htmlBg && htmlBg.a >= 0.9) return htmlBg;
+      return theme === 'dark'
+        ? { r: 22, g: 24, b: 29, a: 1 }
+        : { r: 243, g: 245, b: 250, a: 1 };
+    };
+
+    const getEffectiveBg = (el, fallbackBg) => {
+      const layers = [];
+      let cur = el;
+      let steps = 0;
+      while (cur && cur.nodeType === 1 && steps < 20) {
+        const bg = parseRgba(window.getComputedStyle(cur).backgroundColor);
+        if (bg && bg.a > 0.02) {
+          layers.push(bg);
+          if (bg.a >= 0.99) break;
+        }
+        cur = cur.parentElement;
+        steps += 1;
+      }
+      let out = fallbackBg;
+      for (let i = layers.length - 1; i >= 0; i -= 1) {
+        out = alphaBlend(layers[i], out);
+      }
+      return out;
+    };
+
+    const hasDirectText = (el) => {
+      for (let n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim().length > 0) {
+          return true;
+        }
+      }
+      return false;
     };
 
     const rgbToHsl = (r, g, b) => {
@@ -2728,6 +2888,14 @@
         colorPrio: el.style.getPropertyPriority('color'),
         borderColor: el.style.getPropertyValue('border-color'),
         borderColorPrio: el.style.getPropertyPriority('border-color'),
+        btColor: el.style.getPropertyValue('border-top-color'),
+        btColorPrio: el.style.getPropertyPriority('border-top-color'),
+        brColor: el.style.getPropertyValue('border-right-color'),
+        brColorPrio: el.style.getPropertyPriority('border-right-color'),
+        bbColor: el.style.getPropertyValue('border-bottom-color'),
+        bbColorPrio: el.style.getPropertyPriority('border-bottom-color'),
+        blColor: el.style.getPropertyValue('border-left-color'),
+        blColorPrio: el.style.getPropertyPriority('border-left-color'),
       });
     };
 
@@ -2735,57 +2903,109 @@
       fixedEls.forEach((el) => {
         const orig = originals.get(el);
         if (orig) {
-          if (orig.bg) el.style.setProperty('background-color', orig.bg, orig.bgPrio);
-          else el.style.removeProperty('background-color');
-          if (orig.bgImg) el.style.setProperty('background-image', orig.bgImg, orig.bgImgPrio);
-          else el.style.removeProperty('background-image');
-          if (orig.color) el.style.setProperty('color', orig.color, orig.colorPrio);
-          else el.style.removeProperty('color');
-          if (orig.borderColor) el.style.setProperty('border-color', orig.borderColor, orig.borderColorPrio);
-          else el.style.removeProperty('border-color');
+          const restoreProp = (prop, val, prio) => {
+            if (val) el.style.setProperty(prop, val, prio);
+            else el.style.removeProperty(prop);
+          };
+          restoreProp('background-color', orig.bg, orig.bgPrio);
+          restoreProp('background-image', orig.bgImg, orig.bgImgPrio);
+          restoreProp('color', orig.color, orig.colorPrio);
+          restoreProp('border-color', orig.borderColor, orig.borderColorPrio);
+          restoreProp('border-top-color', orig.btColor, orig.btColorPrio);
+          restoreProp('border-right-color', orig.brColor, orig.brColorPrio);
+          restoreProp('border-bottom-color', orig.bbColor, orig.bbColorPrio);
+          restoreProp('border-left-color', orig.blColor, orig.blColorPrio);
         }
         el.removeAttribute('data-man-dark-fix');
+        el.removeAttribute('data-man-contrast-fix');
       });
       fixedEls.clear();
     };
 
-    const applyFixToElement = (el, isInsideWidget) => {
-      if (root.getAttribute('data-man-theme') !== 'dark') return;
+    const isLightGradient = (bgImg) => {
+      if (!bgImg || !bgImg.includes('gradient')) return false;
+      const matches = bgImg.match(/rgba?\([^)]+\)/gi);
+      if (!matches || matches.length < 2) return false;
+      let checked = 0;
+      for (let i = 0; i < matches.length; i += 1) {
+        const c = parseRgba(matches[i]);
+        if (!c || c.a < 0.35) continue;
+        checked += 1;
+        const spread = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+        if (luminance(c) < 0.65 || spread > 28) return false;
+      }
+      return checked >= 2;
+    };
+
+    const darkenNeutralBorders = (el, cs) => {
+      const sides = [
+        ['border-top-color', cs.borderTopWidth, cs.borderTopColor],
+        ['border-right-color', cs.borderRightWidth, cs.borderRightColor],
+        ['border-bottom-color', cs.borderBottomWidth, cs.borderBottomColor],
+        ['border-left-color', cs.borderLeftWidth, cs.borderLeftColor],
+      ];
+      sides.forEach(([prop, widthStr, colorStr]) => {
+        if ((parseFloat(widthStr) || 0) <= 0) return;
+        const c = parseRgba(colorStr);
+        if (!c || c.a <= 0.05) return;
+        const spread = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+        // Preserve vivid colored accent borders (e.g. KPI card left stripe in Video Scanner Fix).
+        if (spread > 28) return;
+        el.style.setProperty(prop, 'var(--man-border)', 'important');
+      });
+    };
+
+    const isLinkLike = (el) => {
+      if (el.tagName === 'A') {
+        if (el.classList.contains('button') || el.classList.contains('button-primary') ||
+            el.classList.contains('button-secondary') || el.classList.contains('page-title-action') ||
+            el.classList.contains('nav-tab')) {
+          return false;
+        }
+        return true;
+      }
+      return el.classList.contains('button-link') || el.classList.contains('js-update-details-toggle');
+    };
+
+    const applyFixToElement = (el, theme, fallbackBg, allowFixed = false) => {
       if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName)) return;
       if (el.closest(SKIP_SELECTOR)) return;
 
       const cs = window.getComputedStyle(el);
-      // Never flatten fullscreen fixed overlays or elements using frosted backdrop-filter.
-      if (cs.position === 'fixed') return;
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      // Skip fullscreen fixed overlays unless explicitly scanning a floating portal popover/menu.
+      if (cs.position === 'fixed' && !allowFixed) return;
+
       const bg = parseRgba(cs.backgroundColor);
       const fg = parseRgba(cs.color);
       const hasBackdrop =
         (cs.backdropFilter && cs.backdropFilter !== 'none') ||
         (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
-      const hasBorder =
-        parseFloat(cs.borderTopWidth) > 0 ||
-        parseFloat(cs.borderRightWidth) > 0 ||
-        parseFloat(cs.borderBottomWidth) > 0 ||
-        parseFloat(cs.borderLeftWidth) > 0;
 
       let bgDarkened = false;
+      let tintedTextApplied = false;
 
-      if (bg && bg.a >= 0.35) {
-        const lum = luminance(bg);
-        const spread = Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b);
-        const preserveAlpha = bg.a < 0.98 || hasBackdrop;
+      if (theme === 'dark') {
+        const bgIsOpaque = bg && bg.a >= 0.35;
+        const lum = bgIsOpaque ? luminance(bg) : 0;
+        const spread = bgIsOpaque ? (Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b)) : 0;
+        const preserveAlpha = bgIsOpaque && (bg.a < 0.98 || hasBackdrop);
+        const lightGrad = isLightGradient(cs.backgroundImage);
 
-        if (lum >= 0.68 && spread <= 24) {
-          // Neutral white / pale grey surface -> map to surface (postbox) or subtle (inner cards/badges/thead), preserving alpha if semi-transparent
+        if ((bgIsOpaque && lum >= 0.65 && spread <= 26) || lightGrad) {
           saveOriginal(el);
           const isContainer =
+            allowFixed ||
             el.classList.contains('postbox') ||
             el.classList.contains('card') ||
+            el.classList.contains('notice') ||
+            el.classList.contains('updated') ||
+            el.classList.contains('error') ||
             el.tagName === 'TABLE' ||
             el.tagName === 'TBODY' ||
             el.tagName === 'TR' ||
             el.tagName === 'TD';
-          const baseBg = isInsideWidget && !isContainer ? 'var(--man-surface-subtle)' : 'var(--man-surface)';
+          const baseBg = isContainer ? 'var(--man-surface)' : 'var(--man-surface-subtle)';
           const targetBg = preserveAlpha
             ? 'color-mix(in srgb, ' + baseBg + ' ' + Math.round(bg.a * 100) + '%, transparent)'
             : baseBg;
@@ -2793,14 +3013,11 @@
           if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) {
             el.style.setProperty('background-image', 'none', 'important');
           }
-          if (hasBorder) {
-            el.style.setProperty('border-color', 'var(--man-border)', 'important');
-          }
+          darkenNeutralBorders(el, cs);
           el.setAttribute('data-man-dark-fix', 'surface');
           fixedEls.add(el);
           bgDarkened = true;
-        } else if (lum >= 0.56 && spread > 24) {
-          // Pastel tinted card (e.g. Video Scanner green/red/purple/amber boxes) -> deep semantic tint, preserving alpha if semi-transparent
+        } else if (bgIsOpaque && lum >= 0.56 && spread > 26) {
           saveOriginal(el);
           const hsl = rgbToHsl(bg.r, bg.g, bg.b);
           const sat = Math.round(Math.max(0.32, Math.min(0.62, hsl.s)) * 100);
@@ -2808,11 +3025,10 @@
             ? 'hsla(' + hsl.h + ', ' + sat + '%, 17%, ' + bg.a.toFixed(3) + ')'
             : 'hsl(' + hsl.h + ', ' + sat + '%, 17%)';
           el.style.setProperty('background-color', tintedBg, 'important');
-          if (hasBorder) {
-            el.style.setProperty('border-color', 'hsla(' + hsl.h + ', ' + sat + '%, 52%, 0.42)', 'important');
-          }
+          darkenNeutralBorders(el, cs);
           if (fg && luminance(fg) < 0.35) {
             el.style.setProperty('color', 'hsl(' + hsl.h + ', ' + Math.min(85, sat + 18) + '%, 78%)', 'important');
+            tintedTextApplied = true;
           }
           el.setAttribute('data-man-dark-fix', 'tint');
           fixedEls.add(el);
@@ -2820,46 +3036,149 @@
         }
       }
 
-      if (fg && (bgDarkened || (isInsideWidget && !el.hasAttribute('data-man-dark-fix')))) {
-        const textLum = luminance(fg);
-        if (textLum < 0.16 && (bgDarkened || !bg || bg.a < 0.35)) {
+      if (tintedTextApplied || !fg || !hasDirectText(el)) return;
+      if (el.tagName === 'BUTTON' && !isLinkLike(el)) return;
+
+      const effectiveBg = bgDarkened
+        ? parseRgba(window.getComputedStyle(el).backgroundColor) || getEffectiveBg(el.parentElement, fallbackBg)
+        : getEffectiveBg(el, fallbackBg);
+      const effectiveFg = alphaBlend(fg, effectiveBg);
+      const bgLum = luminance(effectiveBg);
+      const fgLum = luminance(effectiveFg);
+      const ratio = contrastRatio(effectiveFg, effectiveBg);
+      const fontSize = parseFloat(cs.fontSize) || 14;
+      const fontWeight = parseInt(cs.fontWeight, 10) || 400;
+      const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+      const minRatio = isLarge ? 3.5 : 4.2;
+
+      if (theme === 'dark') {
+        if (bgLum < 0.25 && ratio < minRatio) {
           saveOriginal(el);
-          el.style.setProperty('color', 'var(--man-text)', 'important');
-          if (!el.hasAttribute('data-man-dark-fix')) {
-            el.setAttribute('data-man-dark-fix', 'text');
-          }
+          const targetColor = isLinkLike(el) ? 'var(--man-link)' : 'var(--man-text)';
+          el.style.setProperty('color', targetColor, 'important');
+          el.setAttribute('data-man-contrast-fix', isLinkLike(el) ? 'link-dark' : 'text-dark');
+          fixedEls.add(el);
+        } else if (bgLum > 0.65 && fgLum > 0.65 && ratio < 3.5) {
+          saveOriginal(el);
+          el.style.setProperty('color', '#1e2128', 'important');
+          el.setAttribute('data-man-contrast-fix', 'light-on-light');
+          fixedEls.add(el);
+        }
+      } else {
+        if (fgLum > 0.55 && bgLum > 0.55 && ratio < 3.8) {
+          saveOriginal(el);
+          el.style.setProperty('color', isLinkLike(el) ? 'var(--man-link)' : 'var(--man-text)', 'important');
+          el.setAttribute('data-man-contrast-fix', 'light-on-light');
+          fixedEls.add(el);
+        } else if (isLinkLike(el) && bgLum > 0.45 && ratio < 4.3) {
+          saveOriginal(el);
+          el.style.setProperty('color', 'var(--man-link)', 'important');
+          el.setAttribute('data-man-contrast-fix', 'link-light');
+          fixedEls.add(el);
+        } else if (fgLum < 0.30 && bgLum < 0.24 && ratio < 3.8) {
+          saveOriginal(el);
+          el.style.setProperty('color', '#f1f5f9', 'important');
+          el.setAttribute('data-man-contrast-fix', 'dark-on-dark');
           fixedEls.add(el);
         }
       }
     };
 
+    const syncSingleIframe = (iframe, theme) => {
+      try {
+        const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        if (!doc || !doc.documentElement) return;
+        const iRoot = doc.documentElement;
+        const mode = root.getAttribute('data-man-mode');
+        if (mode) iRoot.setAttribute('data-man-mode', mode);
+        iRoot.setAttribute('data-man-theme', theme);
+        iRoot.style.colorScheme = theme;
+
+        const csRoot = window.getComputedStyle(root);
+        SYNC_VAR_NAMES.forEach((name) => {
+          const val = csRoot.getPropertyValue(name).trim();
+          if (val) iRoot.style.setProperty(name, val);
+        });
+
+        if (doc.head && !doc.getElementById('man-iframe-contrast-css')) {
+          const style = doc.createElement('style');
+          style.id = 'man-iframe-contrast-css';
+          style.textContent = [
+            'html, body, #wpbody-content { background-color: var(--man-canvas) !important; color: var(--man-text) !important; }',
+            'h1, h2, h3, h4, h5, h6, p, li, strong, small, label, th, td, dt, dd, summary, details, blockquote { color: var(--man-text) !important; }',
+            '.update-messages :is(h1, h2, h3, h4, h5, h6, p, li, span, div, strong, em, b, small, code, pre) { color: var(--man-text) !important; }',
+            '.notice, .updated, .error, .update-message, .update-nag { background-color: var(--man-surface) !important; color: var(--man-text) !important; border-color: var(--man-border) !important; }',
+            '.notice-success, .updated { border-left-color: #22c55e !important; }',
+            'html[data-man-theme="light"] .notice-success, html[data-man-theme="light"] .updated { border-left-color: #16a34a !important; }',
+            '.notice-error, .error { border-left-color: #ef4444 !important; }',
+            'html[data-man-theme="light"] .notice-error, html[data-man-theme="light"] .error { border-left-color: #dc2626 !important; }',
+            '.notice-warning, .update-nag { border-left-color: #f59e0b !important; }',
+            'html[data-man-theme="light"] .notice-warning, html[data-man-theme="light"] .update-nag { border-left-color: #d97706 !important; }',
+            'a:not(.button):not(.button-primary):not(.button-secondary), button.button-link:not(.button-link-delete), .js-update-details-toggle { color: var(--man-link) !important; }',
+            'a:not(.button):not(.button-primary):not(.button-secondary):is(:hover,:focus-visible), button.button-link:not(.button-link-delete):is(:hover,:focus-visible), .js-update-details-toggle:is(:hover,:focus-visible) { color: var(--man-link-hover) !important; }',
+            'button.button-link .dashicons, .js-update-details-toggle .dashicons { color: currentColor !important; }',
+            'pre, code { background-color: var(--man-surface-subtle) !important; color: var(--man-text) !important; border-color: var(--man-border) !important; }',
+          ].join('\n');
+          doc.head.appendChild(style);
+        }
+      } catch (_) {
+        // Cross-origin iframe — safely ignore.
+      }
+    };
+
+    const syncUpdaterIframes = (theme) => {
+      const iframes = document.querySelectorAll('iframe[src*="update.php"], iframe[name="upgrader"]');
+      iframes.forEach((iframe) => {
+        if (!boundIframes.has(iframe)) {
+          boundIframes.add(iframe);
+          iframe.addEventListener('load', () => syncSingleIframe(iframe, getActiveTheme()));
+        }
+        syncSingleIframe(iframe, theme);
+      });
+    };
+
     const scan = () => {
       if (isRunning) return;
-      const isDark = root.getAttribute('data-man-theme') === 'dark';
-      if (!isDark) {
-        if (fixedEls.size) restoreAll();
-        return;
+      const theme = getActiveTheme();
+      if (lastTheme !== null && lastTheme !== theme) {
+        restoreAll();
       }
+      lastTheme = theme;
 
       isRunning = true;
       try {
-        const roots = document.querySelectorAll('#dashboard-widgets, #wpbody-content .postbox, .wrap .card');
+        syncUpdaterIframes(theme);
+        const fallbackBg = getFallbackBg(theme);
+        const primaryRoot =
+          document.getElementById('wpbody-content') ||
+          document.getElementById('customize-controls') ||
+          document.body;
+        if (!primaryRoot) return;
+
         const seen = new Set();
-        roots.forEach((container) => {
-          if (seen.has(container) || container.closest(SKIP_SELECTOR)) return;
-          seen.add(container);
-          if (container.matches('.postbox, .card')) {
-            applyFixToElement(container, false);
+
+        // Scan floating portal popovers, dropdown menus, and dialogs FIRST with allowFixed=true
+        // so fixed popovers nested inside #wpbody-content are never skipped by the main pass.
+        const portals = document.querySelectorAll(PORTAL_SELECTOR);
+        portals.forEach((portal) => {
+          if (!seen.has(portal)) {
+            seen.add(portal);
+            applyFixToElement(portal, theme, fallbackBg, true);
           }
-          const descendants = container.querySelectorAll(
-            'div, span, p, li, a, section, article, aside, header, footer, table, thead, tbody, tfoot, tr, th, td, blockquote, fieldset, ul, ol, h2, h3, h4, strong, small, label'
-          );
-          descendants.forEach((el) => {
+          portal.querySelectorAll(SCAN_SELECTOR).forEach((el) => {
             if (!seen.has(el)) {
               seen.add(el);
-              applyFixToElement(el, true);
+              applyFixToElement(el, theme, fallbackBg, true);
             }
           });
+        });
+
+        const nodes = primaryRoot.querySelectorAll(SCAN_SELECTOR);
+        nodes.forEach((el) => {
+          if (!seen.has(el)) {
+            seen.add(el);
+            applyFixToElement(el, theme, fallbackBg, false);
+          }
         });
       } finally {
         isRunning = false;
@@ -2871,21 +3190,37 @@
       scanTimer = window.setTimeout(scan, delay);
     };
 
-    const dash = document.getElementById('dashboard-widgets');
-    if (dash) {
-      const dashObserver = new MutationObserver(() => {
-        if (!isRunning && root.getAttribute('data-man-theme') === 'dark') {
-          scheduleScan(120);
+    const observeTarget =
+      document.getElementById('wpbody-content') ||
+      document.getElementById('customize-controls') ||
+      document.body;
+    const handleMutations = (mutations) => {
+      if (isRunning) return;
+      for (let i = 0; i < mutations.length; i += 1) {
+        const added = mutations[i].addedNodes;
+        for (let j = 0; j < added.length; j += 1) {
+          if (added[j].nodeType === 1) {
+            scheduleScan(90);
+            return;
+          }
         }
-      });
-      dashObserver.observe(dash, { childList: true, subtree: true });
+      }
+    };
+    const contentObserver = new MutationObserver(handleMutations);
+    contentObserver.observe(observeTarget, { childList: true, subtree: true });
+
+    // Catch newly mounted floating popovers / portals attached directly to <body> (e.g. Gutenberg preview menu).
+    if (observeTarget !== document.body && document.body) {
+      const portalObserver = new MutationObserver(handleMutations);
+      portalObserver.observe(document.body, { childList: true });
     }
 
     const themeObserver = new MutationObserver(() => scheduleScan(20));
     themeObserver.observe(root, { attributes: true, attributeFilter: ['data-man-theme'] });
 
     scheduleScan(40);
-    window.setTimeout(() => scheduleScan(40), 900);
+    window.setTimeout(() => scheduleScan(40), 750);
+    window.setTimeout(() => scheduleScan(40), 2000);
   }
 
   function isWordPressPlayground() {
@@ -2908,6 +3243,7 @@
 
   function initActionLoader() {
     if (!document.body) return;
+    if (cfg.isCustomizer || document.body.classList.contains('wp-customizer')) return;
     const ALLOWED_STYLES = new Set(['topbar_safe', 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card']);
     const ALLOWED_BACKDROPS = new Set(['none', 'translucent', 'blur']);
     const PENDING_LABEL_KEY = 'man_pending_loader_label';
@@ -3459,8 +3795,80 @@
     }
   }
 
+  function initCustomizerThemeToggle() {
+    if (!document.body || (!cfg.isCustomizer && !document.body.classList.contains('wp-customizer'))) return;
+    if (cfg.enableAdminBarToggle === false) return;
+    const header = document.getElementById('customize-header-actions');
+    if (!header || header.querySelector('.man-customizer-theme-toggle')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'man-customizer-theme-toggle man-preserve-color';
+    btn.innerHTML =
+      '<svg class="man-icon-system" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>' +
+      '</svg>' +
+      '<svg class="man-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>' +
+      '</svg>' +
+      '<svg class="man-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="4"/>' +
+        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' +
+      '</svg>';
+
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      lastUserToggleAt = Date.now();
+      const cur = root.getAttribute('data-man-mode') || readStoredMode();
+      const next = cur === 'system' ? 'light' : cur === 'light' ? 'dark' : 'system';
+      applyTheme(next, { persist: true, notifyWpdm: true, forceWpdmSync: true });
+    });
+
+    header.appendChild(btn);
+    const curMode = root.getAttribute('data-man-mode') || readStoredMode();
+    updateToggleUI(curMode, resolveTheme(curMode));
+  }
+
+  function initGutenbergTopOffset() {
+    if (!document.body) return;
+    const isEditor =
+      document.body.classList.contains('block-editor-page') ||
+      document.body.classList.contains('edit-post-php') ||
+      document.body.classList.contains('site-editor-php');
+    if (!isEditor) return;
+
+    const update = () => {
+      const bar = document.getElementById('wpadminbar');
+      if (!bar) {
+        root.style.setProperty('--man-gutenberg-top', '0px');
+        return;
+      }
+      const cs = window.getComputedStyle(bar);
+      if (cs.display === 'none' || cs.visibility === 'hidden') {
+        root.style.setProperty('--man-gutenberg-top', '0px');
+        return;
+      }
+      const rect = bar.getBoundingClientRect();
+      const topOffset = Math.max(0, Math.round(rect.height));
+      root.style.setProperty('--man-gutenberg-top', topOffset + 'px');
+    };
+
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update, { once: true });
+
+    const bar = document.getElementById('wpadminbar');
+    if (bar && typeof window.ResizeObserver === 'function') {
+      new window.ResizeObserver(update).observe(bar);
+    }
+    const bodyObs = new MutationObserver(update);
+    bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
   function boot() {
     initThemeSync();
+    initCustomizerThemeToggle();
+    initGutenbergTopOffset();
     initLogoMediaPicker();
     initGutenbergLogoWatcher();
     initSidebarSearch();

@@ -4,13 +4,18 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.8
+Stable tag: 1.5.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.5.9 =
+* Fix: Fixed dark/invisible headings, streamed progress lines, notices, links, and `button-link` ("Show details.") controls on WordPress core update screens (`update.php`, `update-core.php`, and the bulk upgrader iframe) in both Dark Mode and Light Mode across all color kits.
+* Feature: Upgraded the runtime compatibility engine to a universal **Smart Contrast Auto-Fixer** that computes real WCAG contrast against alpha-composited ancestor backgrounds across `#wpbody-content`, `body.iframe`, `body.update-php`, streamed DOM updates, and same-origin admin iframes — improving readability not only in WordPress core but also in untested third-party plugins while preserving code editors, color swatches, buttons, and intentional dark/light banners.
+* Fix: Adjusted the Amber Orange color kit's Light Mode link color (`#b85014` -> `#9e420e`) so all 6 color kits meet WCAG AA (>= 4.5:1) contrast across canvas, card, and subtle surfaces.
 
 = 1.5.8 =
 * Fix: Enforced **System Mode** as the clean default on fresh plugin activation (clearing any stale cookie, localStorage, or user preference override once via transient) so wp-admin immediately follows the operating system's light or dark theme from the first paint.

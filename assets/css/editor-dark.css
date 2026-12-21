@@ -1,0 +1,187 @@
+/*
+ * Modern Admin Nav — Block Editor & Site Editor Iframe Stylesheet
+ */
+
+html[data-man-theme="dark"],
+html[data-man-theme="dark"] body,
+html[data-man-theme="dark"] body.editor-styles-wrapper {
+  background-color: #141517 !important;
+  color: #eceef2 !important;
+  color-scheme: dark;
+  filter: none !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .wp-block-post-title,
+html[data-man-theme="dark"] .editor-styles-wrapper .editor-post-title__input,
+html[data-man-theme="dark"] .editor-styles-wrapper h1,
+html[data-man-theme="dark"] .editor-styles-wrapper h2,
+html[data-man-theme="dark"] .editor-styles-wrapper h3,
+html[data-man-theme="dark"] .editor-styles-wrapper h4,
+html[data-man-theme="dark"] .editor-styles-wrapper p,
+html[data-man-theme="dark"] .editor-styles-wrapper li {
+  color: #eceef2 !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper a {
+  color: #8ab4f8 !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-default-block-appender__content,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-rich-text__editable[data-is-placeholder-visible="true"]::before,
+html[data-man-theme="dark"] .editor-styles-wrapper [data-rich-text-placeholder]::before,
+html[data-man-theme="dark"] .editor-styles-wrapper .wp-block-post-title::before,
+html[data-man-theme="dark"] .editor-styles-wrapper .editor-post-title__input::placeholder {
+  color: #9ea6b2 !important;
+  opacity: 0.9 !important;
+}
+
+/* Classic block & Gutenberg placeholder cards inside editor-canvas iframe */
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder.is-large,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder.is-medium,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder.is-small,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-library-classic__placeholder,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-library-classic__toolbar,
+html[data-man-theme="dark"] .editor-styles-wrapper .wp-block-freeform,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-warning,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-media-placeholder,
+html[data-man-theme="dark"] .editor-styles-wrapper .wp-block-embed__placeholder,
+html[data-man-theme="dark"] .editor-styles-wrapper .wp-block-missing {
+  background: #1c1e22 !important;
+  background-color: #1c1e22 !important;
+  color: #eceef2 !important;
+  border: 1px solid #2c3038 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__label,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__label > *,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-warning__message {
+  color: #eceef2 !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__label svg,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__label .dashicon {
+  color: #9ea6b2 !important;
+  fill: currentColor !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__instructions,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__learn-more,
+html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-warning__contents {
+  color: #9ea6b2 !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__fieldset,
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__fieldset > div {
+  background: transparent !important;
+  color: #eceef2 !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder .components-button:not(.is-primary) {
+  background: transparent !important;
+  color: #eceef2 !important;
+  border: 1px solid #2c3038 !important;
+  box-shadow: none !important;
+}
+
+html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder .components-button.is-primary {
+  background: #4f6ef7 !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-man-theme="light"]),
+  html:not([data-man-theme="light"]) body,
+  html:not([data-man-theme="light"]) body.editor-styles-wrapper {
+    background-color: #141517 !important;
+    color: #eceef2 !important;
+    color-scheme: dark;
+    filter: none !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .wp-block-post-title,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .editor-post-title__input,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper h1,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper h2,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper h3,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper h4,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper p,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper li {
+    color: #eceef2 !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper a {
+    color: #8ab4f8 !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-editor-default-block-appender__content,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-editor-rich-text__editable[data-is-placeholder-visible="true"]::before,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper [data-rich-text-placeholder]::before,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .wp-block-post-title::before,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .editor-post-title__input::placeholder {
+    color: #9ea6b2 !important;
+    opacity: 0.9 !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-library-classic__placeholder,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-library-classic__toolbar,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .wp-block-freeform,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-editor-warning,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-editor-media-placeholder,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .wp-block-embed__placeholder,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .wp-block-missing {
+    background: #1c1e22 !important;
+    background-color: #1c1e22 !important;
+    color: #eceef2 !important;
+    border: 1px solid #2c3038 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__label,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__label > *,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-editor-warning__message {
+    color: #eceef2 !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__label svg,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__label .dashicon {
+    color: #9ea6b2 !important;
+    fill: currentColor !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__instructions,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__learn-more,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .block-editor-warning__contents {
+    color: #9ea6b2 !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__fieldset,
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__fieldset > div {
+    background: transparent !important;
+    color: #eceef2 !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder .components-button:not(.is-primary) {
+    background: transparent !important;
+    color: #eceef2 !important;
+    border: 1px solid #2c3038 !important;
+    box-shadow: none !important;
+  }
+
+  html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder .components-button.is-primary {
+    background: #4f6ef7 !important;
+    color: #ffffff !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+  }
+}

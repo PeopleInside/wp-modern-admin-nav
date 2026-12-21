@@ -1,0 +1,287 @@
+<?php
+/**
+ * Main plugin orchestrator.
+ *
+ * @package ModernAdminNav
+ */
+
+declare(strict_types=1);
+
+namespace ModernAdminNav;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class Plugin {
+
+	private static ?self $instance = null;
+
+	public readonly Settings $settings;
+	public readonly Wp_Dark_Mode_Compat $wp_dark_mode;
+	public readonly Assets $assets;
+	public readonly Admin_Page $admin_page;
+	public readonly Rest_Controller $rest;
+
+	private function __construct() {
+		$this->settings     = new Settings();
+		$this->wp_dark_mode = new Wp_Dark_Mode_Compat( $this->settings );
+		$this->assets       = new Assets( $this->settings, $this->wp_dark_mode );
+		$this->admin_page   = new Admin_Page( $this->settings, $this->wp_dark_mode );
+		$this->rest         = new Rest_Controller( $this->settings );
+	}
+
+	public static function instance(): self {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	public function init(): void {
+		// Outside is_admin(): auto-updates run in WP-Cron and WP-CLI.
+		( new Updater() )->register_hooks();
+		$this->rest->register_hooks();
+		$this->wp_dark_mode->register_hooks();
+
+		if ( is_admin() ) {
+			$this->settings->register_hooks();
+			$this->assets->register_hooks();
+			$this->admin_page->register_hooks();
+			add_filter( 'language_attributes', array( $this, 'filter_admin_html_attributes' ), 20, 1 );
+			add_filter( 'admin_body_class', array( $this, 'filter_admin_body_class' ) );
+			add_filter( 'update_footer', array( $this, 'filter_admin_footer_info' ), 20 );
+			add_filter(
+				'plugin_action_links_' . MAN_PLUGIN_BASENAME,
+				array( $this, 'add_settings_action_link' )
+			);
+		}
+	}
+
+	/**
+	 * Show useful runtime diagnostics in the admin footer (admins only, toggleable in settings).
+	 */
+	public function filter_admin_footer_info( mixed $content ): mixed {
+		$opts = $this->settings->get_all();
+		if ( empty( $opts['show_footer_info'] ) || ! current_user_can( 'manage_options' ) ) {
+			return $content;
+		}
+
+		global $wpdb;
+
+		$php_ver    = PHP_VERSION;
+		$wp_ver     = (string) get_bloginfo( 'version' );
+		$mem_used   = size_format( memory_get_usage( true ) );
+		$mem_limit  = (string) ini_get( 'memory_limit' );
+		$wp_mem     = defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : $mem_limit;
+		$db_ver     = is_object( $wpdb ) && method_exists( $wpdb, 'db_version' ) ? (string) $wpdb->db_version() : '';
+		$srv_ips     = $this->resolve_server_ips();
+		$server_ipv4 = $srv_ips['ipv4'];
+		$server_ipv6 = $srv_ips['ipv6'];
+		$raw_cli_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$client_ip  = filter_var( $raw_cli_ip, FILTER_VALIDATE_IP ) ? $raw_cli_ip : '';
+		$debug_on   = defined( 'WP_DEBUG' ) && WP_DEBUG;
+		$cache_on   = function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache();
+
+		$parts = array(
+			sprintf( 'WP %s', esc_html( $wp_ver ) ),
+			sprintf( 'PHP %s', esc_html( $php_ver ) ),
+			sprintf( '%s %s / %s', esc_html( I18n::t( 'Mem' ) ), esc_html( (string) $mem_used ), esc_html( $mem_limit ) ),
+			sprintf( 'WP Memory %s', esc_html( $wp_mem ) ),
+		);
+
+		if ( '' !== $db_ver ) {
+			$parts[] = sprintf( 'DB %s', esc_html( $db_ver ) );
+		}
+		if ( '' !== $server_ipv4 ) {
+			$ip_html = sprintf( '%s %s', esc_html( I18n::t( 'Server IP' ) ), esc_html( $server_ipv4 ) );
+			if ( '' !== $server_ipv6 ) {
+				$ip_html .= sprintf(
+					' <span class="man-footer-badge" title="%s">IPv6</span>',
+					esc_attr( 'IPv6: ' . $server_ipv6 )
+				);
+			}
+			$parts[] = $ip_html;
+		} elseif ( '' !== $server_ipv6 ) {
+			$parts[] = sprintf(
+				'%s %s <span class="man-footer-badge" title="%s">%s</span>',
+				esc_html( I18n::t( 'Server IP' ) ),
+				esc_html( $server_ipv6 ),
+				esc_attr( I18n::t( 'IPv6 address active (no IPv4 detected)' ) ),
+				esc_html( I18n::t( 'IPv6 only' ) )
+			);
+		}
+		if ( '' !== $client_ip ) {
+			$parts[] = sprintf( 'IP %s', esc_html( $client_ip ) );
+		}
+		if ( $cache_on ) {
+			$parts[] = esc_html( I18n::t( 'Object Cache' ) );
+		}
+		if ( $debug_on ) {
+			$parts[] = 'WP_DEBUG';
+		}
+
+		return '<span class="man-footer-info">' . implode( ' <span class="man-footer-sep" aria-hidden="true">·</span> ', $parts ) . '</span>';
+	}
+
+	/**
+	 * Resolve server IPv4 (priority) and optional IPv6 indicator, cached for 12h in a transient.
+	 *
+	 * @return array{ipv4: string, ipv6: string}
+	 */
+	private function resolve_server_ips(): array {
+				$host      = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$cache_key = 'man_srv_ips_' . substr( md5( $host ), 0, 10 );
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) && isset( $cached['ipv4'], $cached['ipv6'] ) ) {
+			return array(
+				'ipv4' => (string) $cached['ipv4'],
+				'ipv6' => (string) $cached['ipv6'],
+			);
+		}
+
+		$ipv4 = '';
+		$ipv6 = '';
+
+		foreach ( array( 'SERVER_ADDR', 'LOCAL_ADDR' ) as $env_key ) {
+			$val = isset( $_SERVER[ $env_key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $env_key ] ) ) : '';
+			if ( '' === $ipv4 && filter_var( $val, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+				$ipv4 = $val;
+			} elseif ( '' === $ipv6 && filter_var( $val, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+				$ipv6 = $val;
+			}
+		}
+
+		if ( '' === $ipv4 && function_exists( 'gethostname' ) && function_exists( 'gethostbynamel' ) ) {
+			$local_name = gethostname();
+			if ( is_string( $local_name ) && '' !== $local_name ) {
+				$list = @gethostbynamel( $local_name );
+				if ( is_array( $list ) ) {
+					foreach ( $list as $cand ) {
+						if ( filter_var( $cand, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+							$ipv4 = $cand;
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		if ( ( '' === $ipv4 || '' === $ipv6 ) && '' !== $host && 'localhost' !== $host && ! filter_var( $host, FILTER_VALIDATE_IP ) && function_exists( 'dns_get_record' ) ) {
+			if ( '' === $ipv4 ) {
+				$a_recs = @dns_get_record( $host, DNS_A );
+				if ( is_array( $a_recs ) && ! empty( $a_recs[0]['ip'] ) && filter_var( $a_recs[0]['ip'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+					$ipv4 = (string) $a_recs[0]['ip'];
+				}
+			}
+			if ( '' === $ipv6 ) {
+				$aaaa_recs = @dns_get_record( $host, DNS_AAAA );
+				if ( is_array( $aaaa_recs ) && ! empty( $aaaa_recs[0]['ipv6'] ) && filter_var( $aaaa_recs[0]['ipv6'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+					$ipv6 = (string) $aaaa_recs[0]['ipv6'];
+				}
+			}
+		}
+
+		$result = array(
+			'ipv4' => $ipv4,
+			'ipv6' => $ipv6,
+		);
+		set_transient( $cache_key, $result, 12 * HOUR_IN_SECONDS );
+		return $result;
+	}
+
+	/**
+	 * Stamp data-man-theme directly on <html> server-side using cookie + user meta
+	 * so navigating between wp-admin screens never flashes or loses dark mode.
+	 */
+	public function filter_admin_html_attributes( mixed $output ): string {
+		$output   = is_string( $output ) ? $output : '';
+		$mode     = $this->settings->get_user_theme( get_current_user_id() );
+		$resolved = $this->settings->get_resolved_server_theme( get_current_user_id() );
+
+		$attrs = sprintf( ' data-man-mode="%s"', esc_attr( $mode ) );
+		if ( null !== $resolved ) {
+			$attrs .= sprintf(
+				' data-man-theme="%s" style="color-scheme:%s;"',
+				esc_attr( $resolved ),
+				esc_attr( $resolved )
+			);
+		}
+
+		return trim( $output . $attrs );
+	}
+
+	/**
+	 * Append scoped state classes to body.wp-admin so CSS avoids global side effects.
+	 */
+	public function filter_admin_body_class( mixed $classes ): string {
+		$classes  = is_string( $classes ) ? $classes : '';
+		$opts     = $this->settings->get_all();
+		$resolved = $this->settings->get_resolved_server_theme( get_current_user_id() );
+
+		$extra = array(
+			'man-enabled',
+			'man-density-' . sanitize_html_class( (string) $opts['menu_density'] ),
+			'man-scrollbar-' . sanitize_html_class( (string) $opts['scrollbar_style'] ),
+		);
+
+		if ( 'dark' === $resolved ) {
+			$extra[] = 'man-theme-dark';
+		} elseif ( 'light' === $resolved ) {
+			$extra[] = 'man-theme-light';
+		}
+
+		if ( $this->is_wp_72_or_newer() ) {
+			$extra[] = 'man-wp72-svg';
+		}
+
+		if ( $this->wp_dark_mode->is_active_plugin() && $opts['wp_dark_mode_sync'] ) {
+			$extra[] = 'man-wpdm-linked';
+		}
+
+		if ( $opts['enable_sidebar_search'] ) {
+			$extra[] = 'man-has-search';
+		}
+
+		if ( ! empty( $opts['expand_active_submenu'] ) ) {
+			$extra[] = 'man-expand-active-submenu';
+		}
+
+		if ( ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] ) && 'top-left' === $opts['custom_logo_position'] ) {
+			$extra[] = 'man-custom-logo-left';
+		}
+
+		return trim( $classes . ' ' . implode( ' ', $extra ) );
+	}
+
+	/**
+	 * WordPress 7.2 ("Vince") migrated sidebar & admin bar icons to inline SVGs.
+	 */
+	public function is_wp_72_or_newer(): bool {
+		$version = (string) get_bloginfo( 'version' );
+		return version_compare( $version, '7.2', '>=' );
+	}
+
+	/**
+	 * Add a direct Settings link on the Plugins list screen.
+	 *
+	 * @param array<int, string> $links Existing plugin action links.
+	 * @return array<int, string>
+	 */
+	public function add_settings_action_link( mixed $links ): array {
+		$links = is_array( $links ) ? $links : array();
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $links;
+		}
+
+		$url  = admin_url( 'options-general.php?page=' . Admin_Page::MENU_SLUG );
+		$link = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( $url ),
+			esc_html( I18n::t( 'Settings' ) )
+		);
+
+		array_unshift( $links, $link );
+		return $links;
+	}
+}

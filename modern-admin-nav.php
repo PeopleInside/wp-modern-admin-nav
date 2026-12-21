@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Modern Admin Nav
  * Description:       Modernizes the WordPress 7.2 admin interface with native inline SVG support, persistent zero-FOUC dark mode synced with WP Dark Mode, 3-state System Mode toggle, customizable colors and admin bar logo, modernized buttons, and a compact scrollable left navigation menu.
- * Version:           1.5.1
+ * Version:           1.5.2
  * Requires at least: 7.2
  * Tested up to:      7.2
  * Requires PHP:      8.3
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MAN_VERSION', '1.5.1' );
+define( 'MAN_VERSION', '1.5.2' );
 define( 'MAN_PLUGIN_FILE', __FILE__ );
 define( 'MAN_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MAN_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -60,13 +60,25 @@ spl_autoload_register(
 
 /**
  * Initialize default options on activation with autoload disabled so frontend
- * requests never pay the memory cost of admin-only configuration.
+ * requests never pay the memory cost of admin-only configuration. Also schedules
+ * a safe redirect / welcome notice pointing to the plugin settings page.
  */
 register_activation_hook(
 	__FILE__,
-	static function (): void {
+	static function ( bool $network_wide = false ): void {
 		if ( false === get_option( Settings::OPTION_KEY, false ) ) {
 			add_option( Settings::OPTION_KEY, Settings::get_defaults(), '', false );
+		}
+
+		if ( $network_wide || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+
+		update_option( 'man_welcome_notice_pending', 1, false );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['activate-multi'] ) && current_user_can( 'manage_options' ) ) {
+			set_transient( 'man_activation_redirect', get_current_user_id(), 60 );
 		}
 	}
 );

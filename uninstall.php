@@ -15,10 +15,13 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 delete_site_transient( 'man_github_release' );
 
 $man_cleanup_site = static function (): void {
+	delete_transient( 'man_activation_redirect' );
+	delete_option( 'man_welcome_notice_pending' );
 	$man_opts = get_option( 'man_settings', array() );
 	if ( is_array( $man_opts ) && ! empty( $man_opts['delete_data_on_uninstall'] ) ) {
 		delete_option( 'man_settings' );
 		delete_metadata( 'user', 0, 'man_theme_preference', '', true );
+		delete_metadata( 'user', 0, 'man_dismissed_conflict_sig', '', true );
 	}
 };
 

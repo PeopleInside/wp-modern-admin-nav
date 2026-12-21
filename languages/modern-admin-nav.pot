@@ -1,7 +1,7 @@
-# Translation template for Modern Admin Nav 1.4.0
+# Translation template for Modern Admin Nav 1.5.2
 msgid ""
 msgstr ""
-"Project-Id-Version: Modern Admin Nav 1.4.0\n"
+"Project-Id-Version: Modern Admin Nav 1.5.2\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -28,8 +28,71 @@ msgstr ""
 msgid "Color Palette"
 msgstr ""
 
+msgid "Color kits"
+msgstr ""
+
+msgid "Live preview ON"
+msgstr ""
+
+msgid "Live preview OFF"
+msgstr ""
+
+msgid "Reset section"
+msgstr ""
+
+msgid "Open settings"
+msgstr ""
+
 msgid "Filter menu…"
 msgstr ""
 
 msgid "Save settings"
+msgstr ""
+
+msgid "Admin dark mode appears enabled"
+msgstr ""
+
+msgid "Admin dark mode appears disabled in settings"
+msgstr ""
+
+msgid "Check its admin/backend dark mode option"
+msgstr ""
+
+msgid "Dark mode conflict detected: %s"
+msgstr ""
+
+msgid "Having two dark mode plugins active at the same time can prevent Light Mode from working correctly. Disable admin/backend dark mode in the other plugin or deactivate one of them."
+msgstr ""
+
+msgid "Manage plugins"
+msgstr ""
+
+msgid "Dismiss notice"
+msgstr ""
+
+msgid "Dismiss"
+msgstr ""
+
+msgid "Warning: conflicting dark mode plugin(s) detected (%s). Keep only one active in wp-admin to ensure Light Mode works properly."
+msgstr ""
+
+msgid "Warning: conflicting backend dark mode plugin(s) detected (%s). Keep only one active in wp-admin to ensure Light Mode works properly."
+msgstr ""
+
+msgid "WP Dark Mode detected: bidirectional bridge is active."
+msgstr ""
+
+msgid "Automatic sync with WP Dark Mode is best-effort: if Light Mode does not switch WP Dark Mode off, disable backend dark mode inside WP Dark Mode settings."
+msgstr ""
+
+msgid "WP Dark Mode backend detected. Best-effort sync is enabled when the option above is checked."
+msgstr ""
+
+msgid "No conflicting dark mode plugins detected. Built-in dark mode persists cleanly via cookie, localStorage, and user meta."
+msgstr ""
+
+msgid "No conflicting backend dark mode plugins detected. Frontend-only dark mode plugins do not trigger warnings."
+msgstr ""
+
+msgid "Another dark mode plugin or browser extension is active on this page. Having both enabled can prevent Light Mode from working correctly."
 msgstr ""

@@ -1,8 +1,9 @@
 /*
- * Modern Admin Nav v1.4.0 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.5.2 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, modernized buttons,
- * collapsed-by-default submenus, and customizable menu/submenu backgrounds).
+ * collapsed-by-default submenus, dual-mode color kits, granular resets,
+ * live preview, and customizable menu/submenu backgrounds).
  */
 
 :root {
@@ -69,7 +70,7 @@
 
 /* Dark theme activated natively, server-side class, OR via WP Dark Mode */
 html[data-man-theme="dark"],
-body.man-theme-dark,
+html:not([data-man-theme="light"]) body.man-theme-dark,
 html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]),
 html.wp-dark-mode-active:not([data-man-theme="light"]),
 html:not([data-man-theme="light"]) body.wp-dark-mode-active {
@@ -126,7 +127,12 @@ html:not([data-man-theme="light"]) body.wp-dark-mode-active {
 }
 
 /* Core shell */
+html[data-man-theme="light"] {
+  color-scheme: light;
+}
+
 html[data-man-theme="dark"],
+html[data-man-theme="light"],
 body.wp-admin.man-enabled,
 body.wp-admin.man-enabled #wpwrap,
 body.wp-admin.man-enabled #wpcontent,
@@ -135,6 +141,16 @@ body.wp-admin.man-enabled #wpbody-content,
 body.wp-admin.man-enabled #wpfooter {
   background-color: var(--man-canvas);
   color: var(--man-text);
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpwrap,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpcontent,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpbody,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpbody-content,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpfooter {
+  background-color: var(--man-light-canvas);
+  color: var(--man-light-text);
 }
 
 body.wp-admin.man-enabled #wpfooter {
@@ -450,8 +466,44 @@ body.wp-admin.man-enabled #wpadminbar #wp-admin-bar-man-custom-logo.man-logo-lef
   margin-right: 4px;
 }
 
-body.wp-admin.man-enabled #wpadminbar .man-logo-hidden-native {
+body.wp-admin.man-enabled #wpadminbar .man-logo-hidden-native,
+body.wp-admin.man-enabled.man-has-custom-logo #wpadminbar #wp-admin-bar-wp-logo {
   display: none !important;
+}
+
+/* Replace WordPress "W" button inside Gutenberg / Site Editor when custom logo is active */
+body.wp-admin.man-enabled.man-has-custom-logo .man-w-btn-replaced svg {
+  display: none !important;
+}
+
+body.wp-admin.man-enabled.man-has-custom-logo .man-w-btn-replaced {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+}
+
+.man-gutenberg-custom-logo {
+  max-width: 100%;
+  max-height: 28px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.man-gutenberg-custom-logo.man-logo-frame-rounded {
+  border-radius: 5px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.man-gutenberg-custom-logo.man-logo-frame-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  object-fit: cover;
 }
 
 #wpadminbar .man-custom-logo-node > .ab-item {
@@ -2467,7 +2519,7 @@ body.wp-admin.man-enabled .plugin-card .compatibility-compatible {
 }
 
 html[data-man-theme="dark"] body.wp-admin.man-enabled .plugin-card .compatibility-compatible,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .plugin-card .compatibility-compatible {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .plugin-card .compatibility-compatible {
   color: #4ade80 !important;
 }
 
@@ -2476,7 +2528,7 @@ body.wp-admin.man-enabled .plugin-card .compatibility-untested {
 }
 
 html[data-man-theme="dark"] body.wp-admin.man-enabled .plugin-card .compatibility-untested,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .plugin-card .compatibility-untested {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .plugin-card .compatibility-untested {
   color: #fbbf24 !important;
 }
 
@@ -2485,7 +2537,7 @@ body.wp-admin.man-enabled .plugin-card .compatibility-incompatible {
 }
 
 html[data-man-theme="dark"] body.wp-admin.man-enabled .plugin-card .compatibility-incompatible,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .plugin-card .compatibility-incompatible {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .plugin-card .compatibility-incompatible {
   color: #f87171 !important;
 }
 
@@ -2716,8 +2768,20 @@ body.wp-admin.man-enabled .notice-dismiss:hover::before {
  * Gutenberg Block Editor & Site Editor (WordPress 7.2) Dark Mode
  * Fixes white header, center document bar, right sidebar, tabs & footer
  * ===================================================================== */
+html[data-man-theme="light"] {
+  --wp-components-color-background: var(--man-light-surface);
+  --wp-components-color-foreground: var(--man-light-text);
+  --wp-components-color-accent: var(--man-accent);
+  --wp-components-color-gray-100: var(--man-light-surface-subtle);
+  --wp-components-color-gray-200: var(--man-light-border);
+  --wp-components-color-gray-300: var(--man-light-border);
+  --wp-components-color-gray-600: var(--man-light-text-muted);
+  --wp-components-color-gray-700: var(--man-light-text-muted);
+  --wp-components-color-gray-900: var(--man-light-text);
+}
+
 html[data-man-theme="dark"],
-html[data-wp-dark-mode-active="true"] {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) {
   --wp-components-color-background: var(--man-dark-surface);
   --wp-components-color-foreground: var(--man-dark-text);
   --wp-components-color-accent: var(--man-accent);
@@ -2754,12 +2818,12 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .components-popover__conte
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-dropdown-menu__popover,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-modal__frame,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-modal__header,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .editor-header,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__sidebar,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__header,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__footer,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .components-panel,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .components-panel__body {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .editor-header,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__sidebar,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__header,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__footer,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-panel,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-panel__body {
   background: var(--man-surface) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border) !important;
@@ -2768,8 +2832,8 @@ html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .components-pane
 html[data-man-theme="dark"] body.wp-admin.man-enabled .editor-document-bar,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .editor-document-bar__command,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .editor-post-featured-image__toggle,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .editor-document-bar,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .editor-post-featured-image__toggle {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .editor-document-bar,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .editor-post-featured-image__toggle {
   background: var(--man-surface-subtle) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border-strong) !important;
@@ -2838,11 +2902,11 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-list-view-tr
 html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-list-view-leaf,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-list-view-block__contents-container,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-document-outline,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .editor-document-overview-sidebar,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .block-editor-tabbed-sidebar,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .block-editor-tabbed-sidebar__tablist-and-close-button,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .block-editor-tabbed-sidebar__tabpanel,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .block-editor-list-view-leaf {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .editor-document-overview-sidebar,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-tabbed-sidebar,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-tabbed-sidebar__tablist-and-close-button,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-tabbed-sidebar__tabpanel,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-list-view-leaf {
   background: var(--man-sidebar-bg) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border) !important;
@@ -2888,12 +2952,12 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .editor-visual-editor,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .edit-post-visual-editor,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .editor-resizable-editor,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .editor-styles-wrapper,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__body,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__content,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__footer,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .interface-interface-skeleton__footer > *,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .editor-visual-editor,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .edit-post-visual-editor {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__body,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__content,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__footer,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .interface-interface-skeleton__footer > *,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .editor-visual-editor,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .edit-post-visual-editor {
   background: var(--man-canvas) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border) !important;
@@ -2999,10 +3063,10 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .components-search-control
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-search-control__input-wrapper,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-search-control__icon,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-types-list,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .block-editor-inserter__quick-inserter,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .block-editor-inserter__quick-inserter-header,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .components-search-control,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .components-search-control__input-wrapper {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-inserter__quick-inserter,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-inserter__quick-inserter-header,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-search-control,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-search-control__input-wrapper {
   background: var(--man-surface) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border) !important;
@@ -3158,7 +3222,6 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-warning__mes
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-placeholder__label svg,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-placeholder__label .dashicon {
   color: var(--man-text-muted) !important;
-  fill: currentColor !important;
 }
 
 html[data-man-theme="dark"] body.wp-admin.man-enabled .components-placeholder__instructions,
@@ -3202,7 +3265,6 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .components-placeholder .c
   html[data-man-mode="system"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-placeholder__label,
   html[data-man-mode="system"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-placeholder__label svg {
     color: var(--man-text) !important;
-    fill: currentColor !important;
   }
 
   html[data-man-mode="system"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-placeholder__instructions {
@@ -3399,8 +3461,8 @@ body.wp-admin.man-enabled .man-settings-wrap .button-secondary {
 html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap .sui-header,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap .sui-header-title,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .sui-wrap,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .sui-wrap .sui-header {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .sui-wrap,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .sui-wrap .sui-header {
   background-color: var(--man-canvas) !important;
   color: var(--man-text) !important;
 }
@@ -3423,9 +3485,9 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap .sui-table thead
 html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap .sui-table tbody tr,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap .sui-box-selector,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap .sui-notice,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .sui-wrap .sui-box,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .sui-wrap .sui-vertical-tabs,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .sui-wrap .sui-dropdown > ul {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .sui-wrap .sui-box,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .sui-wrap .sui-vertical-tabs,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .sui-wrap .sui-dropdown > ul {
   background-color: var(--man-surface) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border) !important;
@@ -3527,12 +3589,12 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .sui-wrap [class*="sui-ico
  * Never inverts images, SVGs, canvases, or color swatches.
  * ===================================================================== */
 html[data-man-theme="dark"] body.wp-admin.man-enabled .nav-tab-wrapper,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .nav-tab-wrapper {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .nav-tab-wrapper {
   border-bottom-color: var(--man-border) !important;
 }
 
 html[data-man-theme="dark"] body.wp-admin.man-enabled .nav-tab,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .nav-tab {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .nav-tab {
   background: var(--man-surface-subtle) !important;
   color: var(--man-text-muted) !important;
   border-color: var(--man-border) !important;
@@ -3542,7 +3604,7 @@ html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .nav-tab {
 html[data-man-theme="dark"] body.wp-admin.man-enabled .nav-tab:hover,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .nav-tab-active,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .nav-tab-active:hover,
-html[data-wp-dark-mode-active="true"] body.wp-admin.man-enabled .nav-tab-active {
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .nav-tab-active {
   background: var(--man-surface) !important;
   color: var(--man-text) !important;
   border-bottom-color: var(--man-surface) !important;
@@ -3566,7 +3628,7 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .stuffbox,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .accordion-section-title,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .accordion-section-content,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .wp-picker-holder .iris-picker,
-html[data-man-theme="dark"] body.wp-admin.man-enabled dialog {
+html[data-man-theme="dark"] body.wp-admin.man-enabled dialog:not([style*="rgba"]):not([style*="transparent"]):not([class*="overlay"]):not([class*="backdrop"]):not([class*="inactivity"]):not([id*="inactivity"]) {
   background: var(--man-surface) !important;
   color: var(--man-text) !important;
   border-color: var(--man-border) !important;
@@ -3650,10 +3712,9 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .dops-card,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .updraft_settings_section,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .litespeed-body,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .wpr-Section,
-html[data-man-theme="dark"] body.wp-admin.man-enabled .modal-content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .modal-content:not([style*="rgba"]):not([style*="transparent"]):not([class*="overlay"]):not([class*="backdrop"]):not([class*="inactivity"]):not([id*="inactivity"]),
 html[data-man-theme="dark"] body.wp-admin.man-enabled .dropdown-menu,
 html[data-man-theme="dark"] body.wp-admin.man-enabled .list-group-item,
-html[data-man-theme="dark"] body.wp-admin.man-enabled [role="dialog"],
 html[data-man-theme="dark"] body.wp-admin.man-enabled [role="listbox"] {
   background-color: var(--man-surface) !important;
   color: var(--man-text) !important;
@@ -3749,12 +3810,374 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .dropdown-menu a:hover {
   margin: 0;
 }
 
+/* Activation welcome banner */
+.man-welcome-banner {
+  border-left-color: var(--man-accent) !important;
+  padding: 12px 16px !important;
+}
+
+.man-welcome-banner-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.man-welcome-banner-body strong {
+  margin-right: 6px;
+  color: var(--man-text);
+}
+
+.man-welcome-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Settings page header toolbar & live preview toggle */
+.man-settings-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 12px;
+}
+
+.man-settings-header-title h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.man-version-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: var(--man-surface-subtle);
+  color: var(--man-text-muted);
+  border: 1px solid var(--man-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.man-settings-header-title .description {
+  margin: 6px 0 0;
+}
+
+.man-settings-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+body.wp-admin.man-enabled .man-preview-toggle-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  transition: background var(--man-transition), border-color var(--man-transition), color var(--man-transition);
+}
+
+body.wp-admin.man-enabled .man-preview-toggle-btn.is-active {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #059669 !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .man-preview-toggle-btn.is-active {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #6ee7b7 !important;
+}
+
+body.wp-admin.man-enabled .man-preview-toggle-btn::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+body.wp-admin.man-enabled .man-preview-toggle-btn.is-active::before {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+/* Subtle live toast notification */
+.man-live-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 99990;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--man-surface);
+  color: var(--man-text);
+  border: 1px solid var(--man-border-strong);
+  box-shadow: var(--man-shadow-flyout);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.man-live-toast[hidden] {
+  display: none !important;
+}
+
+.man-live-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Section headers with section reset button */
+.man-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  max-width: 900px;
+  margin: 26px 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--man-border);
+}
+
+.man-section-header h2 {
+  margin: 0 !important;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--man-text);
+}
+
+/* Inline field rows, logo thumbnail, and feature checkboxes with per-setting reset */
+.man-inline-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.man-logo-url-row {
+  display: flex;
+}
+
+.man-logo-thumb-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--man-radius-sm);
+  border: 1px solid var(--man-border);
+  background: var(--man-surface-subtle);
+  max-width: 240px;
+}
+
+.man-logo-thumb-wrap[hidden] {
+  display: none !important;
+}
+
+.man-logo-thumb-wrap img {
+  display: block;
+  max-height: 40px;
+  max-width: 210px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.man-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.man-feature-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 620px;
+}
+
+.man-feature-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--man-text);
+}
+
+/* Individual setting reset icon button */
+.man-field-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--man-border);
+  background: var(--man-surface);
+  color: var(--man-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity var(--man-transition), color var(--man-transition), border-color var(--man-transition), background var(--man-transition);
+}
+
+.man-field-reset-btn:hover,
+.man-field-reset-btn:focus-visible {
+  color: var(--man-text);
+  border-color: var(--man-accent);
+  background: var(--man-surface-subtle);
+  opacity: 1;
+}
+
+.man-field-reset-btn.is-default {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.man-field-reset-btn.is-default:hover,
+.man-field-reset-btn.is-default:focus-visible {
+  opacity: 0.5;
+  border-color: var(--man-border);
+  background: var(--man-surface);
+  color: var(--man-text-muted);
+}
+
+/* Color Kits (Presets) Grid */
+.man-presets-box {
+  max-width: 900px;
+  margin: 14px 0 18px;
+  padding: 16px;
+  background: var(--man-surface);
+  border: 1px solid var(--man-border);
+  border-radius: var(--man-radius);
+}
+
+.man-presets-head h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--man-text);
+}
+
+.man-presets-head .description {
+  margin: 0 0 14px;
+}
+
+.man-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.man-preset-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: var(--man-radius-sm);
+  border: 1px solid var(--man-border);
+  background: var(--man-canvas);
+  color: var(--man-text);
+  cursor: pointer;
+  transition: border-color var(--man-transition), background var(--man-transition), box-shadow var(--man-transition);
+}
+
+.man-preset-card:hover {
+  border-color: var(--man-border-strong);
+  background: var(--man-surface-subtle);
+}
+
+.man-preset-card:focus-visible {
+  outline: 2px solid var(--man-accent);
+  outline-offset: 1px;
+}
+
+.man-preset-card.is-active {
+  border-color: var(--man-accent);
+  background: var(--man-surface-subtle);
+  box-shadow: 0 0 0 1px var(--man-accent);
+}
+
+.man-preset-swatches {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.man-preset-swatch-split {
+  display: inline-flex;
+  width: 38px;
+  height: 26px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--man-border-strong);
+}
+
+.man-preset-swatch-split i {
+  display: block;
+  width: 50%;
+  height: 100%;
+  font-style: normal;
+}
+
+.man-preset-accent-dot {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--man-surface);
+}
+
+.man-preset-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.man-preset-meta strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--man-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.man-preset-meta small {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--man-text-muted);
+}
+
 /* Settings Screen Color Grid */
 .man-color-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
-  max-width: 820px;
+  max-width: 900px;
   margin-top: 12px;
 }
 
@@ -3766,9 +4189,17 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .dropdown-menu a:hover {
 }
 
 .man-color-group legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
   font-weight: 600;
   color: var(--man-text);
-  padding: 0 6px;
+  padding: 0 2px 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--man-border);
 }
 
 .man-color-field {
@@ -3782,7 +4213,7 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .dropdown-menu a:hover {
 .man-color-control {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .man-color-control input[type="color"] {
@@ -3797,10 +4228,32 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled .dropdown-menu a:hover {
 
 .man-color-hex {
   font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   color: var(--man-text-muted);
   background: var(--man-surface-subtle);
   padding: 2px 6px;
   border-radius: 4px;
+}
+
+body.wp-admin.man-enabled input.man-color-hex-input {
+  width: 72px;
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--man-text);
+  background: var(--man-surface-subtle);
+  border: 1px solid var(--man-border);
+  border-radius: 5px;
+}
+
+body.wp-admin.man-enabled input.man-color-hex-input:focus {
+  border-color: var(--man-accent);
+  background: var(--man-input-bg);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--man-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3851,3 +4304,355 @@ html[data-man-theme="dark"] body#plugin-information .fyi li {
 html[data-man-theme="dark"] body#plugin-information a:not(.button) {
   color: var(--man-link) !important;
 }
+
+/* =====================================================================
+ * v1.5.2 Patch — Light Mode Protection, Conflict Warnings,
+ * Dashboard Dark Mode Fixes & Gutenberg Floating Block Toolbar
+ * ===================================================================== */
+
+/* 1. Guard Light Mode against conflicting dark mode plugins (e.g. WP Dark Mode filters) */
+html[data-man-theme="light"],
+html[data-man-theme="light"] body.wp-admin.man-enabled,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpwrap,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpcontent,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpbody,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpbody-content,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpfooter,
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpadminbar,
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenuback,
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenuwrap,
+html[data-man-theme="light"] body.wp-admin.man-enabled .postbox,
+html[data-man-theme="light"] body.wp-admin.man-enabled .postbox-header {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled #wpadminbar,
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenuback,
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenuwrap {
+  background-color: var(--man-light-sidebar) !important;
+  color: var(--man-light-text) !important;
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled .postbox:not([style*="rgba"]):not([style*="transparent"]),
+html[data-man-theme="light"] body.wp-admin.man-enabled .card:not([style*="rgba"]):not([style*="transparent"]):not([class*="overlay"]):not([class*="backdrop"]):not([class*="inactivity"]):not([id*="inactivity"]) {
+  background-color: var(--man-light-surface) !important;
+  color: var(--man-light-text) !important;
+  border-color: var(--man-light-border) !important;
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled .postbox-header,
+html[data-man-theme="light"] body.wp-admin.man-enabled .postbox .hndle {
+  background-color: transparent !important;
+  color: var(--man-light-text) !important;
+  border-color: var(--man-light-border) !important;
+}
+
+/* 2. Dark Mode Conflict Warning Notice & Settings Box */
+body.wp-admin.man-enabled .man-conflict-notice,
+body.wp-admin.man-enabled .man-conflict-box,
+body.wp-admin.man-enabled .man-runtime-conflict-notice {
+  background: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border: 1px solid rgba(245, 158, 11, 0.55) !important;
+  border-left: 4px solid #f59e0b !important;
+  border-radius: var(--man-radius) !important;
+  padding: 14px 16px !important;
+  box-shadow: none !important;
+}
+
+body.wp-admin.man-enabled .man-conflict-box {
+  margin: 14px 0 18px;
+  max-width: 900px;
+}
+
+body.wp-admin.man-enabled .man-conflict-notice-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+body.wp-admin.man-enabled .man-conflict-notice-content {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+body.wp-admin.man-enabled .man-conflict-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--man-text) !important;
+  margin-bottom: 4px;
+}
+
+body.wp-admin.man-enabled .man-conflict-desc {
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--man-text-muted) !important;
+}
+
+body.wp-admin.man-enabled .man-conflict-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 12.5px;
+  color: var(--man-text) !important;
+}
+
+body.wp-admin.man-enabled .man-conflict-list li {
+  margin: 2px 0;
+  color: var(--man-text-muted) !important;
+}
+
+body.wp-admin.man-enabled .man-conflict-list li strong {
+  color: var(--man-text) !important;
+}
+
+body.wp-admin.man-enabled .man-conflict-ver {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--man-text-muted) !important;
+}
+
+body.wp-admin.man-enabled .man-conflict-notice-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* 3. Dashboard Widgets Dark Mode Hardening
+ * Fixes white postbox headers (e.g. About WordPress), white note widgets
+ * (WP Dashboard Notes), white table headers (Fluent SMTP), white badges/cards
+ * (ReCaptcha GDPR Messages, Video Scanner Fix, and custom third-party widgets).
+ */
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox.closed,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .stuffbox,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .inside,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #wpbody-content .postbox,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #wpbody-content .postbox.closed,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #wpbody-content .stuffbox,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .card:not([style*="rgba"]):not([style*="transparent"]):not([class*="overlay"]):not([class*="backdrop"]):not([class*="inactivity"]):not([id*="inactivity"]) {
+  background-color: var(--man-surface) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+  filter: none !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox.closed .postbox-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .hndle,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #wpbody-content .postbox-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #wpbody-content .postbox.closed .postbox-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #wpbody-content .postbox .hndle {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox.closed .postbox-header {
+  border-bottom-color: transparent !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .handle-actions,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .handle-order-higher,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .handle-order-lower,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .handlediv,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .toggle-indicator::before {
+  color: var(--man-text-muted) !important;
+  background: transparent !important;
+}
+
+/* Dashboard Widget Tables (fixes Fluent SMTP white Period/Sent/Failed header & rows) */
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .postbox table.widefat,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tbody,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tbody tr,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tbody td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tbody th {
+  background-color: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table thead,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table thead tr,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table thead th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table thead td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tfoot th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tfoot td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .fss_dashboard_widget table thead th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .fluent-smtp-dashboard-widget table thead th {
+  background-color: var(--man-surface-subtle) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tbody tr:nth-child(even) > td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox table tbody tr:nth-child(even) > th {
+  background-color: var(--man-surface-subtle) !important;
+}
+
+/* WP Dashboard Notes (Conto Corrente / Scadenza domini / + Aggiungi nota) */
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox[id*="dashboard_note"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox[id*="wp_dashboard_notes"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox[id*="wpdn"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets [class*="wpdn-note"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .wpdn-note-color-white,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .wpdn-color-white,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .wpdn-note-content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .wpdn-textarea,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .wp-dashboard-notes-content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .dashboard-note,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .dashboard-note-white,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets [id*="dashboard_note"] .inside,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets [id*="dashboard_note"] [contenteditable="true"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets [id*="dashboard_note"] textarea {
+  background-color: var(--man-surface) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets [id*="dashboard_note"] a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets [class*="wpdn-"] a {
+  color: var(--man-link) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .inside hr {
+  border: 0;
+  border-top: 1px solid var(--man-border);
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .inside code,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .inside pre,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .inside kbd,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #dashboard-widgets .postbox .inside blockquote {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+/* 4. Gutenberg Floating Block Toolbar & Controls Dark Mode
+ * Fixes bright white toolbar buttons ("Converti in blocchi", "Modifica",
+ * block icon, AI icon, three-dots options menu) and invisible grey icons.
+ */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-contextual-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-contextual-toolbar.is-fixed,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar__slot,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar__group-expand-fixed-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-accessible-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar > div,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group > div,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-switcher,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-mover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-settings-menu,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-parent-selector,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-lock-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-dropdown,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-dropdown-menu,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-popover.block-editor-block-list__block-popover .components-popover__content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-popover.components-dropdown__content .components-popover__content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-dropdown-menu__menu,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-menu-group,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .block-editor-block-toolbar,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-toolbar,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .components-toolbar-group {
+  background-color: var(--man-surface) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+  filter: none !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-contextual-toolbar.is-fixed {
+  border-color: var(--man-border-strong) !important;
+  box-shadow: var(--man-shadow-flyout) !important;
+  border-radius: 8px !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-toolbar-group + .components-toolbar-group,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-toolbar + .components-toolbar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-toolbar + .components-toolbar-group,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-toolbar-group + .components-toolbar {
+  border-left-color: var(--man-border) !important;
+}
+
+/* Strip white backgrounds from toolbar buttons & dividers */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-toolbar__control,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group .components-button,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar .components-button,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-switcher__toggle,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-settings-menu__toggle,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-dropdown-menu__toggle {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  filter: none !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button::before,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group .components-button::before,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar .components-button::before {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button:focus-visible,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group .components-button:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar .components-button:hover {
+  background-color: var(--man-menu-active-bg) !important;
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button.is-pressed,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button[aria-expanded="true"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group .components-button.is-pressed,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar .components-button.is-pressed {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+}
+
+/* Keep icons readable without overwriting explicit brand/accent colored SVGs (e.g. pink AI icon) */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button:not(:disabled) > svg,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group .components-button:not(:disabled) > svg,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar .components-button:not(:disabled) > svg {
+  color: var(--man-text);
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .block-editor-block-toolbar .components-button:disabled,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-toolbar-group .components-button:disabled {
+  color: var(--man-text-muted) !important;
+  opacity: 0.65 !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-menu-group__label {
+  color: var(--man-text-muted) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-menu-group + .components-menu-group {
+  border-top-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .components-menu-item__shortcut {
+  color: var(--man-text-muted) !important;
+}
+

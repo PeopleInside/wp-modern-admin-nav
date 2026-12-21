@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.5.7 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.5.8 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -7510,6 +7510,7 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
 }
 
 .man-loader-preview {
+  --man-loader-scale: 1;
   width: 46px;
   height: 36px;
   border-radius: 6px;
@@ -7521,6 +7522,46 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
   flex-shrink: 0;
   overflow: hidden;
   position: relative;
+}
+
+.man-loader-preview .man-anim-spinner {
+  width: 20px !important;
+  height: 20px !important;
+  border-width: 2.5px !important;
+}
+
+.man-loader-preview .man-anim-spinner-sm {
+  width: 12px !important;
+  height: 12px !important;
+  border-width: 2px !important;
+}
+
+.man-loader-preview .man-anim-dots {
+  gap: 4px !important;
+}
+
+.man-loader-preview .man-anim-dots span {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+.man-loader-preview .man-anim-pulse {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.man-loader-preview .man-anim-pulse::before,
+.man-loader-preview .man-anim-pulse::after {
+  border-width: 2px !important;
+}
+
+.man-loader-preview .man-anim-wave {
+  gap: 3px !important;
+  height: 18px !important;
+}
+
+.man-loader-preview .man-anim-wave span {
+  width: 3px !important;
 }
 
 .man-mini-topbar {

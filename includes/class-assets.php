@@ -16,10 +16,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Assets {
 
+	private ?bool $fresh_system_mode = null;
+
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly Wp_Dark_Mode_Compat $wp_dark_mode
 	) {}
+
+	private function is_fresh_system_activation(): bool {
+		if ( null === $this->fresh_system_mode ) {
+			$this->fresh_system_mode = (bool) get_transient( 'man_fresh_system_mode' );
+		}
+		return $this->fresh_system_mode;
+	}
 
 	public function register_hooks(): void {
 		add_action( 'admin_head', array( $this, 'print_early_theme_script' ), 1 );
@@ -33,9 +42,10 @@ final class Assets {
 	 * (only when active) WP Dark Mode attributes strictly checking for 'true' or ''.
 	 */
 	public function print_early_theme_script(): void {
-		$opts      = $this->settings->get_all();
-		$user_pref = $this->settings->get_user_theme( get_current_user_id() );
-		$bridge    = $this->wp_dark_mode->get_bridge_config();
+		$opts          = $this->settings->get_all();
+		$fresh_system  = $this->is_fresh_system_activation();
+		$user_pref     = $fresh_system ? 'system' : $this->settings->get_user_theme( get_current_user_id() );
+		$bridge        = $this->wp_dark_mode->get_bridge_config();
 
 		$is_iframe       = defined( 'IFRAME_REQUEST' ) && IFRAME_REQUEST;
 		$is_playground   = $this->is_playground_environment();
@@ -48,6 +58,7 @@ final class Assets {
 
 		$boot = array(
 			'isPlayground'       => $is_playground,
+			'forceSystem'        => $fresh_system,
 			'pref'               => $user_pref,
 			'syncWpdm'           => (bool) $opts['wp_dark_mode_sync'],
 			'wpdmDetected'       => ( true === $bridge['backendActive'] ),
@@ -111,15 +122,15 @@ final class Assets {
 				. ".man-anim-spinner-sm{width:13px;height:13px;border-width:2px;}"
 				. ".man-loader-overlay[data-style=\"spinner\"] .man-anim-spinner{width:calc(38px * var(--man-loader-scale,2.2));height:calc(38px * var(--man-loader-scale,2.2));border-width:calc(3.5px * var(--man-loader-scale,2.2));}"
 				. ".man-loader-overlay[data-style=\"card\"] .man-anim-spinner-sm{width:calc(15px * var(--man-loader-scale,2.2));height:calc(15px * var(--man-loader-scale,2.2));border-width:calc(2.2px * var(--man-loader-scale,2.2));}"
-				. ".man-anim-dots{display:inline-flex;align-items:center;gap:calc(5px * var(--man-loader-scale,2.2));}"
-				. ".man-anim-dots span{width:calc(10px * var(--man-loader-scale,2.2));height:calc(10px * var(--man-loader-scale,2.2));border-radius:999px;background:var(--man-accent);animation:man-dot-bounce 1.15s ease-in-out infinite;}"
-				. ".man-anim-dots span:nth-child(2){animation-delay:.16s;}.man-anim-dots span:nth-child(3){animation-delay:.32s;}"
-				. ".man-anim-pulse{position:relative;width:calc(44px * var(--man-loader-scale,2.2));height:calc(44px * var(--man-loader-scale,2.2));display:inline-flex;align-items:center;justify-content:center;}"
-				. ".man-anim-pulse::before,.man-anim-pulse::after{content:'';position:absolute;inset:0;border-radius:999px;border:calc(2px * var(--man-loader-scale,2.2)) solid var(--man-accent);animation:man-pulse-ring 1.35s cubic-bezier(.2,.7,.2,1) infinite;}"
-				. ".man-anim-pulse::after{animation-delay:.55s;}"
-				. ".man-anim-wave{display:inline-flex;align-items:center;gap:calc(5px * var(--man-loader-scale,2.2));height:calc(30px * var(--man-loader-scale,2.2));}"
-				. ".man-anim-wave span{width:calc(5px * var(--man-loader-scale,2.2));height:100%;border-radius:999px;background:var(--man-accent);transform-origin:center;animation:man-wave-bar .95s ease-in-out infinite;}"
-				. ".man-anim-wave span:nth-child(2){animation-delay:.12s;}.man-anim-wave span:nth-child(3){animation-delay:.24s;}.man-anim-wave span:nth-child(4){animation-delay:.36s;}"
+				. ".man-loader-overlay[data-style=\"dots\"] .man-anim-dots{display:inline-flex;align-items:center;gap:calc(5px * var(--man-loader-scale,2.2));}"
+				. ".man-loader-overlay[data-style=\"dots\"] .man-anim-dots span{width:calc(10px * var(--man-loader-scale,2.2));height:calc(10px * var(--man-loader-scale,2.2));border-radius:999px;background:var(--man-accent);animation:man-dot-bounce 1.15s ease-in-out infinite;}"
+				. ".man-loader-overlay[data-style=\"dots\"] .man-anim-dots span:nth-child(2){animation-delay:.16s;}.man-loader-overlay[data-style=\"dots\"] .man-anim-dots span:nth-child(3){animation-delay:.32s;}"
+				. ".man-loader-overlay[data-style=\"pulse\"] .man-anim-pulse{position:relative;width:calc(44px * var(--man-loader-scale,2.2));height:calc(44px * var(--man-loader-scale,2.2));display:inline-flex;align-items:center;justify-content:center;}"
+				. ".man-loader-overlay[data-style=\"pulse\"] .man-anim-pulse::before,.man-loader-overlay[data-style=\"pulse\"] .man-anim-pulse::after{content:'';position:absolute;inset:0;border-radius:999px;border:calc(2px * var(--man-loader-scale,2.2)) solid var(--man-accent);animation:man-pulse-ring 1.35s cubic-bezier(.2,.7,.2,1) infinite;}"
+				. ".man-loader-overlay[data-style=\"pulse\"] .man-anim-pulse::after{animation-delay:.55s;}"
+				. ".man-loader-overlay[data-style=\"wave\"] .man-anim-wave{display:inline-flex;align-items:center;gap:calc(5px * var(--man-loader-scale,2.2));height:calc(30px * var(--man-loader-scale,2.2));}"
+				. ".man-loader-overlay[data-style=\"wave\"] .man-anim-wave span{width:calc(5px * var(--man-loader-scale,2.2));height:100%;border-radius:999px;background:var(--man-accent);transform-origin:center;animation:man-wave-bar .95s ease-in-out infinite;}"
+				. ".man-loader-overlay[data-style=\"wave\"] .man-anim-wave span:nth-child(2){animation-delay:.12s;}.man-loader-overlay[data-style=\"wave\"] .man-anim-wave span:nth-child(3){animation-delay:.24s;}.man-loader-overlay[data-style=\"wave\"] .man-anim-wave span:nth-child(4){animation-delay:.36s;}"
 				. ".man-loader-label{font-size:clamp(13px,calc(11px + 3px * var(--man-loader-scale,2.2)),20px);font-weight:500;color:var(--man-text);letter-spacing:.01em;white-space:nowrap;}"
 				. ".man-loader-overlay[data-style=\"topbar\"]{display:none;}"
 				. ".man-loader-close{position:fixed;top:18px;right:20px;z-index:1000000;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:999px;border:1px solid var(--man-border-strong);background:var(--man-surface);color:var(--man-text);box-shadow:var(--man-shadow-flyout);cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 180ms ease,transform 160ms ease,border-color 160ms ease,background 160ms ease;}"
@@ -139,11 +150,12 @@ final class Assets {
 
 		$js = "(function(cfg){try{"
 			. "var d=document.documentElement;"
-			. "var m=document.cookie.match(/(?:^|; )man_theme_mode=(light|dark|system)/);"
-			. "var saved=null;try{saved=localStorage.getItem('man_theme_mode');}catch(err){}"
+			. "if(cfg.forceSystem){try{localStorage.removeItem('man_theme_mode');}catch(err0){}document.cookie='man_theme_mode=; path=/; max-age=0; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}"
+			. "var m=cfg.forceSystem?null:document.cookie.match(/(?:^|; )man_theme_mode=(light|dark|system)/);"
+			. "var saved=null;if(!cfg.forceSystem){try{saved=localStorage.getItem('man_theme_mode');}catch(err){}}"
 			. "var validSaved=(saved==='light'||saved==='dark'||saved==='system');"
 			. "var hasSaved=validSaved||!!m;"
-			. "var mode=m?m[1]:(validSaved?saved:(cfg.pref==='light'||cfg.pref==='dark'||cfg.pref==='system'?cfg.pref:'system'));"
+			. "var mode=cfg.forceSystem?'system':(m?m[1]:(validSaved?saved:(cfg.pref==='light'||cfg.pref==='dark'||cfg.pref==='system'?cfg.pref:'system')));"
 			. "var wpdmActive=false;"
 			. "if(!hasSaved&&mode!=='system'&&cfg.syncWpdm&&cfg.wpdmDetected){"
 			. "for(var i=0;i<cfg.attrs.length;i++){var av=d.getAttribute(cfg.attrs[i]);if(av==='true'||av===''||av==='1'||av==='dark'){wpdmActive=true;}}"
@@ -295,11 +307,20 @@ final class Assets {
 		);
 
 		$custom_logo_active = ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] );
+		$fresh_system       = $this->is_fresh_system_activation();
+		if ( $fresh_system ) {
+			delete_transient( 'man_fresh_system_mode' );
+			$uid = get_current_user_id();
+			if ( $uid > 0 ) {
+				delete_user_meta( $uid, Settings::USER_META_KEY );
+			}
+		}
 
 		$payload = array(
 			'restUrl'           => esc_url_raw( rest_url( Rest_Controller::NAMESPACE . '/preference' ) ),
 			'nonce'             => wp_create_nonce( 'wp_rest' ),
-			'initialPref'       => $this->settings->get_user_theme( get_current_user_id() ),
+			'initialPref'       => $fresh_system ? 'system' : $this->settings->get_user_theme( get_current_user_id() ),
+			'freshSystemMode'   => $fresh_system,
 			'isSettingsPage'    => $is_settings_page,
 			'isPlayground'      => $this->is_playground_environment(),
 			'enableSearch'      => (bool) $opts['enable_sidebar_search'],

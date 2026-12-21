@@ -4,13 +4,19 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.7
+Stable tag: 1.5.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.5.8 =
+* Fix: Enforced **System Mode** as the clean default on fresh plugin activation (clearing any stale cookie, localStorage, or user preference override once via transient) so wp-admin immediately follows the operating system's light or dark theme from the first paint.
+* Fix: Protected System Mode from being accidentally overwritten by automatic WP Dark Mode DOM/storage events and hardened real-time OS color-scheme switching (handles `prefers-color-scheme: dark` `change`, legacy `addListener`, `focus`, and `visibilitychange` events so switching the PC between Light and Dark updates the page live).
+* Enhancement: Listed "Follow OS preference" first inside the Default theme mode and user profile theme dropdowns.
+* Fix: Scoped early critical loader animation CSS to `.man-loader-overlay` and locked miniature preview dimensions inside `.man-loader-preview` so increasing the Loader size (up to 220%) no longer overflows or clips the Settings preview thumbnails.
 
 = 1.5.7 =
 * Enhancement: Added full Dark Mode compatibility for the Vigilant (vigilante) security plugin — covering dashboard cards, status/score circles and grades (A–E), security analyzer, sparklines, presets, modules grid, Under Attack mode card, search & shortcuts, secondary navigation, audit logs & popup modals, HTTP method badges, file integrity scan results, lockouts, sessions, DB prefix tools, self-protection cards, multisite scope badges, and 2FA/TOTP/password expiration screens (while preserving white QR code frames for reliable scanning).

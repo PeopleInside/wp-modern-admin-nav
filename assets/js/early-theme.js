@@ -6,16 +6,26 @@
   'use strict';
   try {
     var root = document.documentElement;
-    var cookieMatch = document.cookie.match(/(?:^|; )man_theme_mode=(light|dark|system)/);
+    if (cfg.forceSystem) {
+      try {
+        window.localStorage.removeItem('man_theme_mode');
+      } catch (err0) {}
+      document.cookie = 'man_theme_mode=; path=/; max-age=0; SameSite=Lax' + (window.location.protocol === 'https:' ? '; Secure' : '');
+    }
+    var cookieMatch = cfg.forceSystem ? null : document.cookie.match(/(?:^|; )man_theme_mode=(light|dark|system)/);
     var saved = null;
-    try {
-      saved = window.localStorage.getItem('man_theme_mode');
-    } catch (err) {}
+    if (!cfg.forceSystem) {
+      try {
+        saved = window.localStorage.getItem('man_theme_mode');
+      } catch (err) {}
+    }
     var validSaved = saved === 'light' || saved === 'dark' || saved === 'system';
     var hasSaved = validSaved || !!cookieMatch;
-    var mode = cookieMatch
-      ? cookieMatch[1]
-      : validSaved ? saved : (cfg.pref === 'light' || cfg.pref === 'dark' || cfg.pref === 'system' ? cfg.pref : 'system');
+    var mode = cfg.forceSystem
+      ? 'system'
+      : cookieMatch
+        ? cookieMatch[1]
+        : validSaved ? saved : (cfg.pref === 'light' || cfg.pref === 'dark' || cfg.pref === 'system' ? cfg.pref : 'system');
     var wpdmActive = false;
 
     if (!hasSaved && mode !== 'system' && cfg.syncWpdm && cfg.wpdmDetected) {

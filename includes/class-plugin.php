@@ -195,9 +195,10 @@ final class Plugin {
 	 * so navigating between wp-admin screens never flashes or loses dark mode.
 	 */
 	public function filter_admin_html_attributes( mixed $output ): string {
-		$output   = is_string( $output ) ? $output : '';
-		$mode     = $this->settings->get_user_theme( get_current_user_id() );
-		$resolved = $this->settings->get_resolved_server_theme( get_current_user_id() );
+		$output       = is_string( $output ) ? $output : '';
+		$fresh_system = (bool) get_transient( 'man_fresh_system_mode' );
+		$mode         = $fresh_system ? 'system' : $this->settings->get_user_theme( get_current_user_id() );
+		$resolved     = $fresh_system ? null : $this->settings->get_resolved_server_theme( get_current_user_id() );
 
 		$attrs = sprintf( ' data-man-mode="%s"', esc_attr( $mode ) );
 		if ( null !== $resolved ) {

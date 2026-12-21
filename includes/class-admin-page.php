@@ -498,9 +498,9 @@ final class Admin_Page {
 							<td>
 								<div class="man-inline-field">
 									<select id="man-default-theme" name="<?php echo esc_attr( $key ); ?>[default_theme]" data-field="default_theme" data-default="<?php echo esc_attr( (string) $defaults['default_theme'] ); ?>">
+										<option value="system" <?php selected( $opts['default_theme'], 'system' ); ?>><?php esc_html_e( 'Follow OS preference', 'modern-admin-nav' ); ?></option>
 										<option value="light" <?php selected( $opts['default_theme'], 'light' ); ?>><?php esc_html_e( 'Light', 'modern-admin-nav' ); ?></option>
 										<option value="dark" <?php selected( $opts['default_theme'], 'dark' ); ?>><?php esc_html_e( 'Dark', 'modern-admin-nav' ); ?></option>
-										<option value="system" <?php selected( $opts['default_theme'], 'system' ); ?>><?php esc_html_e( 'Follow OS preference', 'modern-admin-nav' ); ?></option>
 									</select>
 									<?php $this->render_reset_icon_button( 'default_theme', (string) $defaults['default_theme'], __( 'Default theme mode', 'modern-admin-nav' ), $opts['default_theme'] === $defaults['default_theme'] ); ?>
 								</div>
@@ -961,9 +961,9 @@ final class Admin_Page {
 				<th><label for="man-user-theme"><?php esc_html_e( 'Dashboard theme', 'modern-admin-nav' ); ?></label></th>
 				<td>
 					<select id="man-user-theme" name="man_theme_preference">
+						<option value="system" <?php selected( $current, 'system' ); ?>><?php esc_html_e( 'Follow OS preference', 'modern-admin-nav' ); ?></option>
 						<option value="light" <?php selected( $current, 'light' ); ?>><?php esc_html_e( 'Light', 'modern-admin-nav' ); ?></option>
 						<option value="dark" <?php selected( $current, 'dark' ); ?>><?php esc_html_e( 'Dark', 'modern-admin-nav' ); ?></option>
-						<option value="system" <?php selected( $current, 'system' ); ?>><?php esc_html_e( 'Follow OS preference', 'modern-admin-nav' ); ?></option>
 					</select>
 				</td>
 			</tr>

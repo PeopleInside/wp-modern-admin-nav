@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.5.7 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.5.8 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -794,11 +794,19 @@
 
   function initThemeSync() {
     lastWpdmDark = detectWpdmDark();
-    const storedMode = readStoredMode();
-    const explicit = hasExplicitStoredMode();
+    if (cfg.freshSystemMode) {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (_err) {}
+      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = COOKIE_KEY + '=; path=/; max-age=0; SameSite=Lax' + secure;
+    }
+
+    const storedMode = cfg.freshSystemMode ? 'system' : readStoredMode();
+    const explicit = cfg.freshSystemMode ? false : hasExplicitStoredMode();
 
     // Keep localStorage synchronized with the winning cookie value so stale values never linger.
-    const cookieMatch = document.cookie.match(/(?:^|; )man_theme_mode=(light|dark|system)/);
+    const cookieMatch = cfg.freshSystemMode ? null : document.cookie.match(/(?:^|; )man_theme_mode=(light|dark|system)/);
     if (cookieMatch) {
       try {
         if (window.localStorage.getItem(STORAGE_KEY) !== cookieMatch[1]) {
@@ -872,6 +880,8 @@
       }
       if (bridge.syncEnabled && hasWpdmBackendPresence() && getWpdmStorageKeys().includes(event.key)) {
         if (syncingFromExternal || Date.now() - lastUserToggleAt < 1000) return;
+        // Never overwrite System Mode when another tab's WP Dark Mode key changes automatically.
+        if ((root.getAttribute('data-man-mode') || readStoredMode()) === 'system') return;
         const wpdmNow =
           event.newValue === '1' || event.newValue === 'true' || event.newValue === 'dark'
             ? true
@@ -928,6 +938,15 @@
           }
         }
 
+        // Keep System Mode locked unless the user explicitly clicked the WP Dark Mode toggle.
+        if (currentMode === 'system' && !userClickedWpdm) {
+          const expectedDark = currentResolved === 'dark';
+          if (nowDark !== expectedDark) {
+            syncWpdmState(expectedDark ? 'dark' : 'light', true);
+          }
+          return;
+        }
+
         lastWpdmDark = nowDark;
         syncingFromExternal = true;
         try {
@@ -954,9 +973,29 @@
     }
 
     if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if (readStoredMode() === 'system') {
-          applyTheme('system', { persist: false, notifyWpdm: true });
+      const colorSchemeMql = window.matchMedia('(prefers-color-scheme: dark)');
+      const syncFromOsIfSystem = (forceNotify) => {
+        const modeNow = root.getAttribute('data-man-mode') || readStoredMode();
+        if (modeNow !== 'system') return;
+        const nextResolved = resolveTheme('system');
+        const currentResolved = root.getAttribute('data-man-theme');
+        if (!forceNotify && currentResolved === nextResolved) return;
+        applyTheme('system', {
+          persist: false,
+          notifyWpdm: Boolean(bridge.syncEnabled && hasWpdmBackendPresence()),
+        });
+      };
+
+      if (typeof colorSchemeMql.addEventListener === 'function') {
+        colorSchemeMql.addEventListener('change', () => syncFromOsIfSystem(true));
+      } else if (typeof colorSchemeMql.addListener === 'function') {
+        colorSchemeMql.addListener(() => syncFromOsIfSystem(true));
+      }
+
+      window.addEventListener('focus', () => syncFromOsIfSystem(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncFromOsIfSystem(false);
         }
       });
     }

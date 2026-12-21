@@ -12,6 +12,10 @@ Modern WordPress 7.2 admin interface with persistent dark mode, System Mode togg
 
 == Changelog ==
 
+= 1.5.3 =
+* Fix: Corretto il percorso del repository nelle costanti dell'updater ('PeopleInside/wp-modern-admin-nav') per garantire il corretto rilevamento degli aggiornamenti da GitHub.
+* Improvement: Aggiunto un meccanismo di fallback automatico allo 'zipball_url' nativo di GitHub. L'aggiornamento ora funziona in modo affidabile anche se il file .zip compilato non viene caricato manualmente come allegato nella Release (allineando il comportamento a quello del plugin 'wp-moderneditor').
+
 = 1.5.2 =
 * Fixed Light Mode persistence and full-page coverage across admin navigation, content shell, Gutenberg, Forminator, plugin cards, and tabs (including when WP Dark Mode is active).
 * Added granular reset buttons for individual settings/colors and per-section resets (General & Navigation, Custom Logo, Dark Mode palette, Light Mode palette).

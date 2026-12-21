@@ -7,9 +7,9 @@
  * Tested up to:      7.2
  * Requires PHP:      8.3
  * Author:            PeopleInside
- * Author URI:        https://github.com/PeopleInside/modern-admin-nav
- * Plugin URI:        https://github.com/PeopleInside/modern-admin-nav
- * Update URI:        https://github.com/PeopleInside/modern-admin-nav
+ * Author URI:        https://github.com/PeopleInside/wp-modern-admin-nav
+ * Plugin URI:        https://github.com/PeopleInside/wp-modern-admin-nav
+ * Update URI:        https://github.com/PeopleInside/wp-modern-admin-nav
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       modern-admin-nav

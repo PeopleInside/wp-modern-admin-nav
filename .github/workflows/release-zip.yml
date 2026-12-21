@@ -1,0 +1,55 @@
+name: Build Plugin ZIP
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+      - name: Checkout codice
+        uses: actions/checkout@v4
+
+      - name: Crea ZIP del plugin
+        run: |
+          # Nome della cartella del plugin (deve corrispondere al text domain e allo slug)
+          PLUGIN_NAME="modern-admin-nav"
+          
+          # Recupera la versione dal tag della release (es. v1.5.2 o 1.5.2)
+          VERSION="${{ github.event.release.tag_name }}"
+          # Rimuove il prefisso 'v' se presente per un nome file più pulito (es. 1.5.2)
+          CLEAN_VERSION="${VERSION#v}"
+          
+          # Nome del file ZIP finale
+          ZIP_NAME="${PLUGIN_NAME}-${CLEAN_VERSION}.zip"
+          
+          # Crea la cartella temporanea
+          mkdir -p "$PLUGIN_NAME"
+          
+          # Copia tutti i file nella cartella, escludendo quelli di sviluppo e non necessari per la produzione
+          rsync -av --exclude='.git/' \
+                   --exclude='.github/' \
+                   --exclude='.gitignore' \
+                   --exclude='*.zip' \
+                   --exclude='composer.json' \
+                   --exclude='composer.lock' \
+                   --exclude='phpunit.xml' \
+                   --exclude='phpcs.xml' \
+                   ./ "$PLUGIN_NAME/"
+          
+          # Crea l'archivio ZIP
+          zip -r "$ZIP_NAME" "$PLUGIN_NAME"
+          
+          # Salva il nome del file ZIP nelle variabili di ambiente per il passaggio successivo
+          echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
+
+      - name: Carica ZIP nella Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,5 +1,5 @@
 {
-  "name": "peopleinside/modern-admin-nav",
+  "name": "peopleinside/wp-modern-admin-nav",
   "description": "Modern WordPress 7.2 admin UI with scrollable navigation, customizable colors, custom logo, and WP Dark Mode bridge.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",

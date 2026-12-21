@@ -181,6 +181,10 @@ final class I18n {
 		'Close loader'                                                               => 'Chiudi loader',
 		'Scroll admin bar left'                                                      => 'Scorri barra admin a sinistra',
 		'Scroll admin bar right'                                                     => 'Scorri barra admin a destra',
+		'Safe top bar (non-blocking)'                                                => 'Barra superiore sicura (non bloccante)',
+		'Smooth top line, never blocks clicks, auto-hides safely'                    => 'Barra in alto fluida, mai bloccante, chiusura automatica',
+		'Top bar animation speed'                                                    => 'Velocità scorrimento barra in alto',
+		'Lower values scroll faster across the top bar (default: 1150ms). Applies to both top bar styles.' => 'Valori più bassi rendono lo scorrimento più veloce (predefinito: 1150ms). Si applica a entrambi gli stili barra superiore.',
 	);
 
 	public static function is_italian(): bool {

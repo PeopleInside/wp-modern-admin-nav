@@ -4,13 +4,21 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.5.7 =
+* Enhancement: Added full Dark Mode compatibility for the Vigilant (vigilante) security plugin — covering dashboard cards, status/score circles and grades (A–E), security analyzer, sparklines, presets, modules grid, Under Attack mode card, search & shortcuts, secondary navigation, audit logs & popup modals, HTTP method badges, file integrity scan results, lockouts, sessions, DB prefix tools, self-protection cards, multisite scope badges, and 2FA/TOTP/password expiration screens (while preserving white QR code frames for reliable scanning).
+* Enhancement: Expanded Dark Mode compatibility for similar WordPress security plugins: Wordfence, All-In-One Security (AIOS / AIOWPS), Really Simple Security (RSSSL), Solid Security / iThemes Security, Sucuri Security, WP Activity Log (WSAL), Patchstack, NinjaFirewall, and MalCare.
+* Enhancement: Set the default loader and pre-loader animation size to the maximum (220%).
+* Feature: Added the **Safe top bar (non-blocking)** loader style (now the **default** for all sites, and automatically enforced on WordPress Playground) — sleek top progress bar with zero screen overlay, deferred submit/click checks, instant Esc dismiss, safety auto-hide (8–15s), and cleanup on AJAX/promise errors.
+* Feature: Added a **Top bar animation speed** slider (400ms–3000ms, default 1150ms) with live preview controlling the scroll speed of both top bar styles.
+* Fix: Added dedicated WordPress Playground environment detection (`playground.wordpress.net`, `wpsandbox.wordpress.net`, `wasm.wordpress.net`, `/scope:...` paths, and PHP-WASM extensions).
 
 = 1.5.6 =
 * Enhancement: Upgraded the mobile top admin bar (<= 782px) with smooth horizontal scrolling so all core and third-party plugin items are visible and reachable instead of hidden or clipped.

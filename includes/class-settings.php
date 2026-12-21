@@ -25,7 +25,7 @@ final class Settings {
 	private const ALLOWED_SCROLLBARS = array( 'thin', 'auto', 'hidden' );
 	private const ALLOWED_LOGO_POS         = array( 'top-left', 'top-right' );
 	private const ALLOWED_LOGO_FRAME       = array( 'none', 'rounded', 'circle' );
-	private const ALLOWED_LOADER_STYLES       = array( 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card' );
+	private const ALLOWED_LOADER_STYLES       = array( 'topbar_safe', 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card' );
 	private const ALLOWED_LOADER_BACKDROPS    = array( 'none', 'translucent', 'blur' );
 	private const ALLOWED_LOADER_CLOSE_DELAYS = array( 0, 180, 240, 300, 420, 600 );
 
@@ -120,8 +120,9 @@ final class Settings {
 			'custom_logo_link'         => '',
 			// Loading animations & transition preloader.
 			'loader_enabled'           => true,
-			'loader_style'             => 'spinner',
-			'loader_size'              => 140,
+			'loader_style'             => 'topbar_safe',
+			'loader_size'              => 220,
+			'loader_topbar_speed'      => 1150,
 			'loader_backdrop'          => 'translucent',
 			'loader_on_navigation'     => true,
 			'loader_on_actions'        => true,
@@ -192,6 +193,7 @@ final class Settings {
 				'loader_enabled',
 				'loader_style',
 				'loader_size',
+				'loader_topbar_speed',
 				'loader_backdrop',
 				'loader_on_navigation',
 				'loader_on_actions',
@@ -208,7 +210,11 @@ final class Settings {
 	 */
 	public static function get_loader_styles(): array {
 		return array(
-			'topbar'  => array(
+			'topbar_safe' => array(
+				'label'       => I18n::t( 'Safe top bar (non-blocking)' ),
+				'description' => I18n::t( 'Smooth top line, never blocks clicks, auto-hides safely' ),
+			),
+			'topbar'      => array(
 				'label'       => I18n::t( 'Top progress bar' ),
 				'description' => I18n::t( 'Minimal animated line across the top' ),
 			),
@@ -511,7 +517,7 @@ final class Settings {
 
 		$loader_style = isset( $input['loader_style'] ) ? sanitize_key( (string) $input['loader_style'] ) : (string) $defaults['loader_style'];
 		if ( ! in_array( $loader_style, self::ALLOWED_LOADER_STYLES, true ) ) {
-			$loader_style = 'spinner';
+			$loader_style = (string) $defaults['loader_style'];
 		}
 
 		$loader_backdrop = isset( $input['loader_backdrop'] ) ? sanitize_key( (string) $input['loader_backdrop'] ) : (string) $defaults['loader_backdrop'];
@@ -530,6 +536,9 @@ final class Settings {
 
 		$loader_size = isset( $input['loader_size'] ) ? absint( $input['loader_size'] ) : (int) $defaults['loader_size'];
 		$loader_size = max( 80, min( 220, $loader_size ) );
+
+		$loader_topbar_speed = isset( $input['loader_topbar_speed'] ) ? absint( $input['loader_topbar_speed'] ) : (int) $defaults['loader_topbar_speed'];
+		$loader_topbar_speed = max( 400, min( 3000, $loader_topbar_speed ) );
 
 		$loader_close_delay = isset( $input['loader_close_delay'] ) ? absint( $input['loader_close_delay'] ) : (int) $defaults['loader_close_delay'];
 		if ( ! in_array( $loader_close_delay, self::ALLOWED_LOADER_CLOSE_DELAYS, true ) ) {
@@ -587,6 +596,7 @@ final class Settings {
 			'loader_enabled'           => ! empty( $input['loader_enabled'] ),
 			'loader_style'             => $loader_style,
 			'loader_size'              => $loader_size,
+			'loader_topbar_speed'      => $loader_topbar_speed,
 			'loader_backdrop'          => $loader_backdrop,
 			'loader_on_navigation'     => ! empty( $input['loader_on_navigation'] ),
 			'loader_on_actions'        => ! empty( $input['loader_on_actions'] ),

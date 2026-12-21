@@ -33,6 +33,7 @@ final class Admin_Page {
 		add_action( 'admin_post_man_reset_settings', array( $this, 'handle_reset_settings' ) );
 		add_action( 'admin_post_man_dismiss_welcome', array( $this, 'handle_dismiss_welcome' ) );
 		add_action( 'admin_post_man_dismiss_conflict', array( $this, 'handle_dismiss_conflict' ) );
+		add_action( 'admin_post_man_restore_conflict_notice', array( $this, 'handle_restore_conflict_notice' ) );
 		add_action( 'show_user_profile', array( $this, 'render_profile_field' ) );
 		add_action( 'edit_user_profile', array( $this, 'render_profile_field' ) );
 		add_action( 'personal_options_update', array( $this, 'save_profile_field' ) );
@@ -224,6 +225,23 @@ final class Admin_Page {
 		exit;
 	}
 
+	public function handle_restore_conflict_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html( I18n::t( 'You do not have permission to access this page.' ) ) );
+		}
+		check_admin_referer( 'man_restore_conflict', 'man_conflict_nonce' );
+		delete_user_meta( get_current_user_id(), 'man_dismissed_conflict_sig' );
+		$redirect = add_query_arg(
+			array(
+				'page'                => self::MENU_SLUG,
+				'man-notice-restored' => '1',
+			),
+			admin_url( 'options-general.php' )
+		);
+		wp_safe_redirect( $redirect );
+		exit;
+	}
+
 	public function add_options_page(): void {
 		add_options_page(
 			I18n::t( 'Modern Admin Nav' ),
@@ -257,7 +275,7 @@ final class Admin_Page {
 		$id         = 'man-' . str_replace( '_', '-', $field );
 		$is_default = ( strtolower( $value ) === strtolower( $default_value ) );
 		?>
-		<div class="man-color-field" data-field="<?php echo esc_attr( $field ); ?>">
+		<div class="man-color-field" data-color-field="<?php echo esc_attr( $field ); ?>">
 			<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
 			<div class="man-color-control">
 				<input
@@ -311,14 +329,25 @@ final class Admin_Page {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'modern-admin-nav' ) );
 		}
 
-		$opts      = $this->settings->get_all();
-		$defaults  = Settings::get_defaults();
-		$presets   = Settings::get_color_presets();
-		$conflicts = $this->wp_dark_mode->get_conflicting_plugins();
-		$wpdm_live = ( true === $this->wp_dark_mode->is_wp_dark_mode_backend_enabled() );
-		$key       = Settings::OPTION_KEY;
-		$reset_arg = isset( $_GET['man-reset'] ) ? sanitize_key( wp_unslash( $_GET['man-reset'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$activated = isset( $_GET['man-activated'] ) && '1' === sanitize_key( wp_unslash( $_GET['man-activated'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$opts            = $this->settings->get_all();
+		$defaults        = Settings::get_defaults();
+		$presets         = Settings::get_color_presets();
+		$loader_styles   = Settings::get_loader_styles();
+		$conflicts       = $this->wp_dark_mode->get_conflicting_plugins();
+		$wpdm_live       = ( true === $this->wp_dark_mode->is_wp_dark_mode_backend_enabled() );
+		$key             = Settings::OPTION_KEY;
+		$reset_arg       = isset( $_GET['man-reset'] ) ? sanitize_key( wp_unslash( $_GET['man-reset'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$activated       = isset( $_GET['man-activated'] ) && '1' === sanitize_key( wp_unslash( $_GET['man-activated'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$notice_restored = isset( $_GET['man-notice-restored'] ) && '1' === sanitize_key( wp_unslash( $_GET['man-notice-restored'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		$conflict_sig  = $this->wp_dark_mode->get_conflict_signature();
+		$dismissed_sig = (string) get_user_meta( get_current_user_id(), 'man_dismissed_conflict_sig', true );
+		if ( empty( $conflicts ) && '' !== $dismissed_sig ) {
+			// Clear stale dismissal when no conflicting backend dark mode plugin is active anymore.
+			delete_user_meta( get_current_user_id(), 'man_dismissed_conflict_sig' );
+			$dismissed_sig = '';
+		}
+		$is_conflict_dismissed = ( ! empty( $conflicts ) && '' !== $conflict_sig && $dismissed_sig === $conflict_sig );
 		?>
 		<div class="wrap man-settings-wrap">
 			<div class="man-settings-header">
@@ -358,10 +387,24 @@ final class Admin_Page {
 			<?php elseif ( 'field' === $reset_arg ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( I18n::t( 'Setting restored to default.' ) ); ?></p></div>
 			<?php endif; ?>
+			<?php if ( $notice_restored ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( I18n::t( 'Conflict warning banner restored.' ) ); ?></p></div>
+			<?php endif; ?>
 
-			<?php if ( ! empty( $conflicts ) ) : ?>
+			<?php if ( ! empty( $conflicts ) && ! $is_conflict_dismissed ) : ?>
 				<?php
 				$conflict_names = implode( ', ', array_column( $conflicts, 'name' ) );
+				$dismiss_url    = wp_nonce_url(
+					add_query_arg(
+						array(
+							'action' => 'man_dismiss_conflict',
+							'sig'    => $conflict_sig,
+						),
+						admin_url( 'admin-post.php' )
+					),
+					'man_dismiss_conflict',
+					'man_conflict_nonce'
+				);
 				?>
 				<div class="man-conflict-box" role="alert" data-man-conflict-plugins="<?php echo esc_attr( implode( ',', array_column( $conflicts, 'slug' ) ) ); ?>">
 					<div class="man-conflict-notice-body">
@@ -388,10 +431,54 @@ final class Admin_Page {
 						</div>
 						<div class="man-conflict-notice-actions">
 							<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>" class="button button-secondary"><?php echo esc_html( I18n::t( 'Manage plugins' ) ); ?></a>
+							<a href="<?php echo esc_url( $dismiss_url ); ?>" class="button button-secondary" aria-label="<?php echo esc_attr( I18n::t( 'Dismiss notice' ) ); ?>"><?php echo esc_html( I18n::t( 'Dismiss' ) ); ?></a>
 						</div>
 					</div>
 				</div>
 			<?php endif; ?>
+
+			<?php if ( $is_conflict_dismissed ) : ?>
+				<?php $conflict_names = implode( ', ', array_column( $conflicts, 'name' ) ); ?>
+				<section class="man-dismissed-notices-box" aria-label="<?php echo esc_attr( I18n::t( 'Hidden warning notices' ) ); ?>" data-man-conflict-plugins="<?php echo esc_attr( implode( ',', array_column( $conflicts, 'slug' ) ) ); ?>">
+					<div class="man-conflict-notice-body">
+						<div class="man-conflict-notice-content">
+							<strong class="man-conflict-title">
+								<?php echo esc_html( I18n::t( 'Hidden warning notices' ) ); ?>
+							</strong>
+							<p class="man-conflict-desc">
+								<?php echo esc_html( sprintf( I18n::t( 'You dismissed the dark mode conflict banner for %s, but the conflict is still active. Restore it to show the warning across wp-admin again.' ), $conflict_names ) ); ?>
+							</p>
+						</div>
+						<div class="man-conflict-notice-actions">
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="man-inline-action-form">
+								<input type="hidden" name="action" value="man_restore_conflict_notice" />
+								<?php wp_nonce_field( 'man_restore_conflict', 'man_conflict_nonce' ); ?>
+								<button type="submit" class="button button-primary">
+									<?php echo esc_html( I18n::t( 'Restore warning banner' ) ); ?>
+								</button>
+							</form>
+						</div>
+					</div>
+				</section>
+			<?php endif; ?>
+
+			<section id="man-dismissed-runtime-notices" class="man-dismissed-notices-box" aria-label="<?php echo esc_attr( I18n::t( 'Hidden warning notices' ) ); ?>" hidden>
+				<div class="man-conflict-notice-body">
+					<div class="man-conflict-notice-content">
+						<strong class="man-conflict-title">
+							<?php echo esc_html( I18n::t( 'Hidden warning notices' ) ); ?>
+						</strong>
+						<p class="man-conflict-desc">
+							<?php echo esc_html( I18n::t( 'You dismissed a runtime dark mode conflict notice in this browser session. Restore it to check and show the warning again.' ) ); ?>
+						</p>
+					</div>
+					<div class="man-conflict-notice-actions">
+						<button type="button" id="man-restore-runtime-notices-btn" class="button button-secondary">
+							<?php echo esc_html( I18n::t( 'Restore warning banner' ) ); ?>
+						</button>
+					</div>
+				</div>
+			</section>
 
 			<div id="man-live-toast" class="man-live-toast" role="status" aria-live="polite" hidden></div>
 
@@ -611,14 +698,18 @@ final class Admin_Page {
 								type="button"
 								class="man-preset-card<?php echo $is_match ? ' is-active' : ''; ?>"
 								data-preset-id="<?php echo esc_attr( $preset_id ); ?>"
+								data-preset-colors="<?php echo esc_attr( (string) wp_json_encode( $p_colors ) ); ?>"
 								aria-pressed="<?php echo $is_match ? 'true' : 'false'; ?>"
 							>
-								<span class="man-preset-swatches" aria-hidden="true">
-									<span class="man-preset-swatch-split">
-										<i style="background-color: <?php echo esc_attr( $p_colors['light_canvas'] ); ?>;"></i>
-										<i style="background-color: <?php echo esc_attr( $p_colors['dark_canvas'] ); ?>;"></i>
+								<span class="man-preset-swatches man-preserve-color wp-dark-mode-ignore" aria-hidden="true">
+									<span
+										class="man-preset-swatch-split man-preserve-color wp-dark-mode-ignore"
+										style="--man-swatch-light: <?php echo esc_attr( $p_colors['light_canvas'] ); ?>; --man-swatch-dark: <?php echo esc_attr( $p_colors['dark_canvas'] ); ?>; background: linear-gradient(90deg, <?php echo esc_attr( $p_colors['light_canvas'] ); ?> 50%, <?php echo esc_attr( $p_colors['dark_canvas'] ); ?> 50%);"
+									>
+										<span class="man-preset-swatch-half man-preserve-color wp-dark-mode-ignore" style="background-color: <?php echo esc_attr( $p_colors['light_canvas'] ); ?>;"></span>
+										<span class="man-preset-swatch-half man-preserve-color wp-dark-mode-ignore" style="background-color: <?php echo esc_attr( $p_colors['dark_canvas'] ); ?>;"></span>
 									</span>
-									<span class="man-preset-accent-dot" style="background-color: <?php echo esc_attr( $p_colors['accent_color'] ); ?>;"></span>
+									<span class="man-preset-accent-dot man-preserve-color wp-dark-mode-ignore" style="background-color: <?php echo esc_attr( $p_colors['accent_color'] ); ?>;"></span>
 								</span>
 								<span class="man-preset-meta">
 									<strong><?php echo esc_html( $preset['label'] ); ?></strong>
@@ -671,6 +762,120 @@ final class Admin_Page {
 						$this->render_color_input( $key, 'light_link', __( 'Light links', 'modern-admin-nav' ), (string) $opts['light_link'], (string) $defaults['light_link'] );
 						?>
 					</fieldset>
+				</div>
+
+				<div class="man-section-header">
+					<h2><?php echo esc_html( I18n::t( 'Loading Animations' ) ); ?></h2>
+					<button type="button" class="button button-small man-section-reset-btn" data-reset-section="loader">
+						<?php echo esc_html( I18n::t( 'Reset section' ) ); ?>
+					</button>
+				</div>
+
+				<div class="man-loader-settings-box" data-section="loader">
+					<p class="description">
+						<?php echo esc_html( I18n::t( 'Show a subtle transition animation when switching pages, saving settings, or activating and updating plugins.' ) ); ?>
+					</p>
+
+					<div class="man-loader-top-row">
+						<?php $this->render_feature_checkbox( $key, 'loader_enabled', I18n::t( 'Enable loading animations' ), ! empty( $opts['loader_enabled'] ), ! empty( $defaults['loader_enabled'] ) ); ?>
+						<button type="button" id="man-preview-loader-btn" class="button button-secondary">
+							<?php echo esc_html( I18n::t( 'Preview loader' ) ); ?>
+						</button>
+					</div>
+
+					<h3 class="man-loader-subhead"><?php echo esc_html( I18n::t( 'Loader style' ) ); ?></h3>
+					<div class="man-loader-grid" role="radiogroup" aria-label="<?php echo esc_attr( I18n::t( 'Loader style' ) ); ?>">
+						<?php foreach ( $loader_styles as $style_id => $style_meta ) : ?>
+							<?php $is_selected = ( (string) $opts['loader_style'] === $style_id ); ?>
+							<label class="man-loader-card<?php echo $is_selected ? ' is-active' : ''; ?>" data-loader-style="<?php echo esc_attr( $style_id ); ?>">
+								<input
+									type="radio"
+									class="screen-reader-text"
+									name="<?php echo esc_attr( $key ); ?>[loader_style]"
+									value="<?php echo esc_attr( $style_id ); ?>"
+									data-field="loader_style"
+									data-default="<?php echo esc_attr( (string) $defaults['loader_style'] ); ?>"
+									<?php checked( $is_selected ); ?>
+								/>
+								<span class="man-loader-preview man-loader-preview-<?php echo esc_attr( $style_id ); ?>" aria-hidden="true">
+									<?php if ( 'topbar' === $style_id ) : ?>
+										<span class="man-mini-topbar"><span></span></span>
+									<?php elseif ( 'spinner' === $style_id ) : ?>
+										<span class="man-anim-spinner"></span>
+									<?php elseif ( 'dots' === $style_id ) : ?>
+										<span class="man-anim-dots"><span></span><span></span><span></span></span>
+									<?php elseif ( 'pulse' === $style_id ) : ?>
+										<span class="man-anim-pulse"></span>
+									<?php elseif ( 'wave' === $style_id ) : ?>
+										<span class="man-anim-wave"><span></span><span></span><span></span><span></span></span>
+									<?php else : ?>
+										<span class="man-mini-card"><span class="man-anim-spinner man-anim-spinner-sm"></span></span>
+									<?php endif; ?>
+								</span>
+								<span class="man-preset-meta">
+									<strong><?php echo esc_html( $style_meta['label'] ); ?></strong>
+									<small><?php echo esc_html( $style_meta['description'] ); ?></small>
+								</span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+
+					<table class="form-table man-loader-options-table" role="presentation">
+						<tbody>
+							<tr>
+								<th scope="row"><label for="man-loader-backdrop"><?php echo esc_html( I18n::t( 'Loader backdrop' ) ); ?></label></th>
+								<td>
+									<div class="man-inline-field">
+										<select id="man-loader-backdrop" name="<?php echo esc_attr( $key ); ?>[loader_backdrop]" data-field="loader_backdrop" data-default="<?php echo esc_attr( (string) $defaults['loader_backdrop'] ); ?>">
+											<option value="none" <?php selected( $opts['loader_backdrop'], 'none' ); ?>><?php echo esc_html( I18n::t( 'No backdrop (indicator only)' ) ); ?></option>
+											<option value="translucent" <?php selected( $opts['loader_backdrop'], 'translucent' ); ?>><?php echo esc_html( I18n::t( 'Semi-transparent backdrop' ) ); ?></option>
+											<option value="blur" <?php selected( $opts['loader_backdrop'], 'blur' ); ?>><?php echo esc_html( I18n::t( 'Semi-transparent with blur' ) ); ?></option>
+										</select>
+										<?php $this->render_reset_icon_button( 'loader_backdrop', (string) $defaults['loader_backdrop'], I18n::t( 'Loader backdrop' ), $opts['loader_backdrop'] === $defaults['loader_backdrop'] ); ?>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="man-loader-size"><?php echo esc_html( I18n::t( 'Loader size' ) ); ?></label></th>
+								<td>
+									<div class="man-inline-field">
+										<div class="man-range-control">
+											<input id="man-loader-size" class="man-range-input" type="range" min="80" max="220" step="5" name="<?php echo esc_attr( $key ); ?>[loader_size]" value="<?php echo esc_attr( (string) (int) $opts['loader_size'] ); ?>" data-field="loader_size" data-default="<?php echo esc_attr( (string) (int) $defaults['loader_size'] ); ?>" data-unit="%" />
+											<output for="man-loader-size" class="man-range-value"><?php echo esc_html( (string) (int) $opts['loader_size'] ); ?>%</output>
+										</div>
+										<?php $this->render_reset_icon_button( 'loader_size', (string) (int) $defaults['loader_size'], I18n::t( 'Loader size' ), (int) $opts['loader_size'] === (int) $defaults['loader_size'] ); ?>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="man-loader-close-delay"><?php echo esc_html( I18n::t( 'Show close button after' ) ); ?></label></th>
+								<td>
+									<div class="man-inline-field">
+										<select id="man-loader-close-delay" name="<?php echo esc_attr( $key ); ?>[loader_close_delay]" data-field="loader_close_delay" data-default="<?php echo esc_attr( (string) (int) $defaults['loader_close_delay'] ); ?>">
+											<option value="180" <?php selected( (int) $opts['loader_close_delay'], 180 ); ?>><?php echo esc_html( I18n::t( '3 minutes (default)' ) ); ?></option>
+											<option value="240" <?php selected( (int) $opts['loader_close_delay'], 240 ); ?>><?php echo esc_html( I18n::t( '4 minutes' ) ); ?></option>
+											<option value="300" <?php selected( (int) $opts['loader_close_delay'], 300 ); ?>><?php echo esc_html( I18n::t( '5 minutes' ) ); ?></option>
+											<option value="420" <?php selected( (int) $opts['loader_close_delay'], 420 ); ?>><?php echo esc_html( I18n::t( '7 minutes' ) ); ?></option>
+											<option value="600" <?php selected( (int) $opts['loader_close_delay'], 600 ); ?>><?php echo esc_html( I18n::t( '10 minutes' ) ); ?></option>
+											<option value="0" <?php selected( (int) $opts['loader_close_delay'], 0 ); ?>><?php echo esc_html( I18n::t( 'Never (hide close button)' ) ); ?></option>
+										</select>
+										<?php $this->render_reset_icon_button( 'loader_close_delay', (string) (int) $defaults['loader_close_delay'], I18n::t( 'Show close button after' ), (int) $opts['loader_close_delay'] === (int) $defaults['loader_close_delay'] ); ?>
+									</div>
+									<p class="description"><?php echo esc_html( I18n::t( 'If loading takes longer than this delay, a close (×) button appears so you can dismiss it manually.' ) ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php echo esc_html( I18n::t( 'Triggers' ) ); ?></th>
+								<td class="man-features-list">
+									<?php
+									$this->render_feature_checkbox( $key, 'loader_on_navigation', I18n::t( 'Show on page navigation (menus and internal admin links)' ), ! empty( $opts['loader_on_navigation'] ), ! empty( $defaults['loader_on_navigation'] ) );
+									$this->render_feature_checkbox( $key, 'loader_on_actions', I18n::t( 'Show on buttons and plugin actions (Save, Update, Activate, Deactivate, Delete)' ), ! empty( $opts['loader_on_actions'] ), ! empty( $defaults['loader_on_actions'] ) );
+									$this->render_feature_checkbox( $key, 'loader_show_label', I18n::t( 'Show contextual status label inside loader' ), ! empty( $opts['loader_show_label'] ), ! empty( $defaults['loader_show_label'] ) );
+									?>
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 
 				<?php submit_button( I18n::t( 'Save settings' ) ); ?>

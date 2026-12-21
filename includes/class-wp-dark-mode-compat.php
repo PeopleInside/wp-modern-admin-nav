@@ -24,6 +24,90 @@ final class Wp_Dark_Mode_Compat {
 	private ?array $conflicts_cache = null;
 
 	/**
+	 * Cached per-request flag indicating WP Dark Mode admin dark mode was just disabled.
+	 */
+	private ?bool $wpdm_cleanup_pending_cache = null;
+
+	/**
+	 * Standalone WP Dark Mode option names that control backend/admin dark mode.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WPDM_SINGLE_BACKEND_OPTIONS = array(
+		'wp_dark_mode_admin_enabled',
+		'wp_dark_mode_admin_enabled_dark_mode',
+		'wp_dark_mode_enable_backend',
+		'wp_dark_mode_backend_enabled',
+		'wp_dark_mode_enabled_admin',
+		'wp_dark_mode_admin_dark_mode',
+		'wp_dark_mode_enable_admin',
+		'wp_dark_mode_admin',
+	);
+
+	/**
+	 * Structured WP Dark Mode option names that may contain a backend/admin flag.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WPDM_STRUCTURED_OPTIONS = array(
+		'wp_dark_mode_general',
+		'wp_dark_mode_settings',
+		'wp_dark_mode_admin_settings',
+		'wp_dark_mode_options',
+		'wp_dark_mode_advanced',
+		'wp_dark_mode_admin',
+		'wp_dark_mode_general_settings',
+	);
+
+	/**
+	 * Candidate keys inside structured WP Dark Mode options.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WPDM_BACKEND_KEYS = array(
+		'enable_backend',
+		'admin_enabled_dark_mode',
+		'admin_enabled',
+		'enable_admin',
+		'enable_admin_dark_mode',
+		'backend_dark_mode',
+		'backend_darkmode',
+		'backend',
+		'admin_panel',
+		'enable_backend_darkmode',
+		'admin_panel_dark_mode',
+		'is_admin_dark_mode',
+		'admin_dark_mode',
+		'admin_darkmode',
+	);
+
+	/**
+	 * Admin/active cookie names used by WP Dark Mode across v3-v5.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WPDM_ADMIN_COOKIES = array(
+		'wp_dark_mode_admin_active',
+		'wp_dark_mode_backend_active',
+		'wp_dark_mode_admin',
+		'wpdm_admin_mode',
+		'wp_dark_mode_active',
+		'wp-dark-mode-active',
+		'wpdm_mode',
+	);
+
+	/**
+	 * Admin-specific user meta keys storing active switch state.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WPDM_ADMIN_USER_META_KEYS = array(
+		'wp_dark_mode_admin_active',
+		'wp_dark_mode_backend_active',
+		'wpdm_admin_mode',
+	);
+
+	/**
 	 * Known dark mode plugins: slug => metadata.
 	 *
 	 * @var array<string, array{name: string, slug_matches: array<int, string>, constants: array<int, string>, classes: array<int, string>, functions: array<int, string>, is_wpdm?: bool}>
@@ -92,6 +176,154 @@ final class Wp_Dark_Mode_Compat {
 
 	public function register_hooks(): void {
 		add_filter( 'wp_dark_mode_excluded_elements', array( $this, 'filter_excluded_elements' ) );
+
+		$watched = array_unique( array_merge( self::WPDM_SINGLE_BACKEND_OPTIONS, self::WPDM_STRUCTURED_OPTIONS ) );
+		foreach ( $watched as $option_name ) {
+			add_action( 'update_option_' . $option_name, array( $this, 'handle_wpdm_option_update' ), 10, 3 );
+			add_action( 'add_option_' . $option_name, array( $this, 'handle_wpdm_option_add' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * Detect when WP Dark Mode admin/backend dark mode is turned off via its settings screen
+	 * and proactively clear the active admin switch state (cookies, user meta, and next-load JS cleanup).
+	 */
+	public function handle_wpdm_option_update( mixed $old_value, mixed $new_value, string $option = '' ): void {
+		$this->conflicts_cache = null;
+
+		$old_flag = $this->extract_backend_flag_from_option( $option, $old_value );
+		$new_flag = $this->extract_backend_flag_from_option( $option, $new_value );
+
+		if ( true === $old_flag && false === $new_flag ) {
+			$this->schedule_wpdm_admin_cleanup();
+		} elseif ( false === $new_flag && $this->has_active_wpdm_admin_cookie() ) {
+			$this->schedule_wpdm_admin_cleanup();
+		}
+	}
+
+	public function handle_wpdm_option_add( string $option, mixed $value ): void {
+		$this->conflicts_cache = null;
+
+		$new_flag = $this->extract_backend_flag_from_option( $option, $value );
+		if ( false === $new_flag && $this->has_active_wpdm_admin_cookie() ) {
+			$this->schedule_wpdm_admin_cleanup();
+		}
+	}
+
+	private function extract_backend_flag_from_option( string $option, mixed $raw ): ?bool {
+		if ( in_array( $option, self::WPDM_SINGLE_BACKEND_OPTIONS, true ) ) {
+			$flag = $this->normalize_bool_flag( $raw );
+			if ( null !== $flag ) {
+				return $flag;
+			}
+		}
+
+		if ( in_array( $option, self::WPDM_STRUCTURED_OPTIONS, true ) ) {
+			return $this->extract_backend_flag_from_structured( $raw );
+		}
+
+		return null;
+	}
+
+	private function extract_backend_flag_from_structured( mixed $raw ): ?bool {
+		$data = is_array( $raw ) ? $raw : ( is_string( $raw ) ? json_decode( $raw, true ) : null );
+		if ( ! is_array( $data ) ) {
+			return null;
+		}
+
+		$buckets = array( $data );
+		foreach ( array( 'admin', 'general', 'backend', 'settings' ) as $sub_key ) {
+			if ( isset( $data[ $sub_key ] ) && is_array( $data[ $sub_key ] ) ) {
+				$buckets[] = $data[ $sub_key ];
+			}
+		}
+
+		foreach ( $buckets as $bucket ) {
+			foreach ( self::WPDM_BACKEND_KEYS as $key ) {
+				if ( array_key_exists( $key, $bucket ) ) {
+					$flag = $this->normalize_bool_flag( $bucket[ $key ] );
+					if ( null !== $flag ) {
+						return $flag;
+					}
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private function has_active_wpdm_admin_cookie(): bool {
+		foreach ( array( 'wp_dark_mode_admin_active', 'wp_dark_mode_backend_active', 'wp_dark_mode_admin', 'wpdm_admin_mode' ) as $cookie_name ) {
+			if ( ! isset( $_COOKIE[ $cookie_name ] ) ) {
+				continue;
+			}
+			$val = strtolower( sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) );
+			if ( in_array( $val, array( '1', 'true', 'dark', 'on', 'yes', 'enabled' ), true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private function schedule_wpdm_admin_cleanup(): void {
+		$user_id = get_current_user_id();
+		if ( $user_id > 0 ) {
+			foreach ( self::WPDM_ADMIN_USER_META_KEYS as $meta_key ) {
+				if ( '' !== (string) get_user_meta( $user_id, $meta_key, true ) ) {
+					delete_user_meta( $user_id, $meta_key );
+				}
+			}
+			set_transient( 'man_wpdm_cleanup_' . $user_id, 1, 5 * MINUTE_IN_SECONDS );
+		}
+
+		if ( ! headers_sent() ) {
+			$paths = array( '/' );
+			if ( defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ) {
+				$paths[] = COOKIEPATH;
+			}
+			if ( defined( 'ADMIN_COOKIE_PATH' ) && is_string( ADMIN_COOKIE_PATH ) && '' !== ADMIN_COOKIE_PATH ) {
+				$paths[] = ADMIN_COOKIE_PATH;
+			}
+			$paths  = array_unique( $paths );
+			$secure = is_ssl();
+
+			foreach ( self::WPDM_ADMIN_COOKIES as $cookie_name ) {
+				unset( $_COOKIE[ $cookie_name ] );
+				foreach ( $paths as $path ) {
+					setcookie(
+						$cookie_name,
+						'',
+						array(
+							'expires'  => time() - HOUR_IN_SECONDS,
+							'path'     => $path,
+							'secure'   => $secure,
+							'httponly' => false,
+							'samesite' => 'Lax',
+						)
+					);
+				}
+			}
+		}
+
+		$this->wpdm_cleanup_pending_cache = true;
+	}
+
+	public function is_wpdm_cleanup_pending(): bool {
+		if ( null !== $this->wpdm_cleanup_pending_cache ) {
+			return $this->wpdm_cleanup_pending_cache;
+		}
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 ) {
+			$this->wpdm_cleanup_pending_cache = false;
+			return false;
+		}
+		$key     = 'man_wpdm_cleanup_' . $user_id;
+		$pending = (bool) get_transient( $key );
+		if ( $pending ) {
+			delete_transient( $key );
+		}
+		$this->wpdm_cleanup_pending_cache = $pending;
+		return $pending;
 	}
 
 	public function is_active_plugin(): bool {
@@ -124,33 +356,31 @@ final class Wp_Dark_Mode_Compat {
 	 * @return bool|null True if enabled, false if disabled, null if unknown.
 	 */
 	public function is_wp_dark_mode_backend_enabled(): ?bool {
-		// WP Dark Mode v3 / v4 / v5 structured array or JSON options.
-		$candidate_options = array(
-			'wp_dark_mode_general',
-			'wp_dark_mode_settings',
-			'wp_dark_mode_admin_settings',
-			'wp_dark_mode_options',
-			'wp_dark_mode_advanced',
-			'wp_dark_mode_admin',
-			'wp_dark_mode_general_settings',
-		);
+		$missing = new \stdClass();
 
-		$candidate_keys = array(
-			'enable_backend',
-			'admin_enabled_dark_mode',
-			'admin_enabled',
-			'enable_admin',
-			'enable_admin_dark_mode',
-			'backend_dark_mode',
-			'backend_darkmode',
-			'is_admin_dark_mode',
-			'admin_dark_mode',
-			'admin_darkmode',
-		);
+		// 1. WP Dark Mode v5 / standalone boolean options (authoritative when present).
+		// Using a sentinel object distinguishes an explicitly saved false/'' (disabled)
+		// from an option that does not exist in wp_options.
+		foreach ( self::WPDM_SINGLE_BACKEND_OPTIONS as $single_opt ) {
+			$raw = get_option( $single_opt, $missing );
+			if ( $raw === $missing ) {
+				continue;
+			}
+			$flag = $this->normalize_bool_flag( $raw );
+			if ( null !== $flag ) {
+				return $flag;
+			}
+		}
+
+		// 2. WP Dark Mode v3 / v4 / structured array or JSON options.
+		$candidate_options = self::WPDM_STRUCTURED_OPTIONS;
+		$candidate_keys    = self::WPDM_BACKEND_KEYS;
+
+		$frontend_only_evidence = false;
 
 		foreach ( $candidate_options as $opt_name ) {
-			$raw = get_option( $opt_name, null );
-			if ( null === $raw || false === $raw ) {
+			$raw = get_option( $opt_name, $missing );
+			if ( $raw === $missing ) {
 				continue;
 			}
 			$data = is_array( $raw ) ? $raw : ( is_string( $raw ) ? json_decode( $raw, true ) : null );
@@ -158,37 +388,36 @@ final class Wp_Dark_Mode_Compat {
 				continue;
 			}
 
-			foreach ( $candidate_keys as $key ) {
-				if ( array_key_exists( $key, $data ) ) {
-					$flag = $this->normalize_bool_flag( $data[ $key ] );
-					if ( null !== $flag ) {
-						return $flag;
+			// Flatten one level of nested sections (e.g. ['general' => [...], 'admin' => [...]]).
+			$buckets = array( $data );
+			foreach ( array( 'admin', 'general', 'backend', 'settings' ) as $sub_key ) {
+				if ( isset( $data[ $sub_key ] ) && is_array( $data[ $sub_key ] ) ) {
+					$buckets[] = $data[ $sub_key ];
+				}
+			}
+
+			foreach ( $buckets as $bucket ) {
+				foreach ( $candidate_keys as $key ) {
+					if ( array_key_exists( $key, $bucket ) ) {
+						$flag = $this->normalize_bool_flag( $bucket[ $key ] );
+						if ( null !== $flag ) {
+							return $flag;
+						}
+					}
+				}
+				foreach ( array( 'enable_frontend', 'frontend_enabled', 'frontend' ) as $fe_key ) {
+					if ( array_key_exists( $fe_key, $bucket ) ) {
+						$frontend_only_evidence = true;
 					}
 				}
 			}
 		}
 
-		// Legacy and v5 standalone boolean options.
-		$single_options = array(
-			'wp_dark_mode_admin_enabled',
-			'wp_dark_mode_enable_backend',
-			'wp_dark_mode_backend_enabled',
-			'wp_dark_mode_enabled_admin',
-			'wp_dark_mode_admin_dark_mode',
-			'wp_dark_mode_admin_enabled_dark_mode',
-			'wp_dark_mode_enable_admin',
-			'wp_dark_mode_admin',
-		);
-
-		foreach ( $single_options as $single_opt ) {
-			$raw = get_option( $single_opt, null );
-			if ( null === $raw || false === $raw ) {
-				continue;
-			}
-			$flag = $this->normalize_bool_flag( $raw );
-			if ( null !== $flag ) {
-				return $flag;
-			}
+		// If WP Dark Mode v5 frontend option exists (or structured options only mention frontend)
+		// without any backend dark mode option explicitly enabled, treat it as frontend-only.
+		$fe_single = get_option( 'wp_dark_mode_frontend_enabled', $missing );
+		if ( $fe_single !== $missing || $frontend_only_evidence ) {
+			return false;
 		}
 
 		return null;
@@ -244,8 +473,19 @@ final class Wp_Dark_Mode_Compat {
 	 * @return bool|null
 	 */
 	private function is_darkmysite_backend_enabled(): ?bool {
+		$missing = new \stdClass();
+		$single  = get_option( 'darkmysite_enable_backend', $missing );
+		if ( $single !== $missing ) {
+			$flag = $this->normalize_bool_flag( $single );
+			if ( null !== $flag ) {
+				return $flag;
+			}
+		}
 		foreach ( array( 'darkmysite_options', 'darkmysite_settings' ) as $opt_name ) {
-			$raw = get_option( $opt_name, null );
+			$raw = get_option( $opt_name, $missing );
+			if ( $raw === $missing ) {
+				continue;
+			}
 			if ( is_string( $raw ) ) {
 				$decoded = json_decode( $raw, true );
 				$raw     = is_array( $decoded ) ? $decoded : null;
@@ -258,10 +498,6 @@ final class Wp_Dark_Mode_Compat {
 					return $this->normalize_bool_flag( $raw[ $key ] );
 				}
 			}
-		}
-		$single = get_option( 'darkmysite_enable_backend', null );
-		if ( null !== $single && false !== $single ) {
-			return $this->normalize_bool_flag( $single );
 		}
 		return null;
 	}
@@ -556,6 +792,7 @@ final class Wp_Dark_Mode_Compat {
 			'.man-custom-logo-img',
 			'.man-conflict-notice',
 			'.man-conflict-box',
+			'.man-dismissed-notices-box',
 			'.man-runtime-conflict-notice',
 			'.man-adminbar-toggle',
 		);
@@ -571,6 +808,11 @@ final class Wp_Dark_Mode_Compat {
 					'#adminmenu .awaiting-mod',
 					'#adminmenu .update-plugins',
 					'.man-swatch-preview',
+					'.man-preset-swatches',
+					'.man-preset-swatch-split',
+					'.man-preset-accent-dot',
+					'.man-loader-overlay',
+					'.man-loader-topbar',
 				)
 			);
 		}
@@ -599,16 +841,22 @@ final class Wp_Dark_Mode_Compat {
 		}
 
 		$config = array(
-			'pluginDetected'    => $this->is_active_plugin(),
-			'backendActive'     => $this->is_wp_dark_mode_backend_enabled(),
-			'syncEnabled'       => (bool) $this->settings->get_all()['wp_dark_mode_sync'],
-			'attributes'        => array( 'data-wp-dark-mode-active', 'data-wp-dark-mode', 'data-wp-dark-mode-admin-active' ),
-			'classes'           => array( 'wp-dark-mode-active', 'wp-dark-mode-active-admin', 'wp-dark-mode-admin-active', 'wp-dark-mode-on', 'wp-dark-mode-dark' ),
-			'storageKeys'       => array( 'wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wp_dark_mode_backend_active', 'wp-dark-mode-active', 'wpdm_mode', 'wpdm_admin_mode', 'wpDarkMode' ),
-			'cookies'           => array( 'wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wpdm_mode', 'wpdm_admin_mode' ),
-			'events'            => array( 'wp_dark_mode', 'wpDarkModeToggled', 'wp_dark_mode_enabled', 'wp_dark_mode_disabled' ),
-			'conflicts'         => $conflicts,
-			'conflictSignature' => is_admin() && current_user_can( 'manage_options' ) ? $this->get_conflict_signature() : '',
+			'pluginDetected'       => $this->is_active_plugin(),
+			'backendActive'        => $this->is_wp_dark_mode_backend_enabled(),
+			'wpdmCleanupPending'   => $this->is_wpdm_cleanup_pending(),
+			'wpdmAdminCookieSet'   => $this->has_active_wpdm_admin_cookie(),
+			'syncEnabled'          => (bool) $this->settings->get_all()['wp_dark_mode_sync'],
+			'attributes'           => array( 'data-wp-dark-mode-active', 'data-wp-dark-mode', 'data-wp-dark-mode-admin-active' ),
+			'adminAttributes'      => array( 'data-wp-dark-mode-admin-active' ),
+			'classes'              => array( 'wp-dark-mode-active', 'wp-dark-mode-active-admin', 'wp-dark-mode-admin-active', 'wp-dark-mode-on', 'wp-dark-mode-dark' ),
+			'adminClasses'         => array( 'wp-dark-mode-active-admin', 'wp-dark-mode-admin-active' ),
+			'storageKeys'          => array( 'wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wp_dark_mode_backend_active', 'wp-dark-mode-active', 'wpdm_mode', 'wpdm_admin_mode', 'wpDarkMode' ),
+			'adminStorageKeys'     => array( 'wp_dark_mode_admin_active', 'wp_dark_mode_backend_active', 'wpdm_admin_mode' ),
+			'cookies'              => array( 'wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wpdm_mode', 'wpdm_admin_mode' ),
+			'adminCookies'         => array( 'wp_dark_mode_admin_active', 'wp_dark_mode_backend_active', 'wp_dark_mode_admin', 'wpdm_admin_mode' ),
+			'events'               => array( 'wp_dark_mode', 'wpDarkModeToggled', 'wp_dark_mode_enabled', 'wp_dark_mode_disabled' ),
+			'conflicts'            => $conflicts,
+			'conflictSignature'    => is_admin() && current_user_can( 'manage_options' ) ? $this->get_conflict_signature() : '',
 		);
 
 		return (array) apply_filters( 'man_wp_dark_mode_bridge_config', $config );

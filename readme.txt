@@ -4,13 +4,31 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.2
+Stable tag: 1.5.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.5.4 =
+* Fix: Hardened Light Mode across Dashboard widgets, `#wpcontent`, `#wpbody`, `#screen-meta-links`, `.postbox`, inputs/selects, and `#wpadminbar` text/icons with explicit Light Mode variable re-assertion to prevent mixed dark/light screens when WP Dark Mode is installed.
+* Fix: Corrected WordPress `.wp-core-ui` primary/secondary button selectors (`body.wp-admin.wp-core-ui.man-enabled`) so Save/Submit buttons follow the active kit accent instead of staying default WordPress blue.
+* Fix: Added `!important` protection for the sidebar search input (`.man-sidebar-search`), sidebar menu labels/icons (`#adminmenu a.menu-top`, `div.wp-menu-image::before`), and dual-color kit swatches (`.man-preset-swatch-split`) so dark/unreadable elements no longer occur.
+* Enhancement: Redesigned all 6 Color Kits (Indigo, Ocean Blue, Amber Orange, Minimal Gray, Emerald Green, Soft Violet) with relaxing low-saturation Dark Modes and bright, airy, kit-tinted Light Modes for navigation, hover states, submenus, links, and buttons.
+* Feature: Added selectable Loading Animations (preloader & loader) in Settings -> Admin Moderno with 6 GPU-composited styles (Top progress bar, Circular spinner, Bouncing dots, Pulse ring, Equalizer bars, Floating card), 3 backdrop options (none, semi-transparent, semi-transparent with blur), live preview button, trigger controls for page navigation and button/plugin actions, AJAX completion handling, Escape/bfcache safety cleanup, and reduced-motion support.
+* Enhancement: The selected loading animation now also runs immediately from `<head>` as a page loader while the new wp-admin page is still loading, preserving the contextual action label across page transitions and fading out smoothly once loaded.
+* Enhancement: Increased the default loader & pre-loader size (140%) and added a Loader size slider (80%–220%) with individual reset button and live preview support.
+* Feature: Added a configurable delayed close (×) button for the preloader and loader (default 3 minutes; selectable 3, 4, 5, 7, 10 minutes, or disabled) so long-running or stuck loading screens can be dismissed manually after the wait threshold.
+* Enhancement: Expanded Dark Mode compatibility for WP File Manager (elFinder shell, toolbar, folder tree, icon/list views, dialogs, QuickLook, upload dropzone, and settings/logs/backup screens), WPCode / Insert Headers and Footers (headers, tabs, metaboxes, snippet tables, library cards, smart tags, conditional logic, modals, Choices.js, and CodeMirror 5/6 syntax highlighting), and WP Links / WP External Links (getwplinks.com settings screens, tabs, link rules, tables, popovers, icon pickers, and SweetAlert2 modals).
+* Fix: Improved Light Mode conflict detection so lingering or external dark mode effects (including WP Dark Mode left active in the top admin bar after disabling admin dark mode from its left menu) are detected and warned about even in Light Mode.
+* Fix: Automatically switches off WP Dark Mode's top admin bar toggle and clears its admin dark mode browser state when backend dark mode is disabled from WP Dark Mode settings (both during save and server-side on option update).
+* Fix: Eliminated false-positive WP Dark Mode conflict warnings when WP Dark Mode is enabled only for the frontend (now prioritizes WP Dark Mode v5 standalone options, uses a missing-option sentinel for explicit false values, ignores frontend-only flags/cookies, and prevents the sync bridge from triggering self-warnings).
+* Feature: Added a "Hidden warning notices" section in Settings -> Admin Moderno that appears whenever a conflict banner has been dismissed while the conflict persists, allowing administrators to restore it with one click (for both server-side and runtime session notices).
+* Enhancement: Modernized the Users screen (users.php) and other WordPress admin list tables (edit-comments.php, edit-tags.php, upload.php list view, site-users.php, sites.php, and user profile forms) with segmented filter tabs, wrapping toolbars, horizontal scroll wrappers, circular avatars, and readable column widths that prevent vertical letter-by-letter wrapping.
+* Fix: Fixed Color Kit presets (e.g. Emerald Green, Ocean Blue) not highlighting as selected or updating color pickers/hex inputs/live preview (removed duplicate `data-field` attribute from `.man-color-field` wrapper, scoped JS selectors strictly to real form controls, added `data-preset-colors` fallback, and preserved the active Light/Dark view mode while previewing palettes).
+* Security / CodeQL: Added strict URL parsing/allowlisting (sanitizeHttpUrl) and frame-shape allowlisting (sanitizeLogoFrame) in assets/js/admin-modern.js to satisfy CodeQL js/xss-through-dom checks.
 
 = 1.5.3 =
 * Fix: Corrected the repository path in the updater constants ('PeopleInside/wp-modern-admin-nav') to ensure proper update detection from GitHub.

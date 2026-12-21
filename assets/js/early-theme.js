@@ -41,8 +41,25 @@
     root.setAttribute('data-man-mode', finalMode);
     root.setAttribute('data-man-theme', resolved);
     root.style.colorScheme = resolved;
-    if (resolved === 'light' && cfg.syncWpdm && cfg.wpdmDetected) {
-      var classes = cfg.classes || ['wp-dark-mode-active'];
+    var classes = cfg.classes || ['wp-dark-mode-active'];
+    var hasDarkMarker = false;
+    for (var dc = 0; dc < classes.length; dc++) {
+      if (root.classList.contains(classes[dc])) {
+        hasDarkMarker = true;
+        break;
+      }
+    }
+    if (!hasDarkMarker) {
+      for (var da = 0; da < cfg.attrs.length; da++) {
+        var dv = root.getAttribute(cfg.attrs[da]);
+        if (dv === 'true' || dv === '' || dv === '1' || dv === 'dark') {
+          hasDarkMarker = true;
+          break;
+        }
+      }
+    }
+
+    if ((cfg.wpdmCleanupPending && cfg.syncWpdm) || (resolved === 'light' && cfg.syncWpdm && (cfg.wpdmDetected || (cfg.pluginDetected && hasDarkMarker)))) {
       for (var c = 0; c < classes.length; c++) {
         root.classList.remove(classes[c]);
       }
@@ -52,6 +69,23 @@
           root.setAttribute(cfg.attrs[a], 'false');
         }
       }
+      if (cfg.wpdmCleanupPending) {
+        try {
+          var keys = cfg.storageKeys || [];
+          for (var sk = 0; sk < keys.length; sk++) {
+            var lv = window.localStorage.getItem(keys[sk]);
+            if (lv === 'dark') window.localStorage.setItem(keys[sk], 'light');
+            else if (lv === 'true') window.localStorage.setItem(keys[sk], 'false');
+            else if (lv === '1') window.localStorage.setItem(keys[sk], '0');
+          }
+        } catch (err3) {}
+        var cks = cfg.cookies || [];
+        var sec = window.location.protocol === 'https:' ? '; Secure' : '';
+        for (var ck = 0; ck < cks.length; ck++) {
+          var cVal = cks[ck].indexOf('mode') > -1 && cks[ck].indexOf('active') === -1 ? 'light' : '0';
+          document.cookie = cks[ck] + '=' + cVal + '; path=/; max-age=31536000; SameSite=Lax' + sec;
+        }
+      }
     }
   } catch (e) {}
-})(window.manEarlyConfig || { pref: 'system', syncWpdm: true, wpdmDetected: false, attrs: ['data-wp-dark-mode-active', 'data-wp-dark-mode', 'data-wp-dark-mode-admin-active'], classes: ['wp-dark-mode-active', 'wp-dark-mode-active-admin', 'wp-dark-mode-admin-active'], storageKeys: ['wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wpdm_mode'] });
+})(window.manEarlyConfig || { pref: 'system', syncWpdm: true, wpdmDetected: false, pluginDetected: false, wpdmCleanupPending: false, attrs: ['data-wp-dark-mode-active', 'data-wp-dark-mode', 'data-wp-dark-mode-admin-active'], classes: ['wp-dark-mode-active', 'wp-dark-mode-active-admin', 'wp-dark-mode-admin-active'], storageKeys: ['wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wpdm_mode'], cookies: ['wp_dark_mode_active', 'wp_dark_mode_admin_active', 'wpdm_mode'] });

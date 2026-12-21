@@ -16,8 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Updater {
 
-	private const REPO      = 'PeopleInside/modern-admin-nav';
+	// ✅ CORRETTO: Il nome reale del repository su GitHub
+	private const REPO      = 'PeopleInside/wp-modern-admin-nav';
 	private const URL       = 'https://github.com/' . self::REPO;
+	
+	// Lo slug rimane 'modern-admin-nav' perché corrisponde al nome della cartella del plugin
 	private const SLUG      = 'modern-admin-nav';
 	private const CACHE_KEY = 'man_github_release';
 
@@ -69,7 +72,8 @@ final class Updater {
 	}
 
 	/**
-	 * Only the ZIP built by the release workflow, hosted in this repository, is accepted.
+	 * Fetches the latest release from GitHub.
+	 * Falls back to the native GitHub zipball if no specific release asset is attached.
 	 *
 	 * @return array{version: string, package: string, notes: string}|null
 	 */
@@ -99,6 +103,8 @@ final class Updater {
 			if ( preg_match( '/^\d+(\.\d+){1,3}$/', $version ) ) {
 				$name     = self::SLUG . '-' . $version . '.zip';
 				$expected = self::URL . '/releases/download/' . $tag . '/' . $name;
+				
+				// 1. Prova a trovare l'asset caricato manualmente
 				foreach ( (array) ( $body['assets'] ?? array() ) as $asset ) {
 					if ( is_array( $asset ) && ( $asset['browser_download_url'] ?? '' ) === $expected ) {
 						$release = array(
@@ -108,6 +114,15 @@ final class Updater {
 						);
 						break;
 					}
+				}
+
+				// ✅ 2. FALLBACK: se non c'è l'asset specifico, usa lo zipball nativo del tag di GitHub
+				if ( null === $release && ! empty( $body['zipball_url'] ) ) {
+					$release = array(
+						'version' => $version,
+						'package' => esc_url_raw( (string) $body['zipball_url'] ),
+						'notes'   => (string) ( $body['body'] ?? '' ),
+					);
 				}
 			}
 		}

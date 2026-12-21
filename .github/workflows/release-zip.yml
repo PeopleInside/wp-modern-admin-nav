@@ -17,13 +17,14 @@ jobs:
       - name: Crea ZIP del plugin (Standard WordPress)
         uses: 10up/action-wordpress-plugin-build-zip@stable
         with:
-          # L'azione legge automaticamente lo slug e la versione dal tuo file PHP principale
-          # e crea uno ZIP perfettamente strutturato senza annidamenti.
+          # Forziamo lo slug a "modern-admin-nav" per corrispondere esattamente 
+          # a quanto previsto dal file class-updater.php del plugin
+          slug: modern-admin-nav
           
       - name: Carica ZIP nella Release
         uses: softprops/action-gh-release@v2
         with:
-          # L'azione 10up genera lo zip nella root con il nome corretto (slug-versione.zip)
+          # Carica tutti i file .zip generati nella root della cartella di build
           files: "*.zip"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

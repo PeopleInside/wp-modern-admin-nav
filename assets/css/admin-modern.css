@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.5.9 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.6.0 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -8914,5 +8914,243 @@ html[data-man-theme="dark"] body.wp-admin.man-enabled [data-man-dark-fix="surfac
     margin-top: 0 !important;
   }
 }
+
+/* ==========================================================================
+ * v1.6.0 — GDPR-Compliant ReCaptcha for all forms Dark Mode Compatibility
+ * (gdpr-compliant-recaptcha-for-all-forms — Messages, Accordions & Settings)
+ * Also adds smooth hover/expanded polish for auto-darkened plugin <button>s.
+ * ========================================================================== */
+html[data-man-theme="dark"] body.wp-admin.man-enabled button[data-man-dark-fix="surface"]:is(:hover, :focus-visible),
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled button[data-man-dark-fix="surface"]:is(:hover, :focus-visible) {
+  background-color: var(--man-menu-active-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+}
+
+/* Tables, rows & borders inside ReCaptcha GDPR admin screens */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(table, thead, tbody, tfoot, tr, th, td) {
+  background-color: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  table tbody tr:nth-child(even) > :is(th, td) {
+  background-color: var(--man-surface-subtle) !important;
+}
+
+/* Message accordion bars & collapsible triggers (preserves Apply / Delete all accent buttons) */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(
+    button:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.button-link-delete):not(.wp-color-result):not(.man-preserve-color),
+    input[type="button"]:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.button-link-delete):not(.man-preserve-color),
+    .accordion,
+    [class*="accordion"]:not([class*="content"]):not([class*="body"]):not([class*="panel"]),
+    .collapsible,
+    summary,
+    [role="tab"]
+  ) {
+  background-color: var(--man-surface-subtle) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(
+    button:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.button-link-delete):not(.wp-color-result):not(.man-preserve-color),
+    input[type="button"]:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.button-link-delete):not(.man-preserve-color),
+    .accordion,
+    [class*="accordion"]:not([class*="content"]):not([class*="body"]):not([class*="panel"]),
+    .collapsible,
+    summary,
+    [role="tab"]
+  ):is(:hover, :focus-visible, .active, [aria-expanded="true"], [aria-selected="true"]) {
+  background-color: var(--man-menu-active-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+}
+
+/* Expanded message panels, details, cards, settings boxes & code blocks */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(
+    .panel,
+    .accordion-panel,
+    [class*="accordion-content"],
+    [class*="accordion-body"],
+    [class*="accordion-panel"],
+    [class*="message-content"],
+    [class*="message-body"],
+    [class*="message-detail"],
+    details,
+    fieldset,
+    .card,
+    .postbox,
+    pre,
+    code
+  ) {
+  background-color: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+/* Form controls, tabs, pagination, links & dividers inside ReCaptcha GDPR screens */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(
+    input[type="search"],
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea
+  ) {
+  background-color: var(--man-input-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(.nav-tab, .page-numbers, .tablenav-pages a, .pagination a) {
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(.nav-tab-active, .page-numbers.current, .pagination .current) {
+  background-color: var(--man-menu-active-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(a:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.nav-tab):not(.page-numbers)) {
+  color: var(--man-link) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  :is(a:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.nav-tab):not(.page-numbers)):is(:hover, :focus-visible) {
+  color: var(--man-link-hover) !important;
+}
+
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled:is(
+    [class*="gdpr-compliant-recaptcha"],
+    [class*="gdpr_compliant_recaptcha"],
+    [class*="gdpr-recaptcha"],
+    [class*="gdpr_recaptcha"],
+    [class*="recaptcha-gdpr"],
+    [class*="recaptcha_gdpr"],
+    [class*="gdpr_pow"],
+    [class*="gdpr-pow"]
+  )
+  hr {
+  border-color: var(--man-border) !important;
+}
+
 
 

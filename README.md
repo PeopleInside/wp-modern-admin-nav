@@ -34,7 +34,7 @@ You can test this plugin directly in your browser, without any local installatio
 
 ## 🔄 Changelog
 
-For a detailed, version-by-version list of all changes, please refer to the [readme.txt](readme.txt) file or the [Releases page](https://github.com/PeopleInside/modern-admin-nav/releases).
+For a detailed, version-by-version list of all changes, please refer to the [readme.txt](readme.txt) file or the [Releases page](https://github.com/PeopleInside/wp-modern-admin-nav/releases).
 
 ## 📜 License
 

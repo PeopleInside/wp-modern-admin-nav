@@ -1,7 +1,7 @@
-# Italian translation for Modern Admin Nav 1.4.0
+# Italian translation for Modern Admin Nav 1.5.2
 msgid ""
 msgstr ""
-"Project-Id-Version: Modern Admin Nav 1.4.0\n"
+"Project-Id-Version: Modern Admin Nav 1.5.2\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -29,8 +29,71 @@ msgstr "Logo barra admin"
 msgid "Color Palette"
 msgstr "Palette colori"
 
+msgid "Color kits"
+msgstr "Kit colori"
+
+msgid "Live preview ON"
+msgstr "Anteprima live ATTIVA"
+
+msgid "Live preview OFF"
+msgstr "Anteprima live DISATTIVATA"
+
+msgid "Reset section"
+msgstr "Ripristina sezione"
+
+msgid "Open settings"
+msgstr "Apri impostazioni"
+
 msgid "Filter menu…"
 msgstr "Filtra menu…"
 
 msgid "Save settings"
 msgstr "Salva impostazioni"
+
+msgid "Admin dark mode appears enabled"
+msgstr "La modalità scura in bacheca risulta attiva"
+
+msgid "Admin dark mode appears disabled in settings"
+msgstr "La modalità scura in bacheca risulta disattivata nelle impostazioni"
+
+msgid "Check its admin/backend dark mode option"
+msgstr "Controlla l’opzione dark mode admin/backend del plugin"
+
+msgid "Dark mode conflict detected: %s"
+msgstr "Conflitto dark mode rilevato: %s"
+
+msgid "Having two dark mode plugins active at the same time can prevent Light Mode from working correctly. Disable admin/backend dark mode in the other plugin or deactivate one of them."
+msgstr "Avere due plugin di dark mode attivi contemporaneamente può impedire il corretto funzionamento della modalità chiara. Disattiva la modalità scura in bacheca nell’altro plugin oppure disattiva uno dei due."
+
+msgid "Manage plugins"
+msgstr "Gestisci plugin"
+
+msgid "Dismiss notice"
+msgstr "Chiudi avviso"
+
+msgid "Dismiss"
+msgstr "Chiudi"
+
+msgid "Warning: conflicting dark mode plugin(s) detected (%s). Keep only one active in wp-admin to ensure Light Mode works properly."
+msgstr "Attenzione: rilevati plugin dark mode in conflitto (%s). Mantienine attivo solo uno in wp-admin per garantire il funzionamento della modalità chiara."
+
+msgid "Warning: conflicting backend dark mode plugin(s) detected (%s). Keep only one active in wp-admin to ensure Light Mode works properly."
+msgstr "Attenzione: rilevati plugin con dark mode attiva nel backend (%s). Mantienine attivo solo uno in wp-admin per garantire il funzionamento della modalità chiara."
+
+msgid "WP Dark Mode detected: bidirectional bridge is active."
+msgstr "WP Dark Mode rilevato: sincronizzazione automatica attiva (se supportata)."
+
+msgid "Automatic sync with WP Dark Mode is best-effort: if Light Mode does not switch WP Dark Mode off, disable backend dark mode inside WP Dark Mode settings."
+msgstr "La sincronizzazione con WP Dark Mode è di tipo best-effort: se passando a modalità chiara WP Dark Mode resta scuro, disattiva la dark mode backend nelle impostazioni di WP Dark Mode."
+
+msgid "WP Dark Mode backend detected. Best-effort sync is enabled when the option above is checked."
+msgstr "Rilevata la dark mode backend di WP Dark Mode. La sincronizzazione best-effort viene tentata quando l’opzione sopra è attiva."
+
+msgid "No conflicting dark mode plugins detected. Built-in dark mode persists cleanly via cookie, localStorage, and user meta."
+msgstr "Nessun plugin dark mode in conflitto rilevato. La modalità scura integrata viene salvata tramite cookie, localStorage e metadati utente."
+
+msgid "No conflicting backend dark mode plugins detected. Frontend-only dark mode plugins do not trigger warnings."
+msgstr "Nessun plugin con dark mode attiva nel backend rilevato. I plugin attivi solo sul frontend non mostrano avvisi."
+
+msgid "Another dark mode plugin or browser extension is active on this page. Having both enabled can prevent Light Mode from working correctly."
+msgstr "Un altro plugin o un’estensione del browser per la modalità scura è attivo in questa pagina. Tenerli entrambi attivi può impedire il corretto funzionamento della modalità chiara."

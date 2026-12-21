@@ -247,8 +247,11 @@ final class Plugin {
 			$extra[] = 'man-expand-active-submenu';
 		}
 
-		if ( ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] ) && 'top-left' === $opts['custom_logo_position'] ) {
-			$extra[] = 'man-custom-logo-left';
+		if ( ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] ) ) {
+			$extra[] = 'man-has-custom-logo';
+			if ( 'top-left' === $opts['custom_logo_position'] ) {
+				$extra[] = 'man-custom-logo-left';
+			}
 		}
 
 		return trim( $classes . ' ' . implode( ' ', $extra ) );

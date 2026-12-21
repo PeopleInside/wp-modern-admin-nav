@@ -4,13 +4,21 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.5.2 =
+* Fixed Light Mode persistence and full-page coverage across admin navigation, content shell, Gutenberg, Forminator, plugin cards, and tabs (including when WP Dark Mode is active).
+* Added granular reset buttons for individual settings/colors and per-section resets (General & Navigation, Custom Logo, Dark Mode palette, Light Mode palette).
+* Added activation redirect to Settings -> Admin Moderno plus a dismissible welcome banner for bulk activations or returning admins.
+* Added a toggleable Live Preview mode (ON by default) in the Settings header and floating save bar, with editable hex color inputs and inline logo thumbnail preview.
+* Hidden the native WordPress (W) logo in the admin bar and replaced the Gutenberg / Site Editor W button whenever a custom logo is active.
+* Added 6 predefined dual-mode Color Kits (Indigo, Ocean Blue, Amber Orange, Minimal Gray, Emerald Green, Soft Violet) tailored for both Light and Dark mode.
 
 = 1.5.1 =
 * Fixed dark mode in the plugin details window.

@@ -65,7 +65,6 @@ html[data-man-theme="dark"] .editor-styles-wrapper .block-editor-warning__messag
 html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__label svg,
 html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__label .dashicon {
   color: #9ea6b2 !important;
-  fill: currentColor !important;
 }
 
 html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder__instructions,
@@ -155,7 +154,6 @@ html[data-man-theme="dark"] .editor-styles-wrapper .components-placeholder .comp
   html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__label svg,
   html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__label .dashicon {
     color: #9ea6b2 !important;
-    fill: currentColor !important;
   }
 
   html:not([data-man-theme="light"]) .editor-styles-wrapper .components-placeholder__instructions,

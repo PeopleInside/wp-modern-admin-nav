@@ -14,17 +14,37 @@ jobs:
       - name: Checkout codice
         uses: actions/checkout@v4
 
-      - name: Crea ZIP del plugin (Standard WordPress)
-        uses: 10up/action-wordpress-plugin-build-zip@stable
-        with:
-          # Forziamo lo slug a "modern-admin-nav" per corrispondere esattamente 
-          # a quanto previsto dal file class-updater.php del plugin
-          slug: modern-admin-nav
+      - name: Crea ZIP del plugin
+        run: |
+          # Nome base del plugin (coerente con class-updater.php)
+          PLUGIN_NAME="modern-admin-nav"
+          # Recupera la versione dal tag della release (es. 1.5.3)
+          VERSION="${{ github.event.release.tag_name }}"
+          # Nome del file ZIP con la versione
+          ZIP_NAME="${PLUGIN_NAME}-${VERSION}.zip"
           
+          mkdir -p "$PLUGIN_NAME"
+          
+          # Copia tutti i file del plugin nella cartella
+          # Escludiamo .git, .github, la cartella stessa e file non necessari
+          rsync -av --exclude='.git/' \
+                   --exclude='.github/' \
+                   --exclude='.gitignore' \
+                   --exclude="$PLUGIN_NAME/" \
+                   --exclude='*.zip' \
+                   --exclude='composer.json' \
+                   --exclude='composer.lock' \
+                   ./ "$PLUGIN_NAME/"
+          
+          # Crea lo ZIP con il nome che include la versione
+          zip -r "$ZIP_NAME" "$PLUGIN_NAME"
+          
+          # Salva il nome del file ZIP nelle variabili di ambiente per i passaggi successivi
+          echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
+
       - name: Carica ZIP nella Release
         uses: softprops/action-gh-release@v2
         with:
-          # Carica tutti i file .zip generati nella root della cartella di build
-          files: "*.zip"
+          files: ${{ env.ZIP_NAME }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

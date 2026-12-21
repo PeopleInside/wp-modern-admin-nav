@@ -560,12 +560,13 @@ final class Admin_Page {
 								<?php
 								$this->render_feature_checkbox( $key, 'enable_sidebar_search', __( 'Enable quick filter inside left sidebar', 'modern-admin-nav' ), ! empty( $opts['enable_sidebar_search'] ), ! empty( $defaults['enable_sidebar_search'] ) );
 								$this->render_feature_checkbox( $key, 'remember_scroll_position', __( 'Remember sidebar scroll offset across page loads', 'modern-admin-nav' ), ! empty( $opts['remember_scroll_position'] ), ! empty( $defaults['remember_scroll_position'] ) );
-								$this->render_feature_checkbox( $key, 'expand_active_submenu', I18n::t( 'Auto-expand active submenu (off keeps sidebar compact)' ), ! empty( $opts['expand_active_submenu'] ), ! empty( $defaults['expand_active_submenu'] ) );
+								$this->render_feature_checkbox( $key, 'expand_active_submenu', I18n::t( 'Keep active parent menu open and highlight the current submenu item (off keeps sidebar compact)' ), ! empty( $opts['expand_active_submenu'] ), ! empty( $defaults['expand_active_submenu'] ) );
 								$this->render_feature_checkbox( $key, 'enable_hover_submenus', I18n::t( 'Show floating submenus on hover (off = click to expand inline)' ), ! empty( $opts['enable_hover_submenus'] ), ! empty( $defaults['enable_hover_submenus'] ) );
 								$this->render_feature_checkbox( $key, 'enable_admin_bar_toggle', I18n::t( 'Show dark mode toggle in top admin bar' ), ! empty( $opts['enable_admin_bar_toggle'] ), ! empty( $defaults['enable_admin_bar_toggle'] ) );
 								$this->render_feature_checkbox( $key, 'show_footer_info', I18n::t( 'Show PHP, memory, WP Memory, and IP info in admin footer (admins only)' ), ! empty( $opts['show_footer_info'] ), ! empty( $defaults['show_footer_info'] ) );
 								$this->render_feature_checkbox( $key, 'wp_dark_mode_sync', I18n::t( 'Synchronize with WP Dark Mode' ), ! empty( $opts['wp_dark_mode_sync'] ), ! empty( $defaults['wp_dark_mode_sync'] ) );
 								$this->render_feature_checkbox( $key, 'preserve_accent_contrast', I18n::t( 'Exclude active accent buttons from color inversion' ), ! empty( $opts['preserve_accent_contrast'] ), ! empty( $defaults['preserve_accent_contrast'] ) );
+								$this->render_feature_checkbox( $key, 'smart_dark_color_fix', I18n::t( 'Smart dark mode color correction (softens overly bright/neon plugin colors)' ), ! empty( $opts['smart_dark_color_fix'] ), ! empty( $defaults['smart_dark_color_fix'] ) );
 								$this->render_feature_checkbox( $key, 'sync_editor_iframe', I18n::t( 'Propagate dark mode tokens into Block/Site Editor iframe' ), ! empty( $opts['sync_editor_iframe'] ), ! empty( $defaults['sync_editor_iframe'] ) );
 								$this->render_feature_checkbox( $key, 'delete_data_on_uninstall', I18n::t( 'Delete all plugin data on uninstall (settings and user preferences)' ), ! empty( $opts['delete_data_on_uninstall'] ), ! empty( $defaults['delete_data_on_uninstall'] ) );
 								?>
@@ -884,6 +885,7 @@ final class Admin_Page {
 									$this->render_feature_checkbox( $key, 'loader_on_navigation', I18n::t( 'Show on page navigation (menus and internal admin links)' ), ! empty( $opts['loader_on_navigation'] ), ! empty( $defaults['loader_on_navigation'] ) );
 									$this->render_feature_checkbox( $key, 'loader_on_actions', I18n::t( 'Show on buttons and plugin actions (Save, Update, Activate, Deactivate, Delete)' ), ! empty( $opts['loader_on_actions'] ), ! empty( $defaults['loader_on_actions'] ) );
 									$this->render_feature_checkbox( $key, 'loader_show_label', I18n::t( 'Show contextual status label inside loader' ), ! empty( $opts['loader_show_label'] ), ! empty( $defaults['loader_show_label'] ) );
+									$this->render_feature_checkbox( $key, 'reduced_motion_respect', I18n::t( 'Slow down loader animations when the system asks for reduced motion' ), ! empty( $opts['reduced_motion_respect'] ), ! empty( $defaults['reduced_motion_respect'] ) );
 									?>
 								</td>
 							</tr>

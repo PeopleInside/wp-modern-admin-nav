@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Modern Admin Nav
  * Description:       Modernizes the WordPress 7.2 admin interface with native inline SVG support, persistent zero-FOUC dark mode synced with WP Dark Mode, 3-state System Mode toggle, customizable colors and admin bar logo, modernized buttons, and a compact scrollable left navigation menu.
- * Version:           1.6.0
+ * Version:           1.6.1
  * Requires at least: 7.2
  * Tested up to:      7.2
  * Requires PHP:      8.3
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MAN_VERSION', '1.6.0' );
+define( 'MAN_VERSION', '1.6.1' );
 define( 'MAN_PLUGIN_FILE', __FILE__ );
 define( 'MAN_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MAN_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

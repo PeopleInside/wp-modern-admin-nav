@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.6.0 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.6.1 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -1510,7 +1510,8 @@ body.wp-admin.man-enabled .contextual-help-tabs .active a {
   body.wp-admin.man-enabled #adminmenu li.man-expanded > .wp-submenu,
   body.wp-admin.man-enabled #adminmenu li.selected:not(.man-collapsed) > .wp-submenu,
   body.wp-admin.man-enabled #adminmenu li.opensub:not(.man-collapsed) > .wp-submenu,
-  body.wp-admin.man-enabled #adminmenu li.wp-has-current-submenu.man-expanded > .wp-submenu {
+  body.wp-admin.man-enabled #adminmenu li.wp-has-current-submenu.man-expanded > .wp-submenu,
+  body.wp-admin.man-enabled.man-expand-active-submenu #adminmenu li.wp-has-current-submenu:not(.man-collapsed) > .wp-submenu {
     display: block !important;
     position: static !important;
     left: auto !important;
@@ -1833,13 +1834,22 @@ body.wp-admin.man-enabled #adminmenu .wp-has-current-submenu ul > li > a {
 
 body.wp-admin.man-enabled #adminmenu .wp-submenu a:hover,
 body.wp-admin.man-enabled #adminmenu .wp-submenu a:focus,
-body.wp-admin.man-enabled #adminmenu .wp-submenu a:focus-visible,
-body.wp-admin.man-enabled #adminmenu .wp-submenu li.current a,
-body.wp-admin.man-enabled #adminmenu .wp-has-current-submenu ul > li.current > a {
+body.wp-admin.man-enabled #adminmenu .wp-submenu a:focus-visible {
   color: var(--man-text) !important;
   background: var(--man-menu-active-bg) !important;
   outline: none !important;
   box-shadow: none !important;
+}
+
+body.wp-admin.man-enabled #adminmenu .wp-submenu li.current > a,
+body.wp-admin.man-enabled #adminmenu .wp-submenu a.current,
+body.wp-admin.man-enabled #adminmenu .wp-submenu a[aria-current="page"],
+body.wp-admin.man-enabled #adminmenu .wp-has-current-submenu ul > li.current > a {
+  color: var(--man-text) !important;
+  background: var(--man-menu-active-bg) !important;
+  font-weight: 600 !important;
+  outline: none !important;
+  box-shadow: inset 3px 0 0 var(--man-accent) !important;
 }
 
 body.wp-admin.man-enabled #adminmenu .wp-submenu a:focus-visible {
@@ -1939,6 +1949,14 @@ body.wp-admin.man-enabled #adminmenu li.menu-top {
 .man-floating-submenu a:focus-visible {
   background: var(--man-sidebar-hover);
   color: var(--man-link);
+}
+
+.man-floating-submenu a.current,
+.man-floating-submenu a[aria-current="page"] {
+  background: var(--man-menu-active-bg);
+  color: var(--man-text);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--man-accent);
 }
 
 /* Modernized Collapse menu button */
@@ -2307,6 +2325,112 @@ body.wp-admin.man-enabled .media-modal-close {
 body.wp-admin.man-enabled .media-modal-close:hover,
 body.wp-admin.man-enabled .media-modal-close .media-modal-icon::before {
   color: var(--man-text) !important;
+}
+
+/* Attachment Details modal (.edit-attachment-frame) — right-hand info panel, header & actions */
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-details,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .details,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .settings,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .compat-item,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .actions,
+body.wp-admin.man-enabled .media-modal .attachment-details .attachment-info {
+  background: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+  box-shadow: none !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-media-view {
+  background: var(--man-canvas) !important;
+  border-color: var(--man-border) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .edit-media-header {
+  background: var(--man-sidebar-bg) !important;
+  border-bottom: 1px solid var(--man-border) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .edit-media-header button {
+  background: transparent !important;
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .edit-media-header button:hover:not(:disabled) {
+  background: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .edit-media-header button:disabled {
+  color: var(--man-text-muted) !important;
+  opacity: 0.45;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .details,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .settings,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .compat-item,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .actions {
+  border-bottom-color: var(--man-border) !important;
+  border-top-color: var(--man-border) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .details div,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .filename,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .uploaded,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .file-type,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .file-size,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .dimensions,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .setting .name,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .setting > span,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info label,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .compat-item td,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .compat-item th,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info p.description,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .setting .description {
+  color: var(--man-text-muted) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info strong,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .details strong,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .settings label.setting span.name,
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .compat-item th label {
+  color: var(--man-text) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info :is(input[type="text"], input[type="url"], textarea, select) {
+  background: var(--man-input-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info a:not(.button):not(.delete-attachment) {
+  color: var(--man-link) !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info a:not(.button):not(.delete-attachment):hover {
+  color: var(--man-link-hover) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .actions a.delete-attachment {
+  color: #f87171 !important;
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .actions a.delete-attachment {
+  color: #dc2626 !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .copy-to-clipboard-container .success {
+  color: #4ade80 !important;
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .copy-to-clipboard-container .success {
+  color: #16a34a !important;
+}
+
+body.wp-admin.man-enabled .media-modal .edit-attachment-frame .attachment-info .actions {
+  color: var(--man-text-muted) !important;
 }
 
 body.wp-admin.wp-core-ui.man-enabled .button-primary:disabled,
@@ -6812,10 +6936,20 @@ html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu {
   border-color: var(--man-light-border) !important;
 }
 
-html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu a:hover,
-html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu li.current a {
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu a:hover {
   background-color: var(--man-light-menu-active-bg) !important;
   color: var(--man-light-link) !important;
+}
+
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu li.current > a,
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu a.current,
+html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .wp-submenu a[aria-current="page"],
+html[data-man-theme="light"] .man-floating-submenu a.current,
+html[data-man-theme="light"] .man-floating-submenu a[aria-current="page"] {
+  background-color: var(--man-light-menu-active-bg) !important;
+  color: var(--man-light-link) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 var(--man-accent) !important;
 }
 
 html[data-man-theme="light"] body.wp-admin.man-enabled #adminmenu .man-submenu-toggle:hover {
@@ -9152,5 +9286,115 @@ html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admi
   border-color: var(--man-border) !important;
 }
 
+/* ==========================================================================
+ * Soften overly bright/neon shortcode & embed-code pills in Dark Mode
+ * Gated by body.man-smart-dark-colors (default ON, toggleable in Settings).
+ * ========================================================================== */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled.man-smart-dark-colors
+  :is(
+    input.pt-cv-shortcode,
+    input[class*="pt-cv"][readonly],
+    input[value^="[pt_view"],
+    .pt-cv-shortcode,
+    [class*="pt-cv"] input[readonly],
+    input[readonly][class*="shortcode"],
+    input[readonly][id*="shortcode"],
+    code[class*="shortcode"],
+    span[class*="shortcode"]
+  ) {
+  background-color: var(--man-surface-subtle) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border: 1px solid var(--man-border-strong) !important;
+}
 
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled.man-smart-dark-colors
+  :is(input[data-man-dark-fix="tint"], textarea[data-man-dark-fix="tint"]) {
+  box-shadow: none !important;
+}
 
+/* Prevent WP-Optimize fixed headers from sliding under the expanded/folded left sidebar */
+@media screen and (min-width: 783px) {
+  body.wp-admin.man-enabled :is(.wpo-main-header, .wpo-admin-header, .wpo_header, #wpo-header) {
+    left: var(--man-sidebar-width) !important;
+    max-width: calc(100% - var(--man-sidebar-width)) !important;
+  }
+
+  body.wp-admin.man-enabled.folded :is(.wpo-main-header, .wpo-admin-header, .wpo_header, #wpo-header) {
+    left: var(--man-sidebar-folded) !important;
+    max-width: calc(100% - var(--man-sidebar-folded)) !important;
+  }
+}
+
+/* ==========================================================================
+ * Brave Popup Builder Editor (fullscreen SPA) base dark canvas & borders
+ * Individual editor chrome surfaces are safely styled via initBraveDarkModeFix()
+ * so popup preview elements remain WYSIWYG.
+ * ========================================================================== */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled.man-brave-editor,
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled.man-brave-editor
+  :is(#wpwrap, #wpcontent, #wpbody, #wpbody-content) {
+  background-color: var(--man-canvas) !important;
+  color: var(--man-text) !important;
+}
+
+/* ==========================================================================
+ * Floating Theme Toggle for fullscreen builders without #wpadminbar
+ * (e.g. Brave Popup Builder editor)
+ * ========================================================================== */
+.man-floating-theme-toggle {
+  position: fixed;
+  left: var(--man-float-toggle-left, 16px);
+  bottom: 16px;
+  z-index: 999990;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--man-border-strong);
+  background: var(--man-surface);
+  color: var(--man-text);
+  box-shadow: var(--man-shadow-flyout);
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 150ms ease, transform 150ms ease, border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.man-floating-theme-toggle[hidden] {
+  display: none !important;
+}
+
+.man-floating-theme-toggle:hover,
+.man-floating-theme-toggle:focus-visible {
+  opacity: 1;
+  border-color: var(--man-accent);
+  background: var(--man-surface-subtle);
+  color: var(--man-accent);
+  transform: scale(1.06);
+  outline: none;
+}
+
+.man-floating-theme-toggle:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--man-accent) 45%, transparent), var(--man-shadow-flyout);
+}
+
+.man-floating-theme-toggle svg {
+  display: none;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+html[data-man-mode="system"] .man-floating-theme-toggle .man-icon-system,
+html:not([data-man-mode]) .man-floating-theme-toggle .man-icon-system,
+html[data-man-mode="dark"] .man-floating-theme-toggle .man-icon-moon,
+html[data-man-mode="light"] .man-floating-theme-toggle .man-icon-sun {
+  display: block;
+}

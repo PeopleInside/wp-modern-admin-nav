@@ -23,8 +23,11 @@ final class Settings {
 	private const ALLOWED_THEMES     = array( 'light', 'dark', 'system' );
 	private const ALLOWED_DENSITIES  = array( 'compact', 'standard', 'comfortable' );
 	private const ALLOWED_SCROLLBARS = array( 'thin', 'auto', 'hidden' );
-	private const ALLOWED_LOGO_POS   = array( 'top-left', 'top-right' );
-	private const ALLOWED_LOGO_FRAME = array( 'none', 'rounded', 'circle' );
+	private const ALLOWED_LOGO_POS         = array( 'top-left', 'top-right' );
+	private const ALLOWED_LOGO_FRAME       = array( 'none', 'rounded', 'circle' );
+	private const ALLOWED_LOADER_STYLES       = array( 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card' );
+	private const ALLOWED_LOADER_BACKDROPS    = array( 'none', 'translucent', 'blur' );
+	private const ALLOWED_LOADER_CLOSE_DELAYS = array( 0, 180, 240, 300, 420, 600 );
 
 	public function register_hooks(): void {
 		add_action( 'admin_init', array( $this, 'register_setting' ) );
@@ -85,28 +88,28 @@ final class Settings {
 			'enable_admin_bar_toggle'  => true,
 			'show_footer_info'         => true,
 			'delete_data_on_uninstall' => false,
-			// Color tokens.
-			'accent_color'             => '#4f6ef7',
-			'dark_canvas'              => '#141517',
-			'dark_surface'             => '#1c1e22',
-			'dark_surface_subtle'      => '#25282e',
-			'dark_sidebar'             => '#17191c',
-			'dark_menu_active_bg'      => '#232833',
-			'dark_submenu_bg'          => '#121417',
-			'dark_border'              => '#2c3038',
-			'dark_text'                => '#eceef2',
-			'dark_text_muted'          => '#9ea6b2',
-			'dark_link'                => '#8ab4f8',
-			'light_canvas'             => '#f4f5f7',
+			// Color tokens (Indigo default: relaxing charcoal dark + bright indigo-tinted light).
+			'accent_color'             => '#5b73e8',
+			'dark_canvas'              => '#16181d',
+			'dark_surface'             => '#1e2128',
+			'dark_surface_subtle'      => '#262a33',
+			'dark_sidebar'             => '#191c22',
+			'dark_menu_active_bg'      => '#252c3d',
+			'dark_submenu_bg'          => '#13151a',
+			'dark_border'              => '#2e3340',
+			'dark_text'                => '#e6e9f0',
+			'dark_text_muted'          => '#9ba3b2',
+			'dark_link'                => '#93b4f8',
+			'light_canvas'             => '#f3f5fa',
 			'light_surface'            => '#ffffff',
-			'light_surface_subtle'     => '#eceef2',
-			'light_sidebar'            => '#ffffff',
-			'light_menu_active_bg'     => '#e9edf5',
-			'light_submenu_bg'         => '#f3f5f8',
-			'light_border'             => '#dfe3ea',
-			'light_text'               => '#16181d',
-			'light_text_muted'         => '#555c68',
-			'light_link'               => '#1d4ed8',
+			'light_surface_subtle'     => '#e7ecf6',
+			'light_sidebar'            => '#f8fafe',
+			'light_menu_active_bg'     => '#dde5fa',
+			'light_submenu_bg'         => '#edf1fa',
+			'light_border'             => '#d4dced',
+			'light_text'               => '#1a2030',
+			'light_text_muted'         => '#525e75',
+			'light_link'               => '#374fc7',
 			// Custom admin bar logo.
 			'custom_logo_enabled'      => false,
 			'custom_logo_url'          => '',
@@ -115,6 +118,15 @@ final class Settings {
 			'custom_logo_position'     => 'top-left',
 			'custom_logo_frame'        => 'none',
 			'custom_logo_link'         => '',
+			// Loading animations & transition preloader.
+			'loader_enabled'           => true,
+			'loader_style'             => 'spinner',
+			'loader_size'              => 140,
+			'loader_backdrop'          => 'translucent',
+			'loader_on_navigation'     => true,
+			'loader_on_actions'        => true,
+			'loader_show_label'        => true,
+			'loader_close_delay'       => 180,
 		);
 	}
 
@@ -176,6 +188,50 @@ final class Settings {
 				'light_text_muted',
 				'light_link',
 			),
+			'loader'        => array(
+				'loader_enabled',
+				'loader_style',
+				'loader_size',
+				'loader_backdrop',
+				'loader_on_navigation',
+				'loader_on_actions',
+				'loader_show_label',
+				'loader_close_delay',
+			),
+		);
+	}
+
+	/**
+	 * Selectable loading animation styles displayed in Settings.
+	 *
+	 * @return array<string, array{label: string, description: string}>
+	 */
+	public static function get_loader_styles(): array {
+		return array(
+			'topbar'  => array(
+				'label'       => I18n::t( 'Top progress bar' ),
+				'description' => I18n::t( 'Minimal animated line across the top' ),
+			),
+			'spinner' => array(
+				'label'       => I18n::t( 'Circular spinner' ),
+				'description' => I18n::t( 'Clean rotating ring' ),
+			),
+			'dots'    => array(
+				'label'       => I18n::t( 'Bouncing dots' ),
+				'description' => I18n::t( 'Three soft pulsing dots' ),
+			),
+			'pulse'   => array(
+				'label'       => I18n::t( 'Pulse ring' ),
+				'description' => I18n::t( 'Expanding calm concentric wave' ),
+			),
+			'wave'    => array(
+				'label'       => I18n::t( 'Equalizer bars' ),
+				'description' => I18n::t( 'Smooth vertical motion bars' ),
+			),
+			'card'    => array(
+				'label'       => I18n::t( 'Floating card' ),
+				'description' => I18n::t( 'Compact pill with spinner and label' ),
+			),
 		);
 	}
 
@@ -188,164 +244,164 @@ final class Settings {
 		return array(
 			'default' => array(
 				'label'       => I18n::t( 'Indigo (Default)' ),
-				'description' => I18n::t( 'Balanced graphite & indigo' ),
+				'description' => I18n::t( 'Soft charcoal & crisp indigo' ),
 				'colors'      => array(
-					'accent_color'         => '#4f6ef7',
-					'dark_canvas'          => '#141517',
-					'dark_surface'         => '#1c1e22',
-					'dark_surface_subtle'  => '#25282e',
-					'dark_sidebar'         => '#17191c',
-					'dark_menu_active_bg'  => '#232833',
-					'dark_submenu_bg'      => '#121417',
-					'dark_border'          => '#2c3038',
-					'dark_text'            => '#eceef2',
-					'dark_text_muted'      => '#9ea6b2',
-					'dark_link'            => '#8ab4f8',
-					'light_canvas'         => '#f4f5f7',
+					'accent_color'         => '#5b73e8',
+					'dark_canvas'          => '#16181d',
+					'dark_surface'         => '#1e2128',
+					'dark_surface_subtle'  => '#262a33',
+					'dark_sidebar'         => '#191c22',
+					'dark_menu_active_bg'  => '#252c3d',
+					'dark_submenu_bg'      => '#13151a',
+					'dark_border'          => '#2e3340',
+					'dark_text'            => '#e6e9f0',
+					'dark_text_muted'      => '#9ba3b2',
+					'dark_link'            => '#93b4f8',
+					'light_canvas'         => '#f3f5fa',
 					'light_surface'        => '#ffffff',
-					'light_surface_subtle' => '#eceef2',
-					'light_sidebar'        => '#ffffff',
-					'light_menu_active_bg' => '#e9edf5',
-					'light_submenu_bg'     => '#f3f5f8',
-					'light_border'         => '#dfe3ea',
-					'light_text'           => '#16181d',
-					'light_text_muted'     => '#555c68',
-					'light_link'           => '#1d4ed8',
+					'light_surface_subtle' => '#e7ecf6',
+					'light_sidebar'        => '#f8fafe',
+					'light_menu_active_bg' => '#dde5fa',
+					'light_submenu_bg'     => '#edf1fa',
+					'light_border'         => '#d4dced',
+					'light_text'           => '#1a2030',
+					'light_text_muted'     => '#525e75',
+					'light_link'           => '#374fc7',
 				),
 			),
 			'blue'    => array(
 				'label'       => I18n::t( 'Ocean Blue' ),
-				'description' => I18n::t( 'Cool sky blue & navy slate' ),
+				'description' => I18n::t( 'Calm slate & airy sky blue' ),
 				'colors'      => array(
 					'accent_color'         => '#0284c7',
-					'dark_canvas'          => '#0e1726',
-					'dark_surface'         => '#142136',
-					'dark_surface_subtle'  => '#1c2d47',
-					'dark_sidebar'         => '#101a2b',
-					'dark_menu_active_bg'  => '#1a3352',
-					'dark_submenu_bg'      => '#0b1220',
-					'dark_border'          => '#253957',
-					'dark_text'            => '#e8f0fa',
-					'dark_text_muted'      => '#94aac7',
-					'dark_link'            => '#7dd3fc',
-					'light_canvas'         => '#f0f5fb',
+					'dark_canvas'          => '#15181d',
+					'dark_surface'         => '#1c2128',
+					'dark_surface_subtle'  => '#242a33',
+					'dark_sidebar'         => '#181c22',
+					'dark_menu_active_bg'  => '#1f3040',
+					'dark_submenu_bg'      => '#13161b',
+					'dark_border'          => '#2b3440',
+					'dark_text'            => '#e5ebf2',
+					'dark_text_muted'      => '#95a3b5',
+					'dark_link'            => '#7cc4fa',
+					'light_canvas'         => '#f0f6fc',
 					'light_surface'        => '#ffffff',
-					'light_surface_subtle' => '#e3edf8',
-					'light_sidebar'        => '#f7faff',
-					'light_menu_active_bg' => '#dbeafe',
-					'light_submenu_bg'     => '#edf4fc',
-					'light_border'         => '#cfdceb',
-					'light_text'           => '#0f1d33',
-					'light_text_muted'     => '#4a607a',
+					'light_surface_subtle' => '#e1eef9',
+					'light_sidebar'        => '#f6fafe',
+					'light_menu_active_bg' => '#d4eafc',
+					'light_submenu_bg'     => '#e9f3fc',
+					'light_border'         => '#c8ddef',
+					'light_text'           => '#142233',
+					'light_text_muted'     => '#4b6178',
 					'light_link'           => '#0369a1',
 				),
 			),
 			'orange'  => array(
 				'label'       => I18n::t( 'Amber Orange' ),
-				'description' => I18n::t( 'Warm terracotta & espresso' ),
+				'description' => I18n::t( 'Warm charcoal & soft apricot' ),
 				'colors'      => array(
-					'accent_color'         => '#ea580c',
-					'dark_canvas'          => '#181412',
-					'dark_surface'         => '#221c19',
-					'dark_surface_subtle'  => '#2e2521',
-					'dark_sidebar'         => '#1c1714',
-					'dark_menu_active_bg'  => '#3a291f',
-					'dark_submenu_bg'      => '#14100e',
-					'dark_border'          => '#3c3029',
-					'dark_text'            => '#f5efe9',
-					'dark_text_muted'      => '#b8a89a',
-					'dark_link'            => '#fdba74',
-					'light_canvas'         => '#faf5f0',
+					'accent_color'         => '#d96b27',
+					'dark_canvas'          => '#181716',
+					'dark_surface'         => '#201e1d',
+					'dark_surface_subtle'  => '#292624',
+					'dark_sidebar'         => '#1b1918',
+					'dark_menu_active_bg'  => '#342921',
+					'dark_submenu_bg'      => '#151413',
+					'dark_border'          => '#36312d',
+					'dark_text'            => '#ece8e4',
+					'dark_text_muted'      => '#a89f96',
+					'dark_link'            => '#f4b183',
+					'light_canvas'         => '#fbf6f1',
 					'light_surface'        => '#ffffff',
-					'light_surface_subtle' => '#f2e8df',
-					'light_sidebar'        => '#fffaf5',
-					'light_menu_active_bg' => '#ffedd5',
-					'light_submenu_bg'     => '#f8efe6',
-					'light_border'         => '#e8d8ca',
-					'light_text'           => '#231812',
-					'light_text_muted'     => '#6b5344',
-					'light_link'           => '#c2410c',
+					'light_surface_subtle' => '#f3e7dc',
+					'light_sidebar'        => '#fefaf6',
+					'light_menu_active_bg' => '#fde4cc',
+					'light_submenu_bg'     => '#f8eee4',
+					'light_border'         => '#e8d4c2',
+					'light_text'           => '#291f18',
+					'light_text_muted'     => '#6c584a',
+					'light_link'           => '#b85014',
 				),
 			),
 			'gray'    => array(
 				'label'       => I18n::t( 'Minimal Gray' ),
-				'description' => I18n::t( 'Clean neutral monochrome' ),
+				'description' => I18n::t( 'Matte graphite & clean paper' ),
 				'colors'      => array(
-					'accent_color'         => '#52525b',
-					'dark_canvas'          => '#121213',
-					'dark_surface'         => '#1a1a1c',
-					'dark_surface_subtle'  => '#242427',
-					'dark_sidebar'         => '#161618',
-					'dark_menu_active_bg'  => '#2a2a2e',
-					'dark_submenu_bg'      => '#0f0f10',
-					'dark_border'          => '#323236',
-					'dark_text'            => '#f1f1f2',
-					'dark_text_muted'      => '#a1a1aa',
-					'dark_link'            => '#d4d4d8',
-					'light_canvas'         => '#f4f4f5',
+					'accent_color'         => '#4b5563',
+					'dark_canvas'          => '#171719',
+					'dark_surface'         => '#1f1f22',
+					'dark_surface_subtle'  => '#28282c',
+					'dark_sidebar'         => '#1a1a1d',
+					'dark_menu_active_bg'  => '#2c2c31',
+					'dark_submenu_bg'      => '#141416',
+					'dark_border'          => '#333338',
+					'dark_text'            => '#e9e9ec',
+					'dark_text_muted'      => '#9e9ea7',
+					'dark_link'            => '#c9cad1',
+					'light_canvas'         => '#f4f4f6',
 					'light_surface'        => '#ffffff',
-					'light_surface_subtle' => '#e4e4e7',
+					'light_surface_subtle' => '#e7e7ec',
 					'light_sidebar'        => '#fafafa',
-					'light_menu_active_bg' => '#e4e4e7',
-					'light_submenu_bg'     => '#f0f0f2',
-					'light_border'         => '#d4d4d8',
-					'light_text'           => '#18181b',
-					'light_text_muted'     => '#52525b',
-					'light_link'           => '#27272a',
+					'light_menu_active_bg' => '#e1e2e8',
+					'light_submenu_bg'     => '#efeff2',
+					'light_border'         => '#d4d5dc',
+					'light_text'           => '#1c1c20',
+					'light_text_muted'     => '#55555f',
+					'light_link'           => '#374151',
 				),
 			),
 			'green'   => array(
 				'label'       => I18n::t( 'Emerald Green' ),
-				'description' => I18n::t( 'Fresh sage & deep forest' ),
+				'description' => I18n::t( 'Relaxing sage & fresh mint' ),
 				'colors'      => array(
-					'accent_color'         => '#059669',
-					'dark_canvas'          => '#0f1715',
-					'dark_surface'         => '#15211e',
-					'dark_surface_subtle'  => '#1e2e2a',
-					'dark_sidebar'         => '#111b18',
-					'dark_menu_active_bg'  => '#1b362d',
-					'dark_submenu_bg'      => '#0c1311',
-					'dark_border'          => '#263c35',
-					'dark_text'            => '#eaf4f0',
-					'dark_text_muted'      => '#95b2a8',
-					'dark_link'            => '#6ee7b7',
-					'light_canvas'         => '#f1f7f4',
+					'accent_color'         => '#1f9d73',
+					'dark_canvas'          => '#161918',
+					'dark_surface'         => '#1d2120',
+					'dark_surface_subtle'  => '#252a29',
+					'dark_sidebar'         => '#191c1b',
+					'dark_menu_active_bg'  => '#22302b',
+					'dark_submenu_bg'      => '#131615',
+					'dark_border'          => '#2d3532',
+					'dark_text'            => '#e5ece9',
+					'dark_text_muted'      => '#96a6a0',
+					'dark_link'            => '#7fd1b4',
+					'light_canvas'         => '#f2f8f5',
 					'light_surface'        => '#ffffff',
-					'light_surface_subtle' => '#e0eee7',
+					'light_surface_subtle' => '#e1f0e9',
 					'light_sidebar'        => '#f7fbf9',
-					'light_menu_active_bg' => '#d1fae5',
-					'light_submenu_bg'     => '#eaf4ef',
-					'light_border'         => '#c8dfd3',
-					'light_text'           => '#10241d',
-					'light_text_muted'     => '#446357',
-					'light_link'           => '#047857',
+					'light_menu_active_bg' => '#d2efe2',
+					'light_submenu_bg'     => '#eaf5ef',
+					'light_border'         => '#c6e0d4',
+					'light_text'           => '#142620',
+					'light_text_muted'     => '#476359',
+					'light_link'           => '#0f7a58',
 				),
 			),
 			'violet'  => array(
 				'label'       => I18n::t( 'Soft Violet' ),
-				'description' => I18n::t( 'Refined plum & lavender gray' ),
+				'description' => I18n::t( 'Muted plum & airy lavender' ),
 				'colors'      => array(
-					'accent_color'         => '#7c3aed',
-					'dark_canvas'          => '#15121d',
-					'dark_surface'         => '#1e192a',
-					'dark_surface_subtle'  => '#292238',
-					'dark_sidebar'         => '#181421',
-					'dark_menu_active_bg'  => '#30244a',
-					'dark_submenu_bg'      => '#110e18',
-					'dark_border'          => '#382e4d',
-					'dark_text'            => '#f0ecf8',
-					'dark_text_muted'      => '#a99dc4',
-					'dark_link'            => '#c4b5fd',
-					'light_canvas'         => '#f5f3fa',
+					'accent_color'         => '#7c5cd6',
+					'dark_canvas'          => '#17161b',
+					'dark_surface'         => '#1f1e25',
+					'dark_surface_subtle'  => '#27252e',
+					'dark_sidebar'         => '#1a1920',
+					'dark_menu_active_bg'  => '#2b2638',
+					'dark_submenu_bg'      => '#141318',
+					'dark_border'          => '#322f3c',
+					'dark_text'            => '#e9e7f0',
+					'dark_text_muted'      => '#9f9aae',
+					'dark_link'            => '#b9a8f0',
+					'light_canvas'         => '#f6f4fb',
 					'light_surface'        => '#ffffff',
-					'light_surface_subtle' => '#ebe5f5',
+					'light_surface_subtle' => '#ebe6f7',
 					'light_sidebar'        => '#faf8fe',
-					'light_menu_active_bg' => '#ede9fe',
-					'light_submenu_bg'     => '#f2eef9',
-					'light_border'         => '#dcd4ec',
-					'light_text'           => '#1e1530',
-					'light_text_muted'     => '#5e4f78',
-					'light_link'           => '#6d28d9',
+					'light_menu_active_bg' => '#e2d9fa',
+					'light_submenu_bg'     => '#f1ecfa',
+					'light_border'         => '#d7ceec',
+					'light_text'           => '#211933',
+					'light_text_muted'     => '#5d5175',
+					'light_link'           => '#6240ba',
 				),
 			),
 		);
@@ -453,6 +509,16 @@ final class Settings {
 			$logo_frame = 'none';
 		}
 
+		$loader_style = isset( $input['loader_style'] ) ? sanitize_key( (string) $input['loader_style'] ) : (string) $defaults['loader_style'];
+		if ( ! in_array( $loader_style, self::ALLOWED_LOADER_STYLES, true ) ) {
+			$loader_style = 'spinner';
+		}
+
+		$loader_backdrop = isset( $input['loader_backdrop'] ) ? sanitize_key( (string) $input['loader_backdrop'] ) : (string) $defaults['loader_backdrop'];
+		if ( ! in_array( $loader_backdrop, self::ALLOWED_LOADER_BACKDROPS, true ) ) {
+			$loader_backdrop = 'translucent';
+		}
+
 		$width = isset( $input['sidebar_width'] ) ? absint( $input['sidebar_width'] ) : (int) $defaults['sidebar_width'];
 		$width = max( 200, min( 320, $width ) );
 
@@ -461,6 +527,14 @@ final class Settings {
 
 		$logo_height = isset( $input['custom_logo_height'] ) ? absint( $input['custom_logo_height'] ) : (int) $defaults['custom_logo_height'];
 		$logo_height = max( 16, min( 42, $logo_height ) );
+
+		$loader_size = isset( $input['loader_size'] ) ? absint( $input['loader_size'] ) : (int) $defaults['loader_size'];
+		$loader_size = max( 80, min( 220, $loader_size ) );
+
+		$loader_close_delay = isset( $input['loader_close_delay'] ) ? absint( $input['loader_close_delay'] ) : (int) $defaults['loader_close_delay'];
+		if ( ! in_array( $loader_close_delay, self::ALLOWED_LOADER_CLOSE_DELAYS, true ) ) {
+			$loader_close_delay = (int) $defaults['loader_close_delay'];
+		}
 
 		return array(
 			'default_theme'            => $theme,
@@ -509,6 +583,15 @@ final class Settings {
 			'custom_logo_position'     => $logo_pos,
 			'custom_logo_frame'        => $logo_frame,
 			'custom_logo_link'         => $this->clean_logo_url( $input['custom_logo_link'] ?? '' ),
+			// Loading animations & transition preloader.
+			'loader_enabled'           => ! empty( $input['loader_enabled'] ),
+			'loader_style'             => $loader_style,
+			'loader_size'              => $loader_size,
+			'loader_backdrop'          => $loader_backdrop,
+			'loader_on_navigation'     => ! empty( $input['loader_on_navigation'] ),
+			'loader_on_actions'        => ! empty( $input['loader_on_actions'] ),
+			'loader_show_label'        => ! empty( $input['loader_show_label'] ),
+			'loader_close_delay'       => $loader_close_delay,
 		);
 	}
 

@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.4.0 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.5.4 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -176,11 +176,141 @@
     return false;
   }
 
+  function detectWpdmAdminSpecificDark() {
+    const adminAttrs = Array.isArray(bridge.adminAttributes) && bridge.adminAttributes.length
+      ? bridge.adminAttributes
+      : ['data-wp-dark-mode-admin-active'];
+    const adminClasses = Array.isArray(bridge.adminClasses) && bridge.adminClasses.length
+      ? bridge.adminClasses
+      : ['wp-dark-mode-active-admin', 'wp-dark-mode-admin-active'];
+
+    for (const attr of adminAttrs) {
+      if (isTruthyDarkAttr(root.getAttribute(attr))) return true;
+      if (document.body && isTruthyDarkAttr(document.body.getAttribute(attr))) return true;
+    }
+    for (const cls of adminClasses) {
+      if (root.classList.contains(cls) || (document.body && document.body.classList.contains(cls))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function hasWpdmAdminSwitchControl() {
+    const switches = findWpdmToggleElements();
+    return switches.some((el) => (
+      (el.tagName === 'INPUT' && el.type === 'checkbox') ||
+      el.getAttribute('role') === 'switch' ||
+      el.classList.contains('wp-dark-mode-admin-bar-switch')
+    ));
+  }
+
+  function hasLingeringWpdmDomDark() {
+    const attrs = getWpdmAttrs();
+    const classes = getWpdmClasses();
+    for (const attr of attrs) {
+      if (isTruthyDarkAttr(root.getAttribute(attr))) return true;
+      if (document.body && isTruthyDarkAttr(document.body.getAttribute(attr))) return true;
+    }
+    for (const cls of classes) {
+      if (root.classList.contains(cls) || (document.body && document.body.classList.contains(cls))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function hasActiveWpdmSwitchUI() {
+    const switches = findWpdmToggleElements();
+    for (const sw of switches) {
+      if (sw.tagName === 'INPUT' && sw.type === 'checkbox' && sw.checked) return true;
+      if (sw.getAttribute('aria-checked') === 'true' || sw.getAttribute('aria-pressed') === 'true') return true;
+      if (sw.classList.contains('wp-dark-mode-active') || sw.classList.contains('active') || sw.classList.contains('is-active')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function hasWpdmBackendPresence() {
     if (bridge.backendActive === true) return true;
-    if (detectWpdmDark()) return true;
-    if (findWpdmToggleElements().length > 0) return true;
-    if (getWpdmApi()) return true;
+    if (bridge.wpdmCleanupPending) return true;
+    if (detectWpdmAdminSpecificDark()) return true;
+    if (bridge.backendActive === false) {
+      if (root.getAttribute('data-man-theme') === 'light' && bridge.pluginDetected && (hasLingeringWpdmDomDark() || hasActiveWpdmSwitchUI())) {
+        return true;
+      }
+      return false;
+    }
+    if (root.dataset.manWpdmSynced === '1') return false;
+    if (hasWpdmAdminSwitchControl()) return true;
+    return false;
+  }
+
+  function parseAnyCssColorToRgb(str) {
+    if (!str) return null;
+    const raw = String(str).trim().toLowerCase();
+    if (!raw || raw === 'transparent') return null;
+    const rgba = raw.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (rgba) {
+      return {
+        r: Math.min(255, Math.max(0, parseFloat(rgba[1]))),
+        g: Math.min(255, Math.max(0, parseFloat(rgba[2]))),
+        b: Math.min(255, Math.max(0, parseFloat(rgba[3]))),
+        a: rgba[4] === undefined ? 1 : Math.min(1, Math.max(0, parseFloat(rgba[4]))),
+      };
+    }
+    const hex = normalizeHex(raw);
+    if (hex) {
+      return {
+        r: parseInt(hex.slice(1, 3), 16),
+        g: parseInt(hex.slice(3, 5), 16),
+        b: parseInt(hex.slice(5, 7), 16),
+        a: 1,
+      };
+    }
+    return null;
+  }
+
+  function calcColorLuminance(c) {
+    const ch = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+  }
+
+  function hasActiveInvertFilter(el) {
+    if (!el || el.nodeType !== 1) return false;
+    try {
+      const f = (window.getComputedStyle(el).filter || '').toLowerCase();
+      if (!f || f === 'none') return false;
+      const m = f.match(/invert\(\s*([\d.]+)(%?)\s*\)/);
+      if (m) {
+        const val = parseFloat(m[1]);
+        return m[2] === '%' ? val >= 25 : val >= 0.25;
+      }
+    } catch (_err) {}
+    return false;
+  }
+
+  function detectExternalDarkModeEffect() {
+    if (root.getAttribute('data-man-theme') !== 'light') return false;
+    const expectedCanvas = parseAnyCssColorToRgb(window.getComputedStyle(root).getPropertyValue('--man-light-canvas'));
+    // Respect administrators who intentionally configured a dark "light palette".
+    const expectedIsLight = !expectedCanvas || calcColorLuminance(expectedCanvas) >= 0.55;
+    if (!expectedIsLight) return false;
+
+    const targets = [root, document.body, document.getElementById('wpwrap'), document.getElementById('wpcontent')].filter(Boolean);
+    for (const el of targets) {
+      if (hasActiveInvertFilter(el)) return true;
+      try {
+        const bg = parseAnyCssColorToRgb(window.getComputedStyle(el).backgroundColor);
+        if (bg && bg.a >= 0.65 && calcColorLuminance(bg) < 0.30) {
+          return true;
+        }
+      } catch (_err) {}
+    }
     return false;
   }
 
@@ -204,13 +334,13 @@
           }
           if (styleEl) {
             const rootCs = window.getComputedStyle(root);
-            const bg = (rootCs.getPropertyValue('--man-dark-canvas') || '').trim() || cfg.darkCanvas || '#141517';
-            const surface = (rootCs.getPropertyValue('--man-dark-surface') || '').trim() || cfg.darkSurface || '#1c1e22';
-            const border = (rootCs.getPropertyValue('--man-dark-border') || '').trim() || cfg.darkBorder || '#2c3036';
-            const fg = (rootCs.getPropertyValue('--man-dark-text') || '').trim() || cfg.darkText || '#eceef2';
-            const muted = (rootCs.getPropertyValue('--man-dark-text-muted') || '').trim() || cfg.darkTextMuted || '#9ea6b2';
-            const accent = (rootCs.getPropertyValue('--man-accent') || '').trim() || cfg.accentColor || '#4f6ef7';
-            const link = (rootCs.getPropertyValue('--man-dark-link') || '').trim() || cfg.darkLink || '#8ab4f8';
+            const bg = (rootCs.getPropertyValue('--man-dark-canvas') || '').trim() || cfg.darkCanvas || '#16181d';
+            const surface = (rootCs.getPropertyValue('--man-dark-surface') || '').trim() || cfg.darkSurface || '#1e2128';
+            const border = (rootCs.getPropertyValue('--man-dark-border') || '').trim() || cfg.darkBorder || '#2e3340';
+            const fg = (rootCs.getPropertyValue('--man-dark-text') || '').trim() || cfg.darkText || '#e6e9f0';
+            const muted = (rootCs.getPropertyValue('--man-dark-text-muted') || '').trim() || cfg.darkTextMuted || '#9ba3b2';
+            const accent = (rootCs.getPropertyValue('--man-accent') || '').trim() || cfg.accentColor || '#5b73e8';
+            const link = (rootCs.getPropertyValue('--man-dark-link') || '').trim() || cfg.darkLink || '#93b4f8';
             const css =
               'html,body,body.editor-styles-wrapper{background:' + bg + ' !important;color:' + fg + ' !important;filter:none !important;}' +
               '.wp-block-post-title,.editor-post-title__input,p,h1,h2,h3,h4,li{color:' + fg + ' !important;}' +
@@ -241,8 +371,8 @@
         if (!doc || !doc.body) return;
         doc.documentElement.style.colorScheme = resolved;
         if (isDark) {
-          doc.body.style.backgroundColor = cfg.darkSurface || '#1c1e22';
-          doc.body.style.color = cfg.darkText || '#eceef2';
+          doc.body.style.backgroundColor = cfg.darkSurface || '#1e2128';
+          doc.body.style.color = cfg.darkText || '#e6e9f0';
         } else {
           doc.body.style.backgroundColor = '';
           doc.body.style.color = '';
@@ -435,6 +565,44 @@
     dispatchWpdmEvents(isDark, resolved);
   }
 
+  function clearWpdmAdminClientState(clickSwitch = true) {
+    try {
+      tryWpdmApiSwitch(false);
+    } catch (_err) {}
+
+    if (clickSwitch) {
+      try {
+        const targets = findWpdmToggleElements();
+        const checkbox = targets.find((el) => el.tagName === 'INPUT' && el.type === 'checkbox');
+        if (checkbox && checkbox.checked) {
+          checkbox.click();
+          if (checkbox.checked) {
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event('input', { bubbles: true }));
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (hasActiveWpdmSwitchUI() && targets[0] && typeof targets[0].click === 'function') {
+          targets[0].click();
+        }
+      } catch (_err) {}
+    }
+
+    syncWpdmDomAndStorage('light');
+
+    try {
+      const sKeys = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const sk = window.sessionStorage.key(i);
+        if (sk && /^wp[-_]?dark[-_]?mode|^wpdm_/i.test(sk)) {
+          sKeys.push(sk);
+        }
+      }
+      sKeys.forEach((sk) => window.sessionStorage.removeItem(sk));
+    } catch (_err) {}
+
+    lastWpdmDark = false;
+  }
+
   function syncWpdmState(resolved, _force = false) {
     if (!bridge.syncEnabled || syncingFromExternal) return;
     const isDark = resolved === 'dark';
@@ -443,6 +611,9 @@
     if (!wpdmPresent) return;
 
     syncingFromExternal = true;
+    if (isDark) {
+      root.dataset.manWpdmSynced = '1';
+    }
     try {
       tryWpdmApiSwitch(isDark);
       if (detectWpdmDark() !== isDark) {
@@ -453,6 +624,149 @@
     } catch (_err) {
     } finally {
       window.setTimeout(() => { syncingFromExternal = false; }, 450);
+    }
+  }
+
+  function initWpdmDeactivationInterceptor() {
+    if (!bridge.pluginDetected || !bridge.syncEnabled) return;
+
+    const DISABLE_KEYS = [
+      'admin_enabled',
+      'admin_enabled_dark_mode',
+      'enable_backend',
+      'backend_enabled',
+      'backend_dark_mode',
+      'backend_darkmode',
+      'enable_backend_darkmode',
+      'admin_dark_mode',
+      'admin_darkmode',
+      'enable_admin',
+      'enable_admin_dark_mode',
+      'is_admin_dark_mode',
+    ];
+
+    const isFalsyFlag = (v) => (
+      v === false || v === 0 || v === '0' || v === 'off' || v === 'false' || v === 'no' || v === 'disabled' || v === ''
+    );
+
+    const payloadDisablesWpdmBackend = (rawBody) => {
+      if (!rawBody) return false;
+      try {
+        if (typeof rawBody === 'string') {
+          const trimmed = rawBody.trim();
+          if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+            const scanObj = (obj, depth = 0) => {
+              if (!obj || typeof obj !== 'object' || depth > 4) return false;
+              for (const [k, v] of Object.entries(obj)) {
+                if (DISABLE_KEYS.includes(k) && isFalsyFlag(v)) return true;
+                if (v && typeof v === 'object' && scanObj(v, depth + 1)) return true;
+              }
+              return false;
+            };
+            return scanObj(JSON.parse(trimmed));
+          }
+          const params = new URLSearchParams(trimmed);
+          for (const key of DISABLE_KEYS) {
+            if (params.has(key) && isFalsyFlag(params.get(key))) return true;
+          }
+        } else if (typeof FormData !== 'undefined' && rawBody instanceof FormData) {
+          for (const key of DISABLE_KEYS) {
+            if (rawBody.has(key) && isFalsyFlag(rawBody.get(key))) return true;
+          }
+        }
+      } catch (_err) {}
+      return false;
+    };
+
+    const isWpdmSettingsUrl = (url) => {
+      if (!url) return false;
+      const u = String(url).toLowerCase();
+      return u.includes('wp-dark-mode') || u.includes('wp_dark_mode') || u.includes('wpdm');
+    };
+
+    const triggerTopSwitchOffFirst = () => {
+      if (syncingFromExternal) return;
+      syncingFromExternal = true;
+      try {
+        clearWpdmAdminClientState(true);
+      } finally {
+        window.setTimeout(() => { syncingFromExternal = false; }, 500);
+      }
+    };
+
+    // Passively watch WP Dark Mode REST/AJAX saves so if admin dark mode is being disabled,
+    // we switch off WP Dark Mode's top admin bar toggle right away during save.
+    if (typeof window.fetch === 'function' && !window.fetch.__manWpdmWrapped) {
+      const origFetch = window.fetch;
+      const wrappedFetch = function (input, init) {
+        try {
+          const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+          const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+          if (method !== 'GET' && method !== 'HEAD') {
+            const body = init ? init.body : undefined;
+            if (isWpdmSettingsUrl(url) && payloadDisablesWpdmBackend(body)) {
+              triggerTopSwitchOffFirst();
+            } else if (typeof body === 'string' && /wp[-_]?dark[-_]?mode/i.test(body) && payloadDisablesWpdmBackend(body)) {
+              triggerTopSwitchOffFirst();
+            }
+          }
+        } catch (_err) {}
+        return origFetch.apply(this, arguments);
+      };
+      wrappedFetch.__manWpdmWrapped = true;
+      window.fetch = wrappedFetch;
+    }
+
+    if (typeof window.XMLHttpRequest === 'function' && !window.XMLHttpRequest.prototype.__manWpdmWrapped) {
+      const origOpen = window.XMLHttpRequest.prototype.open;
+      const origSend = window.XMLHttpRequest.prototype.send;
+      window.XMLHttpRequest.prototype.open = function (method, url) {
+        this.__manWpdmUrl = url;
+        this.__manWpdmMethod = String(method || 'GET').toUpperCase();
+        return origOpen.apply(this, arguments);
+      };
+      window.XMLHttpRequest.prototype.send = function (body) {
+        try {
+          if (this.__manWpdmMethod && this.__manWpdmMethod !== 'GET' && this.__manWpdmMethod !== 'HEAD') {
+            if (
+              (isWpdmSettingsUrl(this.__manWpdmUrl) && payloadDisablesWpdmBackend(body)) ||
+              (typeof body === 'string' && /wp[-_]?dark[-_]?mode/i.test(body) && payloadDisablesWpdmBackend(body))
+            ) {
+              triggerTopSwitchOffFirst();
+            }
+          }
+        } catch (_err) {}
+        return origSend.apply(this, arguments);
+      };
+      window.XMLHttpRequest.prototype.__manWpdmWrapped = true;
+    }
+
+    // Also handle classic form-based saves on WP Dark Mode settings screens.
+    const isWpdmScreen = /page=wp-dark-mode/i.test(window.location.search || '');
+    if (isWpdmScreen) {
+      document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        try {
+          const fd = new FormData(form);
+          let hasBackendField = false;
+          let enabled = false;
+          for (const key of DISABLE_KEYS) {
+            if (fd.has(key)) {
+              hasBackendField = true;
+              if (!isFalsyFlag(fd.get(key))) enabled = true;
+            }
+          }
+          if (hasBackendField && !enabled) {
+            triggerTopSwitchOffFirst();
+          } else if (!hasBackendField) {
+            const adminChk = form.querySelector('input[type="checkbox"][name*="admin"], input[type="checkbox"][name*="backend"]');
+            if (adminChk && !adminChk.checked) {
+              triggerTopSwitchOffFirst();
+            }
+          }
+        } catch (_err) {}
+      }, true);
     }
   }
 
@@ -496,25 +810,42 @@
     const initialMode = explicit || storedMode === 'system' ? storedMode : (lastWpdmDark ? 'dark' : storedMode);
     const initialResolved = resolveTheme(initialMode);
     const wpdmBackendActive = hasWpdmBackendPresence();
+    const wpdmCleanupNow = Boolean(bridge.syncEnabled && bridge.wpdmCleanupPending);
     const needsWpdmAlign = bridge.syncEnabled && wpdmBackendActive && (lastWpdmDark !== (initialResolved === 'dark'));
 
+    // If WP Dark Mode backend dark mode was just disabled from settings, turn off its top switch & clear browser state immediately.
+    if (wpdmCleanupNow) {
+      syncingFromExternal = true;
+      try {
+        clearWpdmAdminClientState(true);
+      } finally {
+        window.setTimeout(() => { syncingFromExternal = false; }, 450);
+      }
+    }
+
     // Never let WP Dark Mode's saved dark state leave half the screen dark when the user selected Light Mode.
-    applyTheme(initialMode, { persist: false, notifyWpdm: needsWpdmAlign, forceWpdmSync: needsWpdmAlign && initialResolved === 'light' });
+    applyTheme(initialMode, { persist: false, notifyWpdm: needsWpdmAlign && !wpdmCleanupNow, forceWpdmSync: needsWpdmAlign && initialResolved === 'light' });
 
     const bootStartedAt = Date.now();
-    if (needsWpdmAlign && !getWpdmApi()) {
+    if (wpdmCleanupNow || (needsWpdmAlign && !getWpdmApi())) {
       let attempts = 0;
       const timer = window.setInterval(() => {
         attempts += 1;
         if (getWpdmApi() || findWpdmToggleElements().length > 0) {
           window.clearInterval(timer);
-          const resolvedNow = resolveTheme(readStoredMode());
-          syncWpdmState(resolvedNow, resolvedNow === 'light');
+          if (wpdmCleanupNow) {
+            clearWpdmAdminClientState(true);
+          } else {
+            const resolvedNow = resolveTheme(readStoredMode());
+            syncWpdmState(resolvedNow, resolvedNow === 'light');
+          }
         } else if (attempts >= 20) {
           window.clearInterval(timer);
         }
       }, 200);
     }
+
+    initWpdmDeactivationInterceptor();
 
     const toggle = document.querySelector('#wp-admin-bar-man-theme-toggle > a');
     if (toggle) {
@@ -554,8 +885,8 @@
       }
     });
 
-    // True bidirectional sync with WP Dark Mode (only attaches when WP Dark Mode backend is active or detected at runtime).
-    if (bridge.syncEnabled && (bridge.pluginDetected || hasWpdmBackendPresence())) {
+    // True bidirectional sync with WP Dark Mode (only attaches when WP Dark Mode backend is confirmed active).
+    if (bridge.syncEnabled && (bridge.backendActive === true || (bridge.backendActive !== false && hasWpdmBackendPresence()))) {
       document.addEventListener('click', (event) => {
         if (syncingFromExternal) return;
         const target = event.target && event.target.closest
@@ -710,12 +1041,39 @@
     }, 2200);
   }
 
+  const ALLOWED_LOGO_FRAMES = new Set(['none', 'rounded', 'circle']);
+
+  function sanitizeLogoFrame(raw) {
+    const val = typeof raw === 'string' ? raw.trim().toLowerCase() : 'none';
+    return ALLOWED_LOGO_FRAMES.has(val) ? val : 'none';
+  }
+
+  function sanitizeHttpUrl(raw) {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        return '';
+      }
+      // Reconstruct from validated components and strip HTML meta-characters
+      // so static analyzers (CodeQL js/xss-through-dom) see strict sanitization.
+      const safePath = parsed.pathname.replace(/[<>"']/g, '');
+      const safeSearch = parsed.search.replace(/[<>"']/g, '');
+      const safeHash = parsed.hash.replace(/[<>"']/g, '');
+      return parsed.origin + safePath + safeSearch + safeHash;
+    } catch (_err) {
+      return '';
+    }
+  }
+
   function syncGutenbergWButton(opts) {
     const useLogo = Boolean(opts ? opts.enabled : cfg.customLogoActive);
-    const logoUrl = opts ? (opts.url || '') : (cfg.customLogoUrl || '');
-    const logoAlt = opts ? (opts.alt || cfg.siteName || 'Logo') : (cfg.customLogoAlt || cfg.siteName || 'Logo');
-    const logoFrame = opts ? (opts.frame || 'none') : (cfg.customLogoFrame || 'none');
-    const valid = useLogo && new RegExp('^https?://', 'i').test(logoUrl);
+    const logoUrl = sanitizeHttpUrl(opts ? (opts.url || '') : (cfg.customLogoUrl || ''));
+    const logoAlt = String(opts ? (opts.alt || cfg.siteName || 'Logo') : (cfg.customLogoAlt || cfg.siteName || 'Logo'));
+    const logoFrame = sanitizeLogoFrame(opts ? opts.frame : cfg.customLogoFrame);
+    const valid = useLogo && Boolean(logoUrl);
 
     const targets = document.querySelectorAll(
       'a.edit-post-fullscreen-mode-close, button.edit-post-fullscreen-mode-close, .editor-fullscreen-mode-close, .edit-site-layout__view-mode-toggle'
@@ -729,13 +1087,13 @@
       }
       btn.classList.add('man-w-btn-replaced');
       if (existingImg) {
-        existingImg.src = logoUrl;
-        existingImg.alt = logoAlt;
+        existingImg.setAttribute('src', logoUrl);
+        existingImg.setAttribute('alt', logoAlt);
         existingImg.className = 'man-gutenberg-custom-logo man-logo-frame-' + logoFrame;
       } else {
         const img = document.createElement('img');
-        img.src = logoUrl;
-        img.alt = logoAlt;
+        img.setAttribute('src', logoUrl);
+        img.setAttribute('alt', logoAlt);
         img.draggable = false;
         img.decoding = 'async';
         img.className = 'man-gutenberg-custom-logo man-logo-frame-' + logoFrame;
@@ -763,14 +1121,13 @@
     const siteNameNode = document.getElementById('wp-admin-bar-site-name');
     const existingNode = document.getElementById('wp-admin-bar-man-custom-logo');
 
-    const url = (opts.url || '').trim();
-    const isValidUrl = new RegExp('^https?://', 'i').test(url);
-    const enabled = Boolean(opts.enabled) && isValidUrl;
+    const url = sanitizeHttpUrl(opts.url || '');
+    const enabled = Boolean(opts.enabled) && Boolean(url);
     const position = opts.position === 'top-right' ? 'top-right' : 'top-left';
-    const frame = opts.frame || 'none';
-    const alt = (opts.alt || '').trim() || cfg.siteName || 'Logo';
-    const rawLink = (opts.link || '').trim();
-    const href = new RegExp('^https?://', 'i').test(rawLink) ? rawLink : (cfg.adminUrl || '#');
+    const frame = sanitizeLogoFrame(opts.frame);
+    const alt = String((opts.alt || '').trim() || cfg.siteName || 'Logo');
+    const safeLink = sanitizeHttpUrl(opts.link || '');
+    const href = safeLink || sanitizeHttpUrl(cfg.adminUrl || '') || '#';
     const px = Math.max(16, Math.min(42, parseInt(opts.height, 10) || 22));
 
     root.style.setProperty('--man-logo-height', px + 'px');
@@ -805,12 +1162,12 @@
     const anchor = node.querySelector('a.ab-item');
     const img = node.querySelector('img');
     if (anchor) {
-      anchor.href = href;
-      anchor.title = alt;
+      anchor.setAttribute('href', href);
+      anchor.setAttribute('title', alt);
     }
     if (img) {
-      img.src = url;
-      img.alt = alt;
+      img.setAttribute('src', url);
+      img.setAttribute('alt', alt);
       img.draggable = false;
       img.className = 'man-custom-logo-img man-logo-frame-' + frame;
     }
@@ -834,10 +1191,9 @@
     const wrap = document.getElementById('man-logo-thumb-wrap');
     const img = document.getElementById('man-logo-thumb-img');
     if (!urlEl || !wrap || !img) return;
-    const url = urlEl.value.trim();
-    const isValid = new RegExp('^https?://', 'i').test(url);
-    if (isValid) {
-      img.src = url;
+    const url = sanitizeHttpUrl(urlEl.value);
+    if (url) {
+      img.setAttribute('src', url);
       wrap.hidden = false;
     } else {
       img.removeAttribute('src');
@@ -845,14 +1201,25 @@
     }
   }
 
+  const FIELD_SELECTOR = 'input[data-field], select[data-field], textarea[data-field]';
+
+  function getFieldControl(form, field) {
+    if (!form || !field) return null;
+    return form.querySelector(
+      'input[data-field="' + field + '"], select[data-field="' + field + '"], textarea[data-field="' + field + '"]'
+    );
+  }
+
   function readSettingsFormValues(form) {
     const out = {};
     if (!form) return out;
-    form.querySelectorAll('[data-field]').forEach((el) => {
+    form.querySelectorAll(FIELD_SELECTOR).forEach((el) => {
       const key = el.getAttribute('data-field');
       if (!key) return;
       if (el.type === 'checkbox') {
         out[key] = Boolean(el.checked);
+      } else if (el.type === 'radio') {
+        if (el.checked) out[key] = el.value;
       } else {
         out[key] = el.value;
       }
@@ -865,12 +1232,14 @@
 
     const width = Math.max(200, Math.min(320, parseInt(values.sidebar_width, 10) || 236));
     const fontSize = Math.max(12, Math.min(18, parseInt(values.menu_font_size, 10) || 14));
+    const loaderSizePct = Math.max(80, Math.min(220, parseInt(values.loader_size, 10) || 140));
     const density = values.menu_density || 'standard';
     const scrollbar = values.scrollbar_style || 'thin';
     const accent = normalizeHex(values.accent_color) || '#4f6ef7';
 
     root.style.setProperty('--man-sidebar-width', width + 'px');
     root.style.setProperty('--man-menu-font-size', fontSize + 'px');
+    root.style.setProperty('--man-loader-scale', String(loaderSizePct / 100));
     root.style.setProperty('--man-density-py', getDensityVerticalPadding(density));
     root.style.setProperty('--man-accent', accent);
     root.style.setProperty('--man-accent-hover', darkenHex(accent, 0.14));
@@ -925,9 +1294,9 @@
       footerInfo.style.display = values.show_footer_info ? '' : 'none';
     }
 
-    if (isLivePreview && values.default_theme) {
+    if (isLivePreview && values.default_theme && values._applyThemeMode) {
       applyTheme(values.default_theme, { persist: false, notifyWpdm: false });
-    } else {
+    } else if (!isLivePreview) {
       applyTheme(readStoredMode(), { persist: false, notifyWpdm: false });
     }
 
@@ -971,11 +1340,14 @@
     form.querySelectorAll('.man-field-reset-btn[data-reset-field]').forEach((btn) => {
       const field = btn.getAttribute('data-reset-field');
       const def = btn.getAttribute('data-default') ?? '';
-      const input = field ? form.querySelector('[data-field="' + field + '"]') : null;
+      const input = getFieldControl(form, field);
       if (!input) return;
       let isDefault = false;
       if (input.type === 'checkbox') {
         isDefault = (input.checked ? '1' : '0') === def;
+      } else if (input.type === 'radio') {
+        const checked = form.querySelector('input[type="radio"][data-field="' + field + '"]:checked');
+        isDefault = checked ? String(checked.value) === String(def) : false;
       } else if (input.type === 'color') {
         isDefault = input.value.toLowerCase() === def.toLowerCase();
       } else {
@@ -985,12 +1357,30 @@
     });
   }
 
+  function getPresetColorsFromCard(card) {
+    const id = card.getAttribute('data-preset-id');
+    const cfgPreset = id && cfg.presets ? cfg.presets[id] : null;
+    if (cfgPreset && cfgPreset.colors && typeof cfgPreset.colors === 'object') {
+      return { label: cfgPreset.label || id, colors: cfgPreset.colors };
+    }
+    const rawJson = card.getAttribute('data-preset-colors');
+    if (rawJson) {
+      try {
+        const parsed = JSON.parse(rawJson);
+        if (parsed && typeof parsed === 'object') {
+          const title = card.querySelector('strong')?.textContent?.trim() || id || '';
+          return { label: title, colors: parsed };
+        }
+      } catch (_err) {}
+    }
+    return null;
+  }
+
   function updateActivePresetCard(form) {
-    if (!form || !cfg.presets) return;
+    if (!form) return;
     const values = readSettingsFormValues(form);
     form.querySelectorAll('.man-preset-card[data-preset-id]').forEach((card) => {
-      const id = card.getAttribute('data-preset-id');
-      const preset = id ? cfg.presets[id] : null;
+      const preset = getPresetColorsFromCard(card);
       if (!preset || !preset.colors) return;
       const matches = Object.entries(preset.colors).every(
         ([key, val]) => String(values[key] || '').toLowerCase() === String(val).toLowerCase()
@@ -1013,12 +1403,25 @@
     });
   }
 
-  function refreshSettingsVisualState(form) {
+  function syncLoaderStyleCards(form) {
+    if (!form) return;
+    const checked = form.querySelector('input[type="radio"][data-field="loader_style"]:checked');
+    const activeStyle = checked ? checked.value : '';
+    form.querySelectorAll('.man-loader-card[data-loader-style]').forEach((card) => {
+      const match = card.getAttribute('data-loader-style') === activeStyle;
+      card.classList.toggle('is-active', match);
+    });
+  }
+
+  function refreshSettingsVisualState(form, applyThemeMode = false) {
     updateFieldResetStates(form);
     updateActivePresetCard(form);
+    syncLoaderStyleCards(form);
     updateLogoThumbnail();
     if (livePreviewEnabled) {
-      applySettingsVisual(readSettingsFormValues(form), true);
+      const values = readSettingsFormValues(form);
+      values._applyThemeMode = applyThemeMode;
+      applySettingsVisual(values, true);
     } else if (cfg.savedSettings) {
       applySettingsVisual(cfg.savedSettings, false);
     }
@@ -1029,13 +1432,15 @@
     const saveBar = document.getElementById('man-floating-save-bar');
     if (!form || !saveBar) return;
 
-    const trackedFields = () => Array.from(form.querySelectorAll('[data-field]'));
+    const trackedFields = () => Array.from(form.querySelectorAll(FIELD_SELECTOR));
     const captureSnapshot = () => trackedFields().map((el) => {
       if (el.type === 'checkbox' || el.type === 'radio') return { el, value: el.checked };
       return { el, value: el.value };
     });
 
     const initial = captureSnapshot();
+    const defaultThemeEl = getFieldControl(form, 'default_theme');
+    let lastDefaultTheme = defaultThemeEl ? defaultThemeEl.value : '';
     let isDirty = false;
     let isSubmitting = false;
 
@@ -1050,7 +1455,9 @@
           if (!isDirty) saveBar.hidden = true;
         }, 180);
       }
-      refreshSettingsVisualState(form);
+      const themeChanged = Boolean(defaultThemeEl && defaultThemeEl.value !== lastDefaultTheme);
+      if (defaultThemeEl) lastDefaultTheme = defaultThemeEl.value;
+      refreshSettingsVisualState(form, themeChanged);
     };
 
     form.addEventListener('input', evaluateDirty);
@@ -1078,17 +1485,19 @@
             el.value = String(value);
           }
           if (el.type === 'color') {
-            const hexInput = el.parentElement?.querySelector('.man-color-hex-input');
+            const hexInput = el.closest('.man-color-control')?.querySelector('.man-color-hex-input');
             if (hexInput) hexInput.value = el.value.toLowerCase();
           }
           if (el.classList.contains('man-range-input')) {
             const out = el.parentElement?.querySelector('.man-range-value');
-            if (out) out.textContent = el.value + 'px';
+            const unit = el.getAttribute('data-unit') || 'px';
+            if (out) out.textContent = el.value + unit;
           }
         });
         if (cfg.savedSettings) {
           applySettingsVisual(cfg.savedSettings, false);
         }
+        syncLoaderStyleCards(form);
         evaluateDirty();
       });
     }
@@ -1109,38 +1518,45 @@
     form.querySelectorAll('.man-preset-card[data-preset-id]').forEach((card) => {
       card.addEventListener('click', () => {
         const id = card.getAttribute('data-preset-id');
-        const preset = id && cfg.presets ? cfg.presets[id] : null;
+        const preset = getPresetColorsFromCard(card);
         if (!preset || !preset.colors) return;
 
         Object.entries(preset.colors).forEach(([field, hex]) => {
-          const input = form.querySelector('[data-field="' + field + '"]');
+          const input = getFieldControl(form, field);
           if (!input) return;
-          input.value = hex;
-          const hexInput = input.parentElement?.querySelector('.man-color-hex-input');
-          if (hexInput) hexInput.value = hex.toLowerCase();
+          const normalized = normalizeHex(hex) || String(hex).toLowerCase();
+          input.value = normalized;
+          const hexInput = input.closest('.man-color-control')?.querySelector('.man-color-hex-input');
+          if (hexInput) hexInput.value = normalized.toLowerCase();
         });
 
         evaluateDirty();
         const tpl = i18n.kitApplied || 'Applied kit: %s';
-        showLiveToast(tpl.replace('%s', preset.label || id));
+        showLiveToast(tpl.replace('%s', preset.label || id || ''));
       });
     });
 
     const restoreSingleInput = (field, rawDefault) => {
-      const input = form.querySelector('[data-field="' + field + '"]');
+      const input = getFieldControl(form, field);
       if (!input) return;
       if (input.type === 'checkbox') {
         input.checked = rawDefault === '1' || rawDefault === true || rawDefault === 'true';
+      } else if (input.type === 'radio') {
+        const targetVal = rawDefault === null || rawDefault === undefined ? '' : String(rawDefault);
+        form.querySelectorAll('input[type="radio"][data-field="' + field + '"]').forEach((r) => {
+          r.checked = r.value === targetVal;
+        });
       } else {
         input.value = rawDefault === null || rawDefault === undefined ? '' : String(rawDefault);
       }
       if (input.type === 'color') {
-        const hexInput = input.parentElement?.querySelector('.man-color-hex-input');
+        const hexInput = input.closest('.man-color-control')?.querySelector('.man-color-hex-input');
         if (hexInput) hexInput.value = input.value.toLowerCase();
       }
       if (input.classList.contains('man-range-input')) {
         const out = input.parentElement?.querySelector('.man-range-value');
-        if (out) out.textContent = input.value + 'px';
+        const unit = input.getAttribute('data-unit') || 'px';
+        if (out) out.textContent = input.value + unit;
       }
     };
 
@@ -1176,6 +1592,7 @@
     // Initial state sync
     updateFieldResetStates(form);
     updateActivePresetCard(form);
+    syncLoaderStyleCards(form);
     updateLogoThumbnail();
     syncPreviewToggleButtons();
 
@@ -1240,7 +1657,7 @@
 
     if (urlEl) {
       urlEl.addEventListener('input', () => {
-        if (new RegExp('^https?://', 'i').test(urlEl.value.trim()) && enabledEl && !enabledEl.checked) {
+        if (sanitizeHttpUrl(urlEl.value) && enabledEl && !enabledEl.checked) {
           enabledEl.checked = true;
         }
         syncLiveAdminBarLogo();
@@ -1283,16 +1700,19 @@
 
     document.querySelectorAll('.man-range-input').forEach((slider) => {
       slider.addEventListener('input', () => {
+        const unit = slider.getAttribute('data-unit') || 'px';
         const minVal = parseInt(slider.min, 10);
         const maxVal = parseInt(slider.max, 10);
-        const fallback = slider.id === 'man-menu-font-size' ? 14 : 22;
+        const fallback = slider.id === 'man-loader-size' ? 140 : (slider.id === 'man-menu-font-size' ? 14 : 22);
         const raw = parseInt(slider.value, 10) || fallback;
-        const px = Math.max(Number.isNaN(minVal) ? 12 : minVal, Math.min(Number.isNaN(maxVal) ? 42 : maxVal, raw));
+        const val = Math.max(Number.isNaN(minVal) ? 12 : minVal, Math.min(Number.isNaN(maxVal) ? 220 : maxVal, raw));
         const output = slider.parentElement?.querySelector('.man-range-value');
-        if (output) output.textContent = px + 'px';
-        if (slider.id === 'man-menu-font-size' && livePreviewEnabled) {
-          root.style.setProperty('--man-menu-font-size', px + 'px');
-        } else if (slider.id !== 'man-menu-font-size') {
+        if (output) output.textContent = val + unit;
+        if (slider.id === 'man-loader-size' && livePreviewEnabled) {
+          root.style.setProperty('--man-loader-scale', String(val / 100));
+        } else if (slider.id === 'man-menu-font-size' && livePreviewEnabled) {
+          root.style.setProperty('--man-menu-font-size', val + 'px');
+        } else if (slider.id !== 'man-menu-font-size' && slider.id !== 'man-loader-size') {
           syncLiveAdminBarLogo();
         }
       });
@@ -1569,7 +1989,17 @@
   }
 
   function initResponsiveTableWrappers() {
-    if (!document.body || (!document.body.classList.contains('edit-php') && !document.body.classList.contains('upload-php'))) return;
+    if (!document.body) return;
+    const supportedScreens = [
+      'edit-php',
+      'upload-php',
+      'users-php',
+      'edit-comments-php',
+      'edit-tags-php',
+      'site-users-php',
+      'sites-php',
+    ];
+    if (!supportedScreens.some((cls) => document.body.classList.contains(cls))) return;
     document.querySelectorAll('table.wp-list-table').forEach((table) => {
       if (table.closest('.man-table-scroll')) return;
       const wrapper = document.createElement('div');
@@ -1675,18 +2105,26 @@
         slug: 'wp-dark-mode',
         name: 'WP Dark Mode',
         check: () => {
-          if (bridge.backendActive === false) return false;
-          return (
-            isTruthyDarkAttr(root.getAttribute('data-wp-dark-mode-active')) ||
-            isTruthyDarkAttr(root.getAttribute('data-wp-dark-mode')) ||
-            isTruthyDarkAttr(root.getAttribute('data-wp-dark-mode-admin-active')) ||
-            root.classList.contains('wp-dark-mode-active') ||
-            root.classList.contains('wp-dark-mode-active-admin') ||
-            root.classList.contains('wp-dark-mode-admin-active') ||
-            document.body.classList.contains('wp-dark-mode-active') ||
-            document.body.classList.contains('wp-dark-mode-active-admin') ||
-            document.body.classList.contains('wp-dark-mode-admin-active')
-          );
+          const isLight = root.getAttribute('data-man-theme') === 'light';
+          if (detectWpdmAdminSpecificDark()) return true;
+          const hasGenericMarker = hasLingeringWpdmDomDark();
+          const hasSwitchOn = hasActiveWpdmSwitchUI();
+
+          if (bridge.backendActive === true) {
+            return hasGenericMarker || hasSwitchOn;
+          }
+
+          // In Light Mode, detect lingering WP Dark Mode interference EVEN when backendActive === false
+          // (e.g. admin dark mode was turned off from the left menu without flipping the top switch off first).
+          if (isLight && (hasGenericMarker || hasSwitchOn)) {
+            return true;
+          }
+
+          if (isLight && bridge.pluginDetected && detectExternalDarkModeEffect()) {
+            return true;
+          }
+
+          return false;
         },
       },
       {
@@ -1736,7 +2174,49 @@
       },
     ];
 
+    const syncDismissedRuntimeBox = () => {
+      const box = document.getElementById('man-dismissed-runtime-notices');
+      if (!box) return;
+      let hasDismissed = false;
+      try {
+        for (let i = 0; i < window.sessionStorage.length; i += 1) {
+          const k = window.sessionStorage.key(i);
+          if (k && k.startsWith('man_rt_conflict_dismissed_') && window.sessionStorage.getItem(k) === '1') {
+            hasDismissed = true;
+            break;
+          }
+        }
+      } catch (_err) {}
+      box.hidden = !hasDismissed;
+    };
+
+    const restoreBtn = document.getElementById('man-restore-runtime-notices-btn');
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', () => {
+        try {
+          const keysToRemove = [];
+          for (let i = 0; i < window.sessionStorage.length; i += 1) {
+            const k = window.sessionStorage.key(i);
+            if (k && k.startsWith('man_rt_conflict_dismissed_')) {
+              keysToRemove.push(k);
+            }
+          }
+          keysToRemove.forEach((k) => window.sessionStorage.removeItem(k));
+        } catch (_err) {}
+        syncDismissedRuntimeBox();
+        showLiveToast(i18n.noticesRestored || 'Conflict warning banner restored.');
+        checkAndWarn();
+      });
+    }
+
+    let checkTimer = null;
+    const scheduleCheck = (delay = 140) => {
+      if (checkTimer) window.clearTimeout(checkTimer);
+      checkTimer = window.setTimeout(checkAndWarn, delay);
+    };
+
     const checkAndWarn = () => {
+      syncDismissedRuntimeBox();
       const found = [];
       for (const probe of probes) {
         if (probe.check()) {
@@ -1745,7 +2225,20 @@
           }
         }
       }
-      if (!found.length) return;
+
+      // Generic fallback: detect any unknown plugin/extension visibly darkening wp-admin in Light Mode.
+      if (!found.length && !reportedByPhp.size && detectExternalDarkModeEffect()) {
+        found.push({
+          slug: 'external-dark-mode',
+          name: i18n.externalDarkMode || 'External dark mode',
+        });
+      }
+
+      const existing = document.getElementById('man-runtime-conflict-notice');
+      if (!found.length) {
+        if (existing) existing.remove();
+        return;
+      }
 
       const sig = found.map((f) => f.slug).sort().join(',');
       const dismissKey = 'man_rt_conflict_dismissed_' + sig;
@@ -1753,7 +2246,6 @@
         if (window.sessionStorage.getItem(dismissKey) === '1') return;
       } catch (_err) {}
 
-      const existing = document.getElementById('man-runtime-conflict-notice');
       if (existing && existing.dataset.sig === sig) return;
       if (existing) existing.remove();
 
@@ -1779,9 +2271,15 @@
 
       const desc = document.createElement('p');
       desc.className = 'man-conflict-desc';
-      desc.textContent =
-        i18n.conflictBody ||
-        'Another dark mode plugin or browser extension is active on this page. Having both enabled can prevent Light Mode from working correctly.';
+      const isStaleWpdm =
+        root.getAttribute('data-man-theme') === 'light' &&
+        bridge.backendActive === false &&
+        found.some((f) => f.slug === 'wp-dark-mode');
+      desc.textContent = isStaleWpdm
+        ? (i18n.conflictWpdmStaleBody ||
+          'WP Dark Mode appears disabled in settings, but its admin bar switch or browser dark state is still active on this page. Turn off the WP Dark Mode switch in the top admin bar or reload after clearing browser state so Light Mode works correctly.')
+        : (i18n.conflictBody ||
+          'Another dark mode plugin or browser extension is active on this page. Having both enabled can prevent Light Mode from working correctly.');
 
       content.appendChild(title);
       content.appendChild(desc);
@@ -1797,6 +2295,7 @@
         try {
           window.sessionStorage.setItem(dismissKey, '1');
         } catch (_err) {}
+        syncDismissedRuntimeBox();
       });
       actions.appendChild(dismissBtn);
 
@@ -1812,8 +2311,17 @@
       }
     };
 
+    const conflictObs = new MutationObserver(() => scheduleCheck(180));
+    const conflictFilter = Array.from(new Set(['data-man-theme', 'class', 'style'].concat(getWpdmAttrs())));
+    conflictObs.observe(root, { attributes: true, attributeFilter: conflictFilter });
+    if (document.body) {
+      conflictObs.observe(document.body, { attributes: true, attributeFilter: conflictFilter });
+    }
+
+    syncDismissedRuntimeBox();
     window.setTimeout(checkAndWarn, 100);
     window.setTimeout(checkAndWarn, 1200);
+    window.setTimeout(checkAndWarn, 2600);
   }
 
   function initDashboardDarkModeFixer() {
@@ -1824,7 +2332,7 @@
     let isRunning = false;
 
     const SKIP_TAGS = new Set(['IMG', 'SVG', 'PATH', 'CIRCLE', 'RECT', 'LINE', 'POLYGON', 'CANVAS', 'VIDEO', 'AUDIO', 'IFRAME', 'INPUT', 'SELECT', 'TEXTAREA', 'OPTION', 'STYLE', 'SCRIPT', 'BR', 'HR']);
-    const SKIP_SELECTOR = '.man-settings-wrap, .man-preserve-color, .wp-dark-mode-ignore, .wp-color-result, .man-swatch-preview, .man-preset-swatches, .dashicons, .ab-icon, .button-primary, .components-color-picker, [role="dialog"], [role="alertdialog"], dialog, [aria-modal="true"], [class*="inactivity"], [id*="inactivity"], [class*="overlay"], [id*="overlay"], [class*="backdrop"], [id*="backdrop"]';
+    const SKIP_SELECTOR = '.man-settings-wrap, .man-preserve-color, .wp-dark-mode-ignore, .wp-color-result, .man-swatch-preview, .man-preset-swatches, .man-loader-overlay, .man-loader-topbar, .dashicons, .ab-icon, .button-primary, .components-color-picker, [role="dialog"], [role="alertdialog"], dialog, [aria-modal="true"], [class*="inactivity"], [id*="inactivity"], [class*="overlay"], [id*="overlay"], [class*="backdrop"], [id*="backdrop"]';
 
     const parseRgba = (str) => {
       if (!str || str === 'transparent') return null;
@@ -1899,6 +2407,7 @@
     };
 
     const applyFixToElement = (el, isInsideWidget) => {
+      if (root.getAttribute('data-man-theme') !== 'dark') return;
       if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName)) return;
       if (el.closest(SKIP_SELECTOR)) return;
 
@@ -2036,6 +2545,484 @@
     window.setTimeout(() => scheduleScan(40), 900);
   }
 
+  function initActionLoader() {
+    if (!document.body) return;
+    document.body.classList.toggle('man-reduced-motion', Boolean(cfg.reducedMotion));
+
+    const ALLOWED_STYLES = new Set(['topbar', 'spinner', 'dots', 'pulse', 'wave', 'card']);
+    const ALLOWED_BACKDROPS = new Set(['none', 'translucent', 'blur']);
+    const PENDING_LABEL_KEY = 'man_pending_loader_label';
+
+    const normalizeStyle = (val) => (ALLOWED_STYLES.has(val) ? val : 'spinner');
+    const normalizeBackdrop = (val) => (ALLOWED_BACKDROPS.has(val) ? val : 'translucent');
+    const applyLoaderScalePct = (rawPct) => {
+      const pct = Math.max(80, Math.min(220, parseInt(rawPct, 10) || parseInt(cfg.loaderSize, 10) || 140));
+      root.style.setProperty('--man-loader-scale', String(pct / 100));
+    };
+
+    // Reuse early page-load loader nodes created in <head> when present so transitions stay seamless.
+    let topbar = document.getElementById('man-loader-topbar');
+    if (!topbar) {
+      topbar = document.createElement('div');
+      topbar.id = 'man-loader-topbar';
+      topbar.className = 'man-loader-topbar man-preserve-color wp-dark-mode-ignore';
+      topbar.setAttribute('aria-hidden', 'true');
+      const topbarFill = document.createElement('div');
+      topbarFill.className = 'man-loader-topbar-fill';
+      topbar.appendChild(topbarFill);
+      document.body.appendChild(topbar);
+    }
+
+    let overlay = document.getElementById('man-loader-overlay');
+    let shell;
+    let animWrap;
+    let labelEl;
+
+    if (overlay) {
+      shell = overlay.querySelector('.man-loader-shell');
+      animWrap = overlay.querySelector('.man-loader-anim');
+      labelEl = overlay.querySelector('.man-loader-label');
+    }
+
+    if (!overlay || !shell || !animWrap || !labelEl) {
+      if (overlay) overlay.remove();
+      overlay = document.createElement('div');
+      overlay.id = 'man-loader-overlay';
+      overlay.className = 'man-loader-overlay man-preserve-color wp-dark-mode-ignore';
+      overlay.setAttribute('role', 'status');
+      overlay.setAttribute('aria-live', 'polite');
+      overlay.setAttribute('aria-hidden', 'true');
+
+      shell = document.createElement('div');
+      shell.className = 'man-loader-shell';
+      animWrap = document.createElement('div');
+      animWrap.className = 'man-loader-anim';
+      animWrap.setAttribute('aria-hidden', 'true');
+      labelEl = document.createElement('span');
+      labelEl.className = 'man-loader-label';
+      shell.appendChild(animWrap);
+      shell.appendChild(labelEl);
+      overlay.appendChild(shell);
+      document.body.appendChild(overlay);
+    }
+
+    const earlyState = window.__manPageLoader;
+    let closeBtn = document.getElementById('man-loader-close');
+    if (!closeBtn) {
+      const closeLabel = i18n.closeLoader || 'Close loader';
+      closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.id = 'man-loader-close';
+      closeBtn.className = 'man-loader-close man-preserve-color wp-dark-mode-ignore';
+      closeBtn.hidden = true;
+      closeBtn.setAttribute('aria-label', closeLabel);
+      closeBtn.setAttribute('title', closeLabel);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '18');
+      svg.setAttribute('height', '18');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p1.setAttribute('d', 'M18 6L6 18');
+      const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p2.setAttribute('d', 'M6 6l12 12');
+      svg.appendChild(p1);
+      svg.appendChild(p2);
+      closeBtn.appendChild(svg);
+      document.body.appendChild(closeBtn);
+    }
+
+    let currentStyle = overlay.getAttribute('data-style') || '';
+    let hideTimer = null;
+    let closeTimer = null;
+    let closeUnlocked = Boolean(earlyState && earlyState.active && earlyState.closeUnlocked);
+    let activeSource = earlyState && earlyState.active ? 'pageload' : '';
+
+    const getConfiguredCloseDelaySec = () => {
+      const raw = cfg.loaderCloseDelay;
+      if (raw === 0 || raw === '0') return 0;
+      const parsed = parseInt(raw, 10);
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 180;
+    };
+
+    const resetCloseButton = () => {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (earlyState && typeof earlyState.resetClose === 'function') {
+        earlyState.resetClose();
+      }
+      closeUnlocked = false;
+      closeBtn.classList.remove('is-visible');
+      closeBtn.hidden = true;
+    };
+
+    const unlockCloseButton = () => {
+      if (!overlay.classList.contains('is-visible') && !topbar.classList.contains('is-visible')) {
+        return;
+      }
+      closeUnlocked = true;
+      if (earlyState) {
+        earlyState.closeUnlocked = true;
+      }
+      closeBtn.hidden = false;
+      closeBtn.classList.add('is-visible');
+    };
+
+    const scheduleCloseButton = (delaySec) => {
+      resetCloseButton();
+      if (delaySec > 0) {
+        closeTimer = window.setTimeout(unlockCloseButton, delaySec * 1000);
+      }
+    };
+
+    const clearPendingLabel = () => {
+      try {
+        window.sessionStorage.removeItem(PENDING_LABEL_KEY);
+      } catch (_err) {}
+    };
+
+    const savePendingLabel = (label) => {
+      if (!label) return;
+      try {
+        window.sessionStorage.setItem(PENDING_LABEL_KEY, JSON.stringify({ label: String(label), ts: Date.now() }));
+      } catch (_err) {}
+    };
+
+    const renderAnimNode = (style) => {
+      if (currentStyle === style && animWrap.childNodes.length > 0) return;
+      currentStyle = style;
+      while (animWrap.firstChild) {
+        animWrap.removeChild(animWrap.firstChild);
+      }
+      if (style === 'topbar') return;
+
+      if (style === 'dots') {
+        const dots = document.createElement('span');
+        dots.className = 'man-anim-dots';
+        for (let i = 0; i < 3; i += 1) {
+          dots.appendChild(document.createElement('span'));
+        }
+        animWrap.appendChild(dots);
+      } else if (style === 'pulse') {
+        const pulse = document.createElement('span');
+        pulse.className = 'man-anim-pulse';
+        animWrap.appendChild(pulse);
+      } else if (style === 'wave') {
+        const wave = document.createElement('span');
+        wave.className = 'man-anim-wave';
+        for (let i = 0; i < 4; i += 1) {
+          wave.appendChild(document.createElement('span'));
+        }
+        animWrap.appendChild(wave);
+      } else if (style === 'card') {
+        const spinner = document.createElement('span');
+        spinner.className = 'man-anim-spinner man-anim-spinner-sm';
+        animWrap.appendChild(spinner);
+      } else {
+        const spinner = document.createElement('span');
+        spinner.className = 'man-anim-spinner';
+        animWrap.appendChild(spinner);
+      }
+    };
+
+    const hide = (clearLabel = false) => {
+      if (hideTimer) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      resetCloseButton();
+      if (clearLabel) {
+        clearPendingLabel();
+      }
+      activeSource = '';
+      if (window.__manPageLoader) {
+        window.__manPageLoader.active = false;
+      }
+      topbar.classList.remove('is-visible');
+      overlay.classList.remove('is-visible');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+
+    closeBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (closeUnlocked || (earlyState && earlyState.closeUnlocked)) {
+        hide(true);
+      }
+    });
+
+    const show = (label, styleOverride, backdropOverride, showLabelOverride, timeoutMs, source, sizePctOverride) => {
+      if (hideTimer) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      const style = normalizeStyle(styleOverride || cfg.loaderStyle);
+      const backdrop = normalizeBackdrop(backdropOverride || cfg.loaderBackdrop);
+      const showLabel = showLabelOverride === undefined ? Boolean(cfg.loaderShowLabel) : Boolean(showLabelOverride);
+      activeSource = source || 'action';
+      const closeDelaySec = getConfiguredCloseDelaySec();
+
+      if (sizePctOverride !== undefined && sizePctOverride !== null) {
+        applyLoaderScalePct(sizePctOverride);
+      } else {
+        applyLoaderScalePct(cfg.loaderSize);
+      }
+
+      if (activeSource === 'nav' || activeSource === 'form') {
+        savePendingLabel(label || i18n.loading || 'Loading…');
+      }
+
+      if (style === 'topbar') {
+        overlay.classList.remove('is-visible');
+        overlay.setAttribute('aria-hidden', 'true');
+        topbar.classList.add('is-visible');
+      } else {
+        topbar.classList.remove('is-visible');
+        renderAnimNode(style);
+        overlay.setAttribute('data-style', style);
+        overlay.setAttribute('data-backdrop', backdrop);
+        const text = showLabel && label ? String(label) : '';
+        labelEl.textContent = text;
+        labelEl.hidden = !text;
+        overlay.setAttribute('aria-hidden', 'false');
+        overlay.classList.add('is-visible');
+      }
+
+      if (activeSource === 'preview') {
+        resetCloseButton();
+        if (timeoutMs && timeoutMs > 0) {
+          hideTimer = window.setTimeout(() => hide(false), timeoutMs);
+        }
+      } else if (closeDelaySec > 0) {
+        // Keep loader active while genuinely waiting, and reveal × strictly after the configured delay.
+        scheduleCloseButton(closeDelaySec);
+      } else {
+        // If close button is disabled ("Never"), retain the safety timeout so users can never get locked out.
+        resetCloseButton();
+        if (timeoutMs && timeoutMs > 0) {
+          hideTimer = window.setTimeout(() => hide(false), timeoutMs);
+        }
+      }
+    };
+
+    // Coordinate early page-load loader handoff so a new click/submit won't get cut short by window.load.
+    if (earlyState && typeof earlyState.hide === 'function') {
+      const origHide = earlyState.hide;
+      earlyState.hide = () => {
+        if (activeSource && activeSource !== 'pageload') return;
+        if (closeTimer) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        closeUnlocked = false;
+        origHide();
+        activeSource = '';
+      };
+    }
+
+    // Live preview button on Settings page (works even before saving).
+    const previewBtn = document.getElementById('man-preview-loader-btn');
+    if (previewBtn) {
+      previewBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        const form = document.querySelector('.man-settings-form');
+        const checkedStyle = form ? form.querySelector('input[type="radio"][data-field="loader_style"]:checked') : null;
+        const backdropEl = document.getElementById('man-loader-backdrop');
+        const sizeEl = document.getElementById('man-loader-size');
+        const labelCheck = form ? form.querySelector('input[type="checkbox"][data-field="loader_show_label"]') : null;
+        show(
+          i18n.loading || 'Loading…',
+          checkedStyle ? checkedStyle.value : cfg.loaderStyle,
+          backdropEl ? backdropEl.value : cfg.loaderBackdrop,
+          labelCheck ? labelCheck.checked : cfg.loaderShowLabel,
+          1800,
+          'preview',
+          sizeEl ? sizeEl.value : cfg.loaderSize
+        );
+      });
+    }
+
+    // Always clean up on bfcache restore; Escape closes preview immediately or long-running loader only after × unlocks.
+    window.addEventListener('pageshow', (ev) => {
+      if (ev && ev.persisted) hide(true);
+      else if (activeSource !== 'pageload') hide(true);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (!overlay.classList.contains('is-visible') && !topbar.classList.contains('is-visible')) return;
+      if (activeSource === 'preview' || closeUnlocked || (earlyState && earlyState.closeUnlocked)) {
+        hide(true);
+      }
+    });
+
+    if (!cfg.loaderEnabled) return;
+
+    const getActionLabelFromHrefOrClass = (el, href) => {
+      const h = (href || '').toLowerCase();
+      if (el.matches('.activate-now') || h.includes('action=activate')) {
+        return i18n.activatingPlugin || 'Activating plugin…';
+      }
+      if (el.matches('.deactivate') || h.includes('action=deactivate')) {
+        return i18n.deactivatingPlugin || 'Deactivating plugin…';
+      }
+      if (el.matches('.update-now') || h.includes('action=upgrade') || h.includes('action=update')) {
+        return i18n.updating || 'Updating…';
+      }
+      if (el.matches('.install-now') || h.includes('action=install')) {
+        return i18n.installing || 'Installing…';
+      }
+      if (el.matches('.delete, .submitdelete') || h.includes('action=delete')) {
+        return i18n.deleting || 'Deleting…';
+      }
+      return i18n.loading || 'Loading…';
+    };
+
+    const SKIP_UI_SELECTOR = [
+      '.man-field-reset-btn',
+      '.man-section-reset-btn',
+      '.man-preset-card',
+      '.man-preview-toggle-btn',
+      '.man-discard-btn',
+      '#man-preview-loader-btn',
+      '.man-pick-logo-btn',
+      '.man-clear-logo-btn',
+      '#man-restore-runtime-notices-btn',
+      '#wp-admin-bar-man-theme-toggle',
+      '.man-submenu-toggle',
+      '.notice-dismiss',
+      '#collapse-button',
+      '.open-plugin-details-modal',
+      '.thickbox',
+      '.contextual-help-tabs',
+      '[role="tab"]',
+      '[data-man-no-loader]',
+    ].join(', ');
+
+    if (cfg.loaderOnActions) {
+      document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+        if (form.target === '_blank' || form.hasAttribute('data-man-no-loader')) return;
+        const submitter = event.submitter || null;
+        if (submitter && submitter.hasAttribute && submitter.hasAttribute('data-man-no-loader')) return;
+
+        const method = (form.getAttribute('method') || 'get').toLowerCase();
+        const formAction = (form.getAttribute('action') || '').toLowerCase();
+        let label = i18n.loading || 'Loading…';
+        if (form.classList.contains('man-settings-form') || method === 'post') {
+          if (formAction.includes('delete') || (submitter && /delete|trash|elimina/i.test(submitter.name + ' ' + submitter.value))) {
+            label = i18n.deleting || 'Deleting…';
+          } else if (formAction.includes('update') || formAction.includes('upgrade') || (submitter && /update|upgrade|aggiorna/i.test(submitter.name + ' ' + submitter.value))) {
+            label = i18n.updating || 'Updating…';
+          } else if (formAction.includes('install') || (submitter && /install|installa/i.test(submitter.name + ' ' + submitter.value))) {
+            label = i18n.installing || 'Installing…';
+          } else {
+            label = i18n.saving || 'Saving…';
+          }
+        }
+        show(label, null, null, null, 45000, 'form');
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(SKIP_UI_SELECTOR)) return;
+
+      const actionEl = target.closest('a, button');
+      if (!actionEl) return;
+      if (actionEl.getAttribute('aria-disabled') === 'true' || actionEl.hasAttribute('disabled')) return;
+      if (actionEl.tagName === 'BUTTON' && (actionEl.getAttribute('type') || 'submit').toLowerCase() === 'submit') {
+        return; // Let submit event handle form submissions cleanly.
+      }
+
+      const rawHref = actionEl.tagName === 'A' ? (actionEl.getAttribute('href') || '').trim() : '';
+      const isActionMatch =
+        cfg.loaderOnActions &&
+        actionEl.matches('.activate-now, .deactivate, .update-now, .install-now, .submitdelete, a[href*="action=activate"], a[href*="action=deactivate"], a[href*="action=delete"], a[href*="action=upgrade"], a[href*="action=install"]');
+
+      if (isActionMatch) {
+        if (actionEl.tagName === 'A' && (actionEl.getAttribute('target') === '_blank' || actionEl.hasAttribute('download'))) {
+          return;
+        }
+        const isAjax = actionEl.matches('.update-now, .install-now, .activate-now') && actionEl.getAttribute('data-slug');
+        show(
+          getActionLabelFromHrefOrClass(actionEl, rawHref),
+          null,
+          null,
+          null,
+          isAjax ? 45000 : 12000,
+          isAjax ? 'ajax' : 'nav'
+        );
+        return;
+      }
+
+      if (!cfg.loaderOnNav || actionEl.tagName !== 'A') return;
+      if (!rawHref || rawHref.startsWith('#') || actionEl.getAttribute('target') === '_blank' || actionEl.hasAttribute('download')) {
+        return;
+      }
+      if (/^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+
+      let parsed;
+      try {
+        parsed = new URL(rawHref, window.location.href);
+      } catch (_err) {
+        return;
+      }
+      if (parsed.origin !== window.location.origin) return;
+      if (!parsed.pathname.includes('/wp-admin/')) return;
+      if (parsed.pathname === window.location.pathname && parsed.search === window.location.search) {
+        return; // Same-page anchor jump.
+      }
+      if (/export|download|man_export/i.test(parsed.search)) return;
+
+      show(i18n.loading || 'Loading…', null, null, null, 12000, 'nav');
+    });
+
+    // Show/dismiss loader cleanly around WordPress AJAX plugin/theme updates.
+    if (window.jQuery && typeof window.jQuery === 'function') {
+      const $doc = window.jQuery(document);
+      if (cfg.loaderOnActions) {
+        $doc.on('wp-plugin-updating wp-theme-updating', () => {
+          show(i18n.updating || 'Updating…', null, null, null, 45000, 'ajax');
+        });
+        $doc.on('wp-plugin-installing wp-theme-installing', () => {
+          show(i18n.installing || 'Installing…', null, null, null, 45000, 'ajax');
+        });
+      }
+      const wpAjaxEvents = [
+        'wp-plugin-update-success',
+        'wp-plugin-update-error',
+        'wp-plugin-install-success',
+        'wp-plugin-install-error',
+        'wp-plugin-activate-success',
+        'wp-plugin-activate-error',
+        'wp-theme-update-success',
+        'wp-theme-update-error',
+        'wp-theme-install-success',
+        'wp-theme-install-error',
+      ].join(' ');
+
+      $doc.on(wpAjaxEvents, () => {
+        window.setTimeout(hide, 220);
+      });
+      $doc.on('ajaxStop', () => {
+        if (activeSource === 'ajax') {
+          window.setTimeout(hide, 180);
+        }
+      });
+    }
+  }
+
   function boot() {
     initThemeSync();
     initLogoMediaPicker();
@@ -2048,6 +3035,7 @@
     initResponsiveTableWrappers();
     initRuntimeDarkModeConflictCheck();
     initDashboardDarkModeFixer();
+    initActionLoader();
   }
 
   if (document.readyState === 'loading') {

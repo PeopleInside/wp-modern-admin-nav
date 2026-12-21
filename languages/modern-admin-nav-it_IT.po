@@ -1,7 +1,7 @@
-# Italian translation for Modern Admin Nav 1.5.2
+# Italian translation for Modern Admin Nav 1.5.4
 msgid ""
 msgstr ""
-"Project-Id-Version: Modern Admin Nav 1.5.2\n"
+"Project-Id-Version: Modern Admin Nav 1.5.4\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -97,3 +97,133 @@ msgstr "Nessun plugin con dark mode attiva nel backend rilevato. I plugin attivi
 
 msgid "Another dark mode plugin or browser extension is active on this page. Having both enabled can prevent Light Mode from working correctly."
 msgstr "Un altro plugin o un’estensione del browser per la modalità scura è attivo in questa pagina. Tenerli entrambi attivi può impedire il corretto funzionamento della modalità chiara."
+
+msgid "Hidden warning notices"
+msgstr "Avvisi nascosti"
+
+msgid "Restore warning banner"
+msgstr "Ripristina banner di avviso"
+
+msgid "Conflict warning banner restored."
+msgstr "Banner di avviso conflitto ripristinato."
+
+msgid "You dismissed the dark mode conflict banner for %s, but the conflict is still active. Restore it to show the warning across wp-admin again."
+msgstr "Hai chiuso il banner di conflitto dark mode per %s, ma il conflitto è ancora attivo. Ripristinalo per mostrarlo nuovamente in wp-admin."
+
+msgid "You dismissed a runtime dark mode conflict notice in this browser session. Restore it to check and show the warning again."
+msgstr "Hai chiuso un avviso di conflitto dark mode in questa sessione del browser. Ripristinalo per ricontrollare e mostrare di nuovo l’avviso."
+
+msgid "Soft charcoal & crisp indigo"
+msgstr "Grafite morbida e indigo chiaro"
+
+msgid "Calm slate & airy sky blue"
+msgstr "Ardesia calma e azzurro chiaro"
+
+msgid "Warm charcoal & soft apricot"
+msgstr "Antracite calda e albicocca"
+
+msgid "Matte graphite & clean paper"
+msgstr "Grafite opaca e carta chiara"
+
+msgid "Relaxing sage & fresh mint"
+msgstr "Salvia rilassante e menta fresca"
+
+msgid "Muted plum & airy lavender"
+msgstr "Prugna morbido e lavanda chiara"
+
+msgid "Loading Animations"
+msgstr "Animazioni di caricamento"
+
+msgid "Enable loading animations"
+msgstr "Abilita animazioni di caricamento (pre-loader e loader)"
+
+msgid "Show a subtle transition animation when switching pages, saving settings, or activating and updating plugins."
+msgstr "Mostra un’animazione discreta quando cambi pagina, salvi impostazioni o attivi/aggiorni plugin."
+
+msgid "Loader style"
+msgstr "Stile del loader"
+
+msgid "Top progress bar"
+msgstr "Barra superiore"
+
+msgid "Minimal animated line across the top"
+msgstr "Linea animata sottile in alto"
+
+msgid "Circular spinner"
+msgstr "Cerchio rotante"
+
+msgid "Clean rotating ring"
+msgstr "Anello minimal in rotazione"
+
+msgid "Bouncing dots"
+msgstr "Puntini animati"
+
+msgid "Three soft pulsing dots"
+msgstr "Tre puntini con movimento fluido"
+
+msgid "Pulse ring"
+msgstr "Onde concentriche"
+
+msgid "Expanding calm concentric wave"
+msgstr "Anello che si espande dolcemente"
+
+msgid "Equalizer bars"
+msgstr "Barre verticali"
+
+msgid "Smooth vertical motion bars"
+msgstr "Barre ritmiche pulite"
+
+msgid "Floating card"
+msgstr "Scheda flottante"
+
+msgid "Compact pill with spinner and label"
+msgstr "Badge compatto con spinner e testo"
+
+msgid "Loader backdrop"
+msgstr "Sfondo del loader"
+
+msgid "No backdrop (indicator only)"
+msgstr "Nessuno sfondo (solo indicatore)"
+
+msgid "Semi-transparent backdrop"
+msgstr "Sfondo semi-trasparente"
+
+msgid "Semi-transparent with blur"
+msgstr "Sfondo semi-trasparente con sfocatura"
+
+msgid "Triggers"
+msgstr "Quando mostrarlo"
+
+msgid "Show on page navigation (menus and internal admin links)"
+msgstr "Al cambio pagina (menu e link interni wp-admin)"
+
+msgid "Show on buttons and plugin actions (Save, Update, Activate, Deactivate, Delete)"
+msgstr "Ai clic su pulsanti e azioni plugin (Salva, Aggiorna, Attiva, Disattiva, Elimina)"
+
+msgid "Show contextual status label inside loader"
+msgstr "Mostra etichetta di stato nel loader"
+
+msgid "Preview loader"
+msgstr "Anteprima loader"
+
+msgid "Loading…"
+msgstr "Caricamento…"
+
+msgid "Saving…"
+msgstr "Salvataggio…"
+
+msgid "Activating plugin…"
+msgstr "Attivazione plugin…"
+
+msgid "Deactivating plugin…"
+msgstr "Disattivazione plugin…"
+
+msgid "Updating…"
+msgstr "Aggiornamento…"
+
+msgid "Installing…"
+msgstr "Installazione…"
+
+msgid "Deleting…"
+msgstr "Eliminazione…"
+

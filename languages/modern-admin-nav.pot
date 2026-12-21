@@ -1,7 +1,7 @@
-# Translation template for Modern Admin Nav 1.5.2
+# Translation template for Modern Admin Nav 1.5.4
 msgid ""
 msgstr ""
-"Project-Id-Version: Modern Admin Nav 1.5.2\n"
+"Project-Id-Version: Modern Admin Nav 1.5.4\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -96,3 +96,133 @@ msgstr ""
 
 msgid "Another dark mode plugin or browser extension is active on this page. Having both enabled can prevent Light Mode from working correctly."
 msgstr ""
+
+msgid "Hidden warning notices"
+msgstr ""
+
+msgid "Restore warning banner"
+msgstr ""
+
+msgid "Conflict warning banner restored."
+msgstr ""
+
+msgid "You dismissed the dark mode conflict banner for %s, but the conflict is still active. Restore it to show the warning across wp-admin again."
+msgstr ""
+
+msgid "You dismissed a runtime dark mode conflict notice in this browser session. Restore it to check and show the warning again."
+msgstr ""
+
+msgid "Soft charcoal & crisp indigo"
+msgstr ""
+
+msgid "Calm slate & airy sky blue"
+msgstr ""
+
+msgid "Warm charcoal & soft apricot"
+msgstr ""
+
+msgid "Matte graphite & clean paper"
+msgstr ""
+
+msgid "Relaxing sage & fresh mint"
+msgstr ""
+
+msgid "Muted plum & airy lavender"
+msgstr ""
+
+msgid "Loading Animations"
+msgstr ""
+
+msgid "Enable loading animations"
+msgstr ""
+
+msgid "Show a subtle transition animation when switching pages, saving settings, or activating and updating plugins."
+msgstr ""
+
+msgid "Loader style"
+msgstr ""
+
+msgid "Top progress bar"
+msgstr ""
+
+msgid "Minimal animated line across the top"
+msgstr ""
+
+msgid "Circular spinner"
+msgstr ""
+
+msgid "Clean rotating ring"
+msgstr ""
+
+msgid "Bouncing dots"
+msgstr ""
+
+msgid "Three soft pulsing dots"
+msgstr ""
+
+msgid "Pulse ring"
+msgstr ""
+
+msgid "Expanding calm concentric wave"
+msgstr ""
+
+msgid "Equalizer bars"
+msgstr ""
+
+msgid "Smooth vertical motion bars"
+msgstr ""
+
+msgid "Floating card"
+msgstr ""
+
+msgid "Compact pill with spinner and label"
+msgstr ""
+
+msgid "Loader backdrop"
+msgstr ""
+
+msgid "No backdrop (indicator only)"
+msgstr ""
+
+msgid "Semi-transparent backdrop"
+msgstr ""
+
+msgid "Semi-transparent with blur"
+msgstr ""
+
+msgid "Triggers"
+msgstr ""
+
+msgid "Show on page navigation (menus and internal admin links)"
+msgstr ""
+
+msgid "Show on buttons and plugin actions (Save, Update, Activate, Deactivate, Delete)"
+msgstr ""
+
+msgid "Show contextual status label inside loader"
+msgstr ""
+
+msgid "Preview loader"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Activating plugin…"
+msgstr ""
+
+msgid "Deactivating plugin…"
+msgstr ""
+
+msgid "Updating…"
+msgstr ""
+
+msgid "Installing…"
+msgstr ""
+
+msgid "Deleting…"
+msgstr ""
+

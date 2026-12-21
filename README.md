@@ -1,44 +1,44 @@
 # Modern Admin Nav
 
-Un'interfaccia di amministrazione moderna per WordPress con modalità scura persistente, toggle System Mode, tavolozze colori personalizzabili, logo del brand personalizzabile, integrazione con WP Dark Mode e navigazione laterale a scorrimento.
+A modern WordPress admin interface featuring persistent dark mode, a System Mode toggle, customizable color palettes, a custom brand logo, seamless WP Dark Mode integration, and scrollable side navigation.
 
-## 🚀 Provalo subito
+## 🚀 Try it Live
 
-Puoi testare questo plugin direttamente nel tuo browser, senza alcuna installazione o configurazione locale, tramite [WordPress Playground](https://playground.wordpress.net/).
+You can test this plugin directly in your browser, without any local installation or configuration, using [WordPress Playground](https://playground.wordpress.net/).
 
-<img width="1910" height="951" alt="Screenshot 2026-12-21 114404" src="https://github.com/user-attachments/assets/2453fd43-c900-4670-bb37-bbbe2f3bc335" />
+![Uploading Screenshot 2026-12-21 114404.png…]()
 
 
-## ✨ Caratteristiche principali
+## ✨ Key Features
 
-- **Modalità Scura Persistente e System Mode**: Passa senza soluzione di continuità tra modalità Chiara, Scura e di Sistema, con impostazioni che persistono tra le sessioni e si sincronizzano correttamente con WP Dark Mode.
-- **Logo Personalizzato**: Sostituisci il nome predefinito del sito WordPress con un logo personalizzato (in alto a sinistra o a destra) con dimensioni regolabili tramite slider e anteprima in tempo reale.
-- **UI Modernizzata**: Layout a schede arrotondate, pulsanti globali modernizzati, schede filtro segmentate e raffinate tavolozze scure neutre (Graphite).
-- **Supporto Gutenberg e Classic Editor**: Copertura completa della modalità scura per l'Editor a Blocchi, Site Editor, Classic Editor e TinyMCE (inclusi popover, modali e barre degli strumenti).
-- **Compatibilità con Plugin di Terze Parti**: Livello di compatibilità universale per la modalità scura con plugin popolari (WooCommerce, Elementor, Yoast/Rank Math, ACF, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Wordfence, Jetpack, UpdraftPlus, LiteSpeed, WP Rocket, Select2, jQuery UI, Thickbox e altri).
-- **Ottimizzato per Mobile**: Menu a scorrimento con sfondo oscurato, posizionamento fisso delle frecce dei sottomenu e interazioni touch-friendly per l'apertura/chiusura dei menu.
-- **Impostazioni e Anteprima in Tempo Reale**: Regolazioni live per tavolozze di colori, dimensioni del font del menu (12px–18px) e logo sotto *Impostazioni > Admin Moderno*, con avviso di "modifiche non salvate".
+- **Persistent Dark Mode & System Mode**: Seamlessly switch between Light, Dark, and System modes. Settings persist across sessions and sync properly with WP Dark Mode without reverting unexpectedly.
+- **Custom Brand Logo**: Replace the default WordPress site name with a custom logo (top-left or top-right) featuring an adjustable size slider (16px–42px) and real-time live preview.
+- **Modernized UI**: Rounded card-table layouts, globally modernized WordPress buttons, segmented filter tabs, and refined neutral Graphite dark palettes.
+- **Full Gutenberg & Classic Editor Support**: Complete dark mode coverage for the Block Editor, Site Editor, Classic Editor, and TinyMCE (including toolbars, popovers, modals, and live iframe body sync).
+- **Third-Party Plugin Compatibility**: Universal dark mode compatibility layer for popular plugins (WooCommerce, Elementor, Yoast/Rank Math, AIOSEO, ACF, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Wordfence, Jetpack, UpdraftPlus, LiteSpeed, WP Rocket, Select2, jQuery UI, Thickbox, and generic nav-tabs/dialogs).
+- **Mobile Optimized**: Crisp overlay drawer with a dimmed backdrop, anchored submenu chevrons, and touch-friendly interactions for opening/closing menus on small screens.
+- **Real-Time Settings Preview**: Live adjustments for color palettes, menu font size (12px–18px), and logo settings under *Settings > Admin Moderno*, complete with a floating "Unsaved changes" save bar and beforeunload navigation warnings.
 
-## 📋 Requisiti
+## 📋 Requirements
 
-- **WordPress**: 7.2 o superiore
-- **PHP**: 8.3 o superiore
+- **WordPress**: 7.2 or higher
+- **PHP**: 8.3 or higher
 
-## 📦 Installazione
+## 📦 Installation
 
-1. Scarica l'ultima release dalla [pagina delle Release](https://github.com/PeopleInside/modern-admin-nav/releases).
-2. Vai nella bacheca di WordPress, naviga su **Plugin > Aggiungi nuovo**.
-3. Clicca su **Carica plugin**, scegli il file `.zip` scaricato e clicca su **Installa ora**.
-4. Attiva il plugin.
-5. Configura le tue preferenze sotto **Impostazioni > Admin Moderno**.
+1. Download the latest release from the [Releases page](https://github.com/PeopleInside/wp-modern-admin-nav/releases).
+2. In your WordPress dashboard, navigate to **Plugins > Add New**.
+3. Click **Upload Plugin**, choose the downloaded `.zip` file, and click **Install Now**.
+4. Activate the plugin.
+5. Configure your preferences under **Settings > Admin Moderno**.
 
 ## 🔄 Changelog
 
-Consulta il file [readme.txt](readme.txt) o la [pagina delle Release](https://github.com/PeopleInside/modern-admin-nav/releases) per un elenco dettagliato e aggiornato di tutte le modifiche versione per versione.
+For a detailed, version-by-version list of all changes, please refer to the [readme.txt](readme.txt) file or the [Releases page](https://github.com/PeopleInside/modern-admin-nav/releases).
 
-## 📜 Licenza
+## 📜 License
 
-Questo plugin è rilasciato sotto licenza GNU General Public License v2.0 o successiva (GPLv2+).
+This plugin is licensed under the GNU General Public License v2.0 or later (GPLv2+).
 
 ## ⚠️ Disclaimer
 

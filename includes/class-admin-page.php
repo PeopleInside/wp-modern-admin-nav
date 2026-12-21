@@ -798,8 +798,8 @@ final class Admin_Page {
 									<?php checked( $is_selected ); ?>
 								/>
 								<span class="man-loader-preview man-loader-preview-<?php echo esc_attr( $style_id ); ?>" aria-hidden="true">
-									<?php if ( 'topbar' === $style_id ) : ?>
-										<span class="man-mini-topbar"><span></span></span>
+									<?php if ( 'topbar' === $style_id || 'topbar_safe' === $style_id ) : ?>
+										<span class="man-mini-topbar<?php echo 'topbar_safe' === $style_id ? ' man-mini-topbar-safe' : ''; ?>"><span></span></span>
 									<?php elseif ( 'spinner' === $style_id ) : ?>
 										<span class="man-anim-spinner"></span>
 									<?php elseif ( 'dots' === $style_id ) : ?>
@@ -845,6 +845,19 @@ final class Admin_Page {
 										</div>
 										<?php $this->render_reset_icon_button( 'loader_size', (string) (int) $defaults['loader_size'], I18n::t( 'Loader size' ), (int) $opts['loader_size'] === (int) $defaults['loader_size'] ); ?>
 									</div>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="man-loader-topbar-speed"><?php echo esc_html( I18n::t( 'Top bar animation speed' ) ); ?></label></th>
+								<td>
+									<div class="man-inline-field">
+										<div class="man-range-control">
+											<input id="man-loader-topbar-speed" class="man-range-input" type="range" min="400" max="3000" step="50" name="<?php echo esc_attr( $key ); ?>[loader_topbar_speed]" value="<?php echo esc_attr( (string) (int) $opts['loader_topbar_speed'] ); ?>" data-field="loader_topbar_speed" data-default="<?php echo esc_attr( (string) (int) $defaults['loader_topbar_speed'] ); ?>" data-unit="ms" />
+											<output for="man-loader-topbar-speed" class="man-range-value"><?php echo esc_html( (string) (int) $opts['loader_topbar_speed'] ); ?>ms</output>
+										</div>
+										<?php $this->render_reset_icon_button( 'loader_topbar_speed', (string) (int) $defaults['loader_topbar_speed'], I18n::t( 'Top bar animation speed' ), (int) $opts['loader_topbar_speed'] === (int) $defaults['loader_topbar_speed'] ); ?>
+									</div>
+									<p class="description"><?php echo esc_html( I18n::t( 'Lower values scroll faster across the top bar (default: 1150ms). Applies to both top bar styles.' ) ); ?></p>
 								</td>
 							</tr>
 							<tr>

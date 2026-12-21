@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.5.6 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.5.7 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -13,7 +13,7 @@
   --man-adminbar-h: var(--wp-admin--admin-bar--height, 32px);
   --man-density-py: 7px;
   --man-logo-height: 22px;
-  --man-loader-scale: 1.4;
+  --man-loader-scale: 2.2;
   --man-accent: #5b73e8;
   --man-accent-hover: #4d62c7;
   --man-accent-contrast: #ffffff;
@@ -5905,6 +5905,559 @@ html[data-man-theme="dark"] body#plugin-information a:not(.button) {
 }
 
 /* =====================================================================
+ * v1.5.7 — Vigilant (vigilante) & Security Plugins Dark Mode Compatibility
+ * Complete coverage for Vigilant (admin.css & two-factor-admin.css) and
+ * similar WordPress security suites: Wordfence, All-In-One Security
+ * (AIOS / AIOWPS), Really Simple Security (RSSSL), Solid Security /
+ * iThemes Security, Sucuri Security, WP Activity Log (WSAL), Patchstack,
+ * NinjaFirewall, and MalCare.
+ * Keeps 2FA QR code frames bright white for reliable mobile scanning.
+ * ===================================================================== */
+
+/* --- 1. Vigilant (vigilante): Primary surfaces, cards, panels & modals --- */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-main,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-status-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-modules-grid,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-quick-stats,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-presets-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-sidebar-widget,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-tool-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-modal-content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-user-search-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-selected-users-list li,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-tables-list,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category[open],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category--info[open],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-strip,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav a.is-here,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact > summary,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact-list,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-section,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-search-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-reset-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-backup-codes-box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #vigilante-scan-results,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-main,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-status-card,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-modules-grid,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-quick-stats,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-presets-card,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-sidebar-widget,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-tool-card,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-modal-content,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-analyzer,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .vigilante-2fa-section {
+  background: var(--man-surface) !important;
+  background-color: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+/* --- 2. Vigilant: Subtle/nested surfaces, toolboxes, bars & headers --- */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-version,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-shortcut,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-group-title,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-configuration-bar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-rec-link,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-module-item,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-module-item.disabled,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-stat-item,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-status-inactive,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-settings-form .submit,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #vigilante-headers-result,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #vigilante-log-details-content pre,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-actions-group,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-options,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-head,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-scan-stat,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockouts-table code,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-sessions-table code,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-badge,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-selected-users,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #vigilante-user-sessions-container,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-tool-box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-table-label:nth-child(odd),
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-current-prefix,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-new-prefix,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-score-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-counts,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-sparkline-wrap,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-delta,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-delta--flat,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category--info,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-weekly,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-empty,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-icon,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-context-site .vigilante-settings-section:has(h2 .vigilante-scope-badge--network):not(:has(.vigilante-scope-badge--site)),
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-context-site .vigilante-module-item:has(.vigilante-toggle input:disabled),
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pill--off,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-site-grade,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-https-steps,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-section h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-excluded-user,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-excluded-user,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-secret-display,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-codes-grid code {
+  background: var(--man-surface-subtle) !important;
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+/* Search inputs & form fields */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-input-wrap .vigilante-settings-search,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-log-search-input,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap input[type="text"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap input[type="search"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap input[type="number"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap input[type="email"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap input[type="url"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap input[type="password"],
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap select,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-admin-wrap textarea {
+  background: var(--man-input-bg) !important;
+  background-color: var(--man-input-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+  box-shadow: none !important;
+}
+
+/* Hover / active / selected rows & navigation */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-item:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-item:focus,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-item-active,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-user-search-list li:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-user-search-list li.selected,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-table-label:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-action:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-action:focus,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact-list a:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact-list a:focus,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results .search-result-item:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-search-results .search-result-item:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-method-option:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-method-option.selected {
+  background: var(--man-menu-active-bg) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border-strong) !important;
+}
+
+/* Progress tracks, dividers & disabled toggles */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-bar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-buttons-separator,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-context-site .vigilante-toggle input:disabled + .vigilante-toggle-slider,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results .search-result-item .user-avatar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-search-results .search-result-item .user-avatar,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-https-step-mark {
+  background-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-settings-section,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-section,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-footer,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-details-table td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-details-table th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockouts-table td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockouts-table th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-sessions-table td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-sessions-table th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-sites-table td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-sites-table th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pending-users-table td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pending-users-table th {
+  border-color: var(--man-border) !important;
+  color: var(--man-text) !important;
+}
+
+/* Primary & muted typography */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-item,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-recommendations h4,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-stat-number,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-card h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockout-info-box h4,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockout-info-box li strong,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockout-time,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-no-lockouts p,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-tools-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-tool-box h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-tool-box h4,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-count strong,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-score,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-check-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-weekly h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-strip-state,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact > summary,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact-list a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results .search-result-item .user-name,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-search-results .search-result-item .user-name,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-excluded-user .user-display,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-excluded-user .user-display,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-method-option .method-info strong,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-modal-close:hover {
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-item-section,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-empty,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-search-more,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-recommendations li,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-module-desc,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-stat-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-card p,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-page-info,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-fi-bulk-count,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-tool-card p,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-modal-close,
+html[data-man-theme="dark"] body.wp-admin.man-enabled #vigilante-log-details-content th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-actions-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-actions-note,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-file-list .description,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockout-info-box li,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-no-lockouts,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-user-roles,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-no-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-tables-loading,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-tables-group h4,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-inline-notice,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-title .description,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-last-scan,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-score-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-count-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-count--skip .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-sparkline-label,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-sparkline-hint,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-state,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-check-empty,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-check-detail,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-weekly .description,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-status-msg,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-line .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-line-meta,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-meta,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-case > summary::before,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-case-count,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-case-severity,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-strip .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-strip-count,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-notice-text,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-fold-summary,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-title,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-action,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav a.is-off,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact a.is-off,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-scan-empty,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-https-step-wait,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-roles .role-count,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results .search-result-item .user-email,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pwexp-search-results .search-result-item .user-email,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results .no-results,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-search-results .searching,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-excluded-user .remove-user,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-method-option .method-info span,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-manual-key p,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-state-not-started {
+  color: var(--man-text-muted) !important;
+}
+
+/* High-contrast links & accents */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-ip-lookup,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pagination button,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-rec-link .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockout-info-box li::before,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-title h2 .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-network-blocks-note .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-sparkline,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-toggle,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-fix-link,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-state--info .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-check--info .vigilante-analyzer-check-icon,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-box--info .vigilante-self-line .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav a:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav a:focus,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-secnav-compact-list a:hover,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-method-option .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-pending-details > summary {
+  color: var(--man-link) !important;
+}
+
+/* --- 3. Vigilant: Semantic translucent dark status tints (Grades, Badges, Modules, Alerts) --- */
+/* Success / Grade A / Enabled / OK / GET */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-score-circle.vigilante-grade-a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-badge.vigilante-preset-maximum,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-card.vigilante-preset-active,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-module-item.enabled,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-status-active,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-notice-success,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-msg-success,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-get,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-all-clear,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-quality-a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-delta--up,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-status--clear,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-scope-badge--site,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-scope-badge--each,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-pill--ok,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-active,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-success-msg {
+  background: rgba(34, 197, 94, 0.14) !important;
+  color: #86efac !important;
+  border-color: rgba(34, 197, 94, 0.34) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-stat-ok .vigilante-stat-number,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-inline-ok,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-count--pass .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-check--pass .vigilante-analyzer-check-icon,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-status--clear .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-status-msg.is-success,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-box--ok .vigilante-self-line .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-strip--ok .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-no-lockouts .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-login-url-notify-status.success,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-2fa-notification-status.success,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-active .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-success-msg .dashicons,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-reset-status.success,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-remind-status.success {
+  color: #4ade80 !important;
+}
+
+/* Info / Grade B / Standard / POST / Network */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-score-circle.vigilante-grade-b,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-badge.vigilante-preset-standard,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-badge-info,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-post,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-lockout-info-box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-inline-notice,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-quality-b,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-quality-info,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-scope-badge--network {
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.36) !important;
+}
+
+/* Warning / Grade C / Custom / PUT / PATCH / Attention / Grace */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-score-circle.vigilante-grade-c,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-badge.vigilante-preset-custom,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-under-attack-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-badge-warning,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-severity-warning,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-notice-warning,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-msg-warning,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-put,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-patch,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-extra-files,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-db-prefix-confirm,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-quality-c,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-category-status--attention,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-box--warning .vigilante-self-icon,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-site-grade--c,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-pending,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-state-grace {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+}
+
+/* Critical / Grade D / Error / DELETE / Suspicious / Under Attack active */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-score-circle.vigilante-grade-d,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-under-attack-active,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-badge-critical,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-severity-critical,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-notice-error,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-popup-msg-error,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-method-delete,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-suspicious-files,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-quality-d,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-delta--down,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-capped,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-self-box--critical .vigilante-self-icon,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-site-grade--d,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-site-grade--e,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-state-expired {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.36) !important;
+}
+
+/* Grade E / Under Attack Preset Badge */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-score-circle.vigilante-grade-e,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-preset-badge.vigilante-preset-under-attack,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-analyzer-quality-e {
+  background: rgba(236, 72, 153, 0.16) !important;
+  color: #f9a8d4 !important;
+  border-color: rgba(236, 72, 153, 0.36) !important;
+}
+
+/* Under Attack activate/deactivate action buttons */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-ua-activate {
+  background: var(--man-surface) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-ua-activate:hover {
+  background: rgba(245, 158, 11, 0.18) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-ua-deactivate {
+  background: var(--man-surface) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-ua-deactivate:hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+/* Preserve white frame behind Vigilant 2FA QR codes so cameras scan reliably */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-qr-container,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .vigilante-totp-setup-qr {
+  background: #ffffff !important;
+  border-radius: 8px;
+  padding: 10px;
+  filter: none !important;
+}
+
+/* Keep Vigilant submenu warning badge readable against dark sidebar */
+html[data-man-theme="dark"] #adminmenu .toplevel_page_vigilante .wp-submenu .update-plugins.vigilante-badge-warning {
+  color: #1d2327 !important;
+}
+
+/* --- 4. Similar Security Plugins Dark Mode Compatibility ---
+ * Wordfence, All-In-One Security (AIOS / AIOWPS), Really Simple Security
+ * (RSSSL), Solid Security / iThemes Security, Sucuri Security,
+ * WP Activity Log (WSAL), Patchstack, NinjaFirewall & MalCare.
+ */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-option,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-options-controls,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-modal,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-modal-content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-modal-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-modal-footer,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-table > thead > tr > th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-table > tbody > tr > td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-striped-table > tbody > tr > td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-block-content,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-tabs li a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-callout,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_grey_box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aiowps_card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aios-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aios-panel,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-grid-item,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-modal,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-wizard-container,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-settings-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-task-element,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-menu-item,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-module-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-settings-view-toggle,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-settings-section,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-list-table,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-panel,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-container,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-tabs,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-tabs ul li a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-table,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-title,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wsal-panel,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wsal-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wsal-tab,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .patchstack-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .patchstack-box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .nfw-table,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .nfw-box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .bv-card,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .mc-card,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .wf-card,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .rsssl-grid-item,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .itsec-card,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .sucuriscan-panel,
+html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]) body.wp-admin.man-enabled .aio_grey_box {
+  background: var(--man-surface) !important;
+  background-color: var(--man-surface) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+/* AIOS / AIOWPS semantic alert boxes */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_blue_box {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.36) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_green_box {
+  background: rgba(34, 197, 94, 0.14) !important;
+  color: #86efac !important;
+  border-color: rgba(34, 197, 94, 0.36) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_yellow_box,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_orange_box {
+  background: rgba(245, 158, 11, 0.14) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_red_box {
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.36) !important;
+}
+
+/* Security plugin tables, tabs, headers & subtle inputs */
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-table > thead > tr > th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-striped-table > tbody > tr:nth-child(odd) > td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-grid-item-header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-grid-item-footer,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-table thead th,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-tabs ul li a.sucuriscan-tab-active,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-module-card__header,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-tabs li.active a {
+  background: var(--man-surface-subtle) !important;
+  background-color: var(--man-surface-subtle) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-option-title,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-block-content h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-grid-item h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-task-message,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-module-card__title,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-panel h3,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-table td,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_blue_box a,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .aio_grey_box a {
+  color: var(--man-text) !important;
+}
+
+html[data-man-theme="dark"] body.wp-admin.man-enabled .wf-option-subtitle,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .rsssl-grid-item .rsssl-description,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .itsec-module-card__description,
+html[data-man-theme="dark"] body.wp-admin.man-enabled .sucuriscan-panel .sucuriscan-help {
+  color: var(--man-text-muted) !important;
+}
+
+/* =====================================================================
  * v1.5.2 Patch — Light Mode Protection, Conflict Warnings,
  * Dashboard Dark Mode Fixes & Gutenberg Floating Block Toolbar
  * ===================================================================== */
@@ -6985,7 +7538,16 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
   width: 45%;
   border-radius: 999px;
   background: var(--man-accent);
-  animation: man-topbar-slide 1.2s ease-in-out infinite;
+  animation: man-topbar-slide var(--man-topbar-duration, 1150ms) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.man-mini-topbar-safe {
+  height: 5px;
+  background: color-mix(in srgb, var(--man-accent) 20%, transparent);
+}
+
+.man-mini-topbar-safe span {
+  background: linear-gradient(90deg, transparent, var(--man-accent), color-mix(in srgb, var(--man-accent) 85%, #ffffff));
 }
 
 .man-mini-card {
@@ -7102,7 +7664,7 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
   top: 0;
   left: 0;
   right: 0;
-  height: clamp(3px, calc(3px * var(--man-loader-scale, 1.4)), 10px);
+  height: clamp(3px, calc(3px * var(--man-loader-scale, 2.2)), 10px);
   z-index: 999999;
   pointer-events: none;
   opacity: 0;
@@ -7123,7 +7685,7 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
   width: 42%;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--man-accent), color-mix(in srgb, var(--man-accent) 85%, #ffffff));
-  animation: man-topbar-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: man-topbar-slide var(--man-topbar-duration, 1150ms) cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Live full-screen overlay */
@@ -7166,7 +7728,7 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(12px * var(--man-loader-scale, 1.4));
+  gap: calc(12px * var(--man-loader-scale, 2.2));
   padding: 20px 26px;
   border-radius: 12px;
   background: transparent;
@@ -7176,8 +7738,8 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
 .man-loader-overlay[data-style="card"] .man-loader-shell,
 .man-loader-overlay[data-backdrop="none"] .man-loader-shell {
   flex-direction: row;
-  gap: calc(10px * var(--man-loader-scale, 1.4));
-  padding: calc(11px * var(--man-loader-scale, 1.4)) calc(17px * var(--man-loader-scale, 1.4));
+  gap: calc(10px * var(--man-loader-scale, 2.2));
+  padding: calc(11px * var(--man-loader-scale, 2.2)) calc(17px * var(--man-loader-scale, 2.2));
   border-radius: 999px;
   background: var(--man-surface);
   border: 1px solid var(--man-border-strong);
@@ -7185,47 +7747,47 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
 }
 
 .man-loader-overlay[data-style="spinner"] .man-anim-spinner {
-  width: calc(38px * var(--man-loader-scale, 1.4));
-  height: calc(38px * var(--man-loader-scale, 1.4));
-  border-width: calc(3.5px * var(--man-loader-scale, 1.4));
+  width: calc(38px * var(--man-loader-scale, 2.2));
+  height: calc(38px * var(--man-loader-scale, 2.2));
+  border-width: calc(3.5px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="card"] .man-anim-spinner-sm {
-  width: calc(15px * var(--man-loader-scale, 1.4));
-  height: calc(15px * var(--man-loader-scale, 1.4));
-  border-width: calc(2.2px * var(--man-loader-scale, 1.4));
+  width: calc(15px * var(--man-loader-scale, 2.2));
+  height: calc(15px * var(--man-loader-scale, 2.2));
+  border-width: calc(2.2px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="dots"] .man-anim-dots {
-  gap: calc(5px * var(--man-loader-scale, 1.4));
+  gap: calc(5px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="dots"] .man-anim-dots span {
-  width: calc(10px * var(--man-loader-scale, 1.4));
-  height: calc(10px * var(--man-loader-scale, 1.4));
+  width: calc(10px * var(--man-loader-scale, 2.2));
+  height: calc(10px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="pulse"] .man-anim-pulse {
-  width: calc(44px * var(--man-loader-scale, 1.4));
-  height: calc(44px * var(--man-loader-scale, 1.4));
+  width: calc(44px * var(--man-loader-scale, 2.2));
+  height: calc(44px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="pulse"] .man-anim-pulse::before,
 .man-loader-overlay[data-style="pulse"] .man-anim-pulse::after {
-  border-width: calc(2px * var(--man-loader-scale, 1.4));
+  border-width: calc(2px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="wave"] .man-anim-wave {
-  height: calc(30px * var(--man-loader-scale, 1.4));
-  gap: calc(5px * var(--man-loader-scale, 1.4));
+  height: calc(30px * var(--man-loader-scale, 2.2));
+  gap: calc(5px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-overlay[data-style="wave"] .man-anim-wave span {
-  width: calc(5px * var(--man-loader-scale, 1.4));
+  width: calc(5px * var(--man-loader-scale, 2.2));
 }
 
 .man-loader-label {
-  font-size: clamp(13px, calc(11px + 3px * var(--man-loader-scale, 1.4)), 20px);
+  font-size: clamp(13px, calc(11px + 3px * var(--man-loader-scale, 2.2)), 20px);
   font-weight: 500;
   color: var(--man-text);
   letter-spacing: 0.01em;
@@ -7321,4 +7883,12 @@ body.wp-admin.man-enabled:is(.profile-php, .user-edit-php) .user-profile-picture
   html.man-reduced-motion .man-loader-topbar-fill {
     animation-duration: 2.8s !important;
   }
+}
+
+/* WordPress Playground & Safe Top Bar compatibility: keep live loaders non-blocking and blur-free */
+html.man-playground-env .man-loader-overlay:not([data-source="preview"]),
+html.man-loader-safe-mode .man-loader-overlay:not([data-source="preview"]) {
+  pointer-events: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

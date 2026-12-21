@@ -798,6 +798,8 @@ final class Wp_Dark_Mode_Compat {
 			'.man-adminbar-scroll-btn',
 			'.man-adminbar-fade',
 			'.man-adminbar-progress',
+			'.vigilante-totp-qr-container',
+			'.vigilante-totp-setup-qr',
 		);
 
 		if ( $opts['preserve_accent_contrast'] ) {

@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.5.6 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.5.7 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -1232,7 +1232,8 @@
 
     const width = Math.max(200, Math.min(320, parseInt(values.sidebar_width, 10) || 236));
     const fontSize = Math.max(12, Math.min(18, parseInt(values.menu_font_size, 10) || 14));
-    const loaderSizePct = Math.max(80, Math.min(220, parseInt(values.loader_size, 10) || 140));
+    const loaderSizePct = Math.max(80, Math.min(220, parseInt(values.loader_size, 10) || 220));
+    const topbarSpeedMs = Math.max(400, Math.min(3000, parseInt(values.loader_topbar_speed, 10) || 1150));
     const density = values.menu_density || 'standard';
     const scrollbar = values.scrollbar_style || 'thin';
     const accent = normalizeHex(values.accent_color) || '#4f6ef7';
@@ -1240,6 +1241,7 @@
     root.style.setProperty('--man-sidebar-width', width + 'px');
     root.style.setProperty('--man-menu-font-size', fontSize + 'px');
     root.style.setProperty('--man-loader-scale', String(loaderSizePct / 100));
+    root.style.setProperty('--man-topbar-duration', topbarSpeedMs + 'ms');
     root.style.setProperty('--man-density-py', getDensityVerticalPadding(density));
     root.style.setProperty('--man-accent', accent);
     root.style.setProperty('--man-accent-hover', darkenHex(accent, 0.14));
@@ -1703,16 +1705,20 @@
         const unit = slider.getAttribute('data-unit') || 'px';
         const minVal = parseInt(slider.min, 10);
         const maxVal = parseInt(slider.max, 10);
-        const fallback = slider.id === 'man-loader-size' ? 140 : (slider.id === 'man-menu-font-size' ? 14 : 22);
+        const fallback = slider.id === 'man-loader-size'
+          ? 220
+          : (slider.id === 'man-loader-topbar-speed' ? 1150 : (slider.id === 'man-menu-font-size' ? 14 : 22));
         const raw = parseInt(slider.value, 10) || fallback;
-        const val = Math.max(Number.isNaN(minVal) ? 12 : minVal, Math.min(Number.isNaN(maxVal) ? 220 : maxVal, raw));
+        const val = Math.max(Number.isNaN(minVal) ? 12 : minVal, Math.min(Number.isNaN(maxVal) ? 3000 : maxVal, raw));
         const output = slider.parentElement?.querySelector('.man-range-value');
         if (output) output.textContent = val + unit;
         if (slider.id === 'man-loader-size' && livePreviewEnabled) {
           root.style.setProperty('--man-loader-scale', String(val / 100));
+        } else if (slider.id === 'man-loader-topbar-speed' && livePreviewEnabled) {
+          root.style.setProperty('--man-topbar-duration', val + 'ms');
         } else if (slider.id === 'man-menu-font-size' && livePreviewEnabled) {
           root.style.setProperty('--man-menu-font-size', val + 'px');
-        } else if (slider.id !== 'man-menu-font-size' && slider.id !== 'man-loader-size') {
+        } else if (slider.id !== 'man-menu-font-size' && slider.id !== 'man-loader-size' && slider.id !== 'man-loader-topbar-speed') {
           syncLiveAdminBarLogo();
         }
       });
@@ -2843,19 +2849,50 @@
     window.setTimeout(() => scheduleScan(40), 900);
   }
 
+  function isWordPressPlayground() {
+    if (cfg.isPlayground) return true;
+    const host = (window.location.hostname || '').toLowerCase();
+    if (
+      host === 'playground.wordpress.net' ||
+      host.endsWith('.playground.wordpress.net') ||
+      host === 'wasm.wordpress.net' ||
+      host === 'wpsandbox.wordpress.net' ||
+      host.endsWith('.wpsandbox.wordpress.net')
+    ) {
+      return true;
+    }
+    if (/^\/scope:[0-9a-z._-]+(?:\/|$)/i.test(window.location.pathname || '')) {
+      return true;
+    }
+    return false;
+  }
+
   function initActionLoader() {
     if (!document.body) return;
-    document.body.classList.toggle('man-reduced-motion', Boolean(cfg.reducedMotion));
-
-    const ALLOWED_STYLES = new Set(['topbar', 'spinner', 'dots', 'pulse', 'wave', 'card']);
+    const ALLOWED_STYLES = new Set(['topbar_safe', 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card']);
     const ALLOWED_BACKDROPS = new Set(['none', 'translucent', 'blur']);
     const PENDING_LABEL_KEY = 'man_pending_loader_label';
 
-    const normalizeStyle = (val) => (ALLOWED_STYLES.has(val) ? val : 'spinner');
+    const normalizeStyle = (val) => (ALLOWED_STYLES.has(val) ? val : 'topbar_safe');
     const normalizeBackdrop = (val) => (ALLOWED_BACKDROPS.has(val) ? val : 'translucent');
+    const isPlayground = isWordPressPlayground();
+    const safeMode = isPlayground || normalizeStyle(cfg.loaderStyle) === 'topbar_safe';
+    if (isPlayground) {
+      root.classList.add('man-playground-env', 'man-loader-safe-mode');
+      document.body.classList.add('man-playground-env', 'man-loader-safe-mode');
+    } else if (safeMode) {
+      root.classList.add('man-loader-safe-mode');
+      document.body.classList.add('man-loader-safe-mode');
+    }
+    document.body.classList.toggle('man-reduced-motion', Boolean(cfg.reducedMotion));
+
     const applyLoaderScalePct = (rawPct) => {
-      const pct = Math.max(80, Math.min(220, parseInt(rawPct, 10) || parseInt(cfg.loaderSize, 10) || 140));
+      const pct = Math.max(80, Math.min(220, parseInt(rawPct, 10) || parseInt(cfg.loaderSize, 10) || 220));
       root.style.setProperty('--man-loader-scale', String(pct / 100));
+    };
+    const applyTopbarSpeedMs = (rawMs) => {
+      const ms = Math.max(400, Math.min(3000, parseInt(rawMs, 10) || parseInt(cfg.loaderTopbarSpeed, 10) || 1150));
+      root.style.setProperty('--man-topbar-duration', ms + 'ms');
     };
 
     // Reuse early page-load loader nodes created in <head> when present so transitions stay seamless.
@@ -3044,6 +3081,7 @@
       }
       topbar.classList.remove('is-visible');
       overlay.classList.remove('is-visible');
+      overlay.removeAttribute('data-source');
       overlay.setAttribute('aria-hidden', 'true');
     };
 
@@ -3055,24 +3093,35 @@
       }
     });
 
-    const show = (label, styleOverride, backdropOverride, showLabelOverride, timeoutMs, source, sizePctOverride) => {
+    const show = (label, styleOverride, backdropOverride, showLabelOverride, timeoutMs, source, sizePctOverride, topbarSpeedOverride) => {
       if (hideTimer) {
         window.clearTimeout(hideTimer);
         hideTimer = null;
       }
-      const style = normalizeStyle(styleOverride || cfg.loaderStyle);
-      const backdrop = normalizeBackdrop(backdropOverride || cfg.loaderBackdrop);
-      const showLabel = showLabelOverride === undefined ? Boolean(cfg.loaderShowLabel) : Boolean(showLabelOverride);
       activeSource = source || 'action';
+      const requestedStyle = isPlayground && activeSource !== 'preview'
+        ? 'topbar_safe'
+        : normalizeStyle(styleOverride || cfg.loaderStyle);
+      const useSafeTopbar = requestedStyle === 'topbar_safe';
+      const style = useSafeTopbar ? 'topbar' : requestedStyle;
+      const backdrop = useSafeTopbar ? 'none' : normalizeBackdrop(backdropOverride || cfg.loaderBackdrop);
+      const showLabel = showLabelOverride === undefined ? Boolean(cfg.loaderShowLabel) : Boolean(showLabelOverride);
       const closeDelaySec = getConfiguredCloseDelaySec();
+
+      overlay.setAttribute('data-source', activeSource);
 
       if (sizePctOverride !== undefined && sizePctOverride !== null) {
         applyLoaderScalePct(sizePctOverride);
       } else {
         applyLoaderScalePct(cfg.loaderSize);
       }
+      if (topbarSpeedOverride !== undefined && topbarSpeedOverride !== null) {
+        applyTopbarSpeedMs(topbarSpeedOverride);
+      } else {
+        applyTopbarSpeedMs(cfg.loaderTopbarSpeed);
+      }
 
-      if (activeSource === 'nav' || activeSource === 'form') {
+      if (!useSafeTopbar && (activeSource === 'nav' || activeSource === 'form')) {
         savePendingLabel(label || i18n.loading || 'Loading…');
       }
 
@@ -3097,6 +3146,12 @@
         if (timeoutMs && timeoutMs > 0) {
           hideTimer = window.setTimeout(() => hide(false), timeoutMs);
         }
+      } else if (useSafeTopbar) {
+        // Non-blocking safe top bar: always auto-hide so actions never stall.
+        resetCloseButton();
+        const safeTimeout =
+          activeSource === 'ajax' ? 15000 : activeSource === 'form' ? 12000 : 8000;
+        hideTimer = window.setTimeout(() => hide(true), Math.min(timeoutMs || safeTimeout, safeTimeout));
       } else if (closeDelaySec > 0) {
         // Keep loader active while genuinely waiting, and reveal × strictly after the configured delay.
         scheduleCloseButton(closeDelaySec);
@@ -3133,20 +3188,22 @@
         const checkedStyle = form ? form.querySelector('input[type="radio"][data-field="loader_style"]:checked') : null;
         const backdropEl = document.getElementById('man-loader-backdrop');
         const sizeEl = document.getElementById('man-loader-size');
+        const speedEl = document.getElementById('man-loader-topbar-speed');
         const labelCheck = form ? form.querySelector('input[type="checkbox"][data-field="loader_show_label"]') : null;
         show(
           i18n.loading || 'Loading…',
           checkedStyle ? checkedStyle.value : cfg.loaderStyle,
           backdropEl ? backdropEl.value : cfg.loaderBackdrop,
           labelCheck ? labelCheck.checked : cfg.loaderShowLabel,
-          1800,
+          2400,
           'preview',
-          sizeEl ? sizeEl.value : cfg.loaderSize
+          sizeEl ? sizeEl.value : cfg.loaderSize,
+          speedEl ? speedEl.value : cfg.loaderTopbarSpeed
         );
       });
     }
 
-    // Always clean up on bfcache restore; Escape closes preview immediately or long-running loader only after × unlocks.
+    // Always clean up on bfcache restore; Escape closes preview/safe mode immediately or long-running loader after × unlocks.
     window.addEventListener('pageshow', (ev) => {
       if (ev && ev.persisted) hide(true);
       else if (activeSource !== 'pageload') hide(true);
@@ -3154,7 +3211,7 @@
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       if (!overlay.classList.contains('is-visible') && !topbar.classList.contains('is-visible')) return;
-      if (activeSource === 'preview' || closeUnlocked || (earlyState && earlyState.closeUnlocked)) {
+      if (safeMode || activeSource === 'preview' || closeUnlocked || (earlyState && earlyState.closeUnlocked)) {
         hide(true);
       }
     });
@@ -3224,7 +3281,15 @@
             label = i18n.saving || 'Saving…';
           }
         }
-        show(label, null, null, null, 45000, 'form');
+        if (safeMode) {
+          window.setTimeout(() => {
+            if (!event.defaultPrevented && !form.hasAttribute('data-man-no-loader')) {
+              show(label, null, null, null, 12000, 'form');
+            }
+          }, 0);
+        } else {
+          show(label, null, null, null, 45000, 'form');
+        }
       });
     }
 
@@ -3253,14 +3318,23 @@
           return;
         }
         const isAjax = actionEl.matches('.update-now, .install-now, .activate-now') && actionEl.getAttribute('data-slug');
-        show(
-          getActionLabelFromHrefOrClass(actionEl, rawHref),
-          null,
-          null,
-          null,
-          isAjax ? 45000 : 12000,
-          isAjax ? 'ajax' : 'nav'
-        );
+        const label = getActionLabelFromHrefOrClass(actionEl, rawHref);
+        if (safeMode) {
+          window.setTimeout(() => {
+            if (!event.defaultPrevented) {
+              show(label, null, null, null, isAjax ? 15000 : 8000, isAjax ? 'ajax' : 'nav');
+            }
+          }, 0);
+        } else {
+          show(
+            label,
+            null,
+            null,
+            null,
+            isAjax ? 45000 : 12000,
+            isAjax ? 'ajax' : 'nav'
+          );
+        }
         return;
       }
 
@@ -3283,7 +3357,15 @@
       }
       if (/export|download|man_export/i.test(parsed.search)) return;
 
-      show(i18n.loading || 'Loading…', null, null, null, 12000, 'nav');
+      if (safeMode) {
+        window.setTimeout(() => {
+          if (!event.defaultPrevented) {
+            show(i18n.loading || 'Loading…', null, null, null, 8000, 'nav');
+          }
+        }, 0);
+      } else {
+        show(i18n.loading || 'Loading…', null, null, null, 12000, 'nav');
+      }
     });
 
     // Show/dismiss loader cleanly around WordPress AJAX plugin/theme updates.
@@ -3318,6 +3400,23 @@
           window.setTimeout(hide, 180);
         }
       });
+      if (safeMode) {
+        $doc.on('ajaxComplete ajaxError', () => {
+          if (activeSource === 'ajax') {
+            window.setTimeout(hide, 200);
+          }
+        });
+      }
+    }
+
+    if (safeMode) {
+      const dismissStuckAjax = () => {
+        if (activeSource === 'ajax') {
+          window.setTimeout(hide, 200);
+        }
+      };
+      window.addEventListener('error', dismissStuckAjax);
+      window.addEventListener('unhandledrejection', dismissStuckAjax);
     }
   }
 

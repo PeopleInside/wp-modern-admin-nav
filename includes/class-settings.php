@@ -326,7 +326,7 @@ final class Settings {
 					'light_border'         => '#e8d4c2',
 					'light_text'           => '#291f18',
 					'light_text_muted'     => '#6c584a',
-					'light_link'           => '#b85014',
+					'light_link'           => '#9e420e',
 				),
 			),
 			'gray'    => array(

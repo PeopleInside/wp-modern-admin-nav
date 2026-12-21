@@ -33,15 +33,33 @@ final class Assets {
 	public function register_hooks(): void {
 		add_action( 'admin_head', array( $this, 'print_early_theme_script' ), 1 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ), 20 );
+		add_action( 'customize_controls_print_styles', array( $this, 'print_customizer_early_theme_script' ), 1 );
+		add_action( 'customize_controls_enqueue_scripts', array( $this, 'enqueue_customizer_assets' ), 20 );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_editor_iframe_assets' ) );
 		add_action( 'admin_bar_menu', array( $this, 'register_admin_bar_nodes' ), 999 );
+	}
+
+	/**
+	 * Print the zero-FOUC theme bootstrap inside wp-admin/customize.php <head>
+	 * (with the page-load blocking loader disabled for the Customizer UI).
+	 */
+	public function print_customizer_early_theme_script(): void {
+		$this->print_early_theme_script( true );
+	}
+
+	/**
+	 * Enqueue Modern Admin Nav styles/scripts on wp-admin/customize.php controls UI
+	 * (never inside the live frontend preview iframe).
+	 */
+	public function enqueue_customizer_assets(): void {
+		$this->enqueue_admin_assets( 'customize.php' );
 	}
 
 	/**
 	 * Runs at priority 1 in <head> before paint. Reads cookie, localStorage, and
 	 * (only when active) WP Dark Mode attributes strictly checking for 'true' or ''.
 	 */
-	public function print_early_theme_script(): void {
+	public function print_early_theme_script( bool $is_customizer = false ): void {
 		$opts          = $this->settings->get_all();
 		$fresh_system  = $this->is_fresh_system_activation();
 		$user_pref     = $fresh_system ? 'system' : $this->settings->get_user_theme( get_current_user_id() );
@@ -49,7 +67,7 @@ final class Assets {
 
 		$is_iframe       = defined( 'IFRAME_REQUEST' ) && IFRAME_REQUEST;
 		$is_playground   = $this->is_playground_environment();
-		$loader_enabled  = ! $is_iframe && ! empty( $opts['loader_enabled'] ) && ! empty( $opts['loader_on_navigation'] );
+		$loader_enabled  = ! $is_iframe && ! $is_customizer && ! empty( $opts['loader_enabled'] ) && ! empty( $opts['loader_on_navigation'] );
 		$allowed_styles  = array( 'topbar_safe', 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card' );
 		$allowed_backs   = array( 'none', 'translucent', 'blur' );
 		$loader_style    = in_array( (string) $opts['loader_style'], $allowed_styles, true ) ? (string) $opts['loader_style'] : 'topbar_safe';
@@ -230,7 +248,8 @@ final class Assets {
 
 	public function enqueue_admin_assets( mixed $hook_suffix = '' ): void {
 		$opts             = $this->settings->get_all();
-		$is_settings_page = (
+		$is_customizer    = ( 'customize.php' === $hook_suffix );
+		$is_settings_page = ! $is_customizer && (
 			'settings_page_' . Admin_Page::MENU_SLUG === $hook_suffix
 			|| ( isset( $_GET['page'] ) && Admin_Page::MENU_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		);
@@ -261,7 +280,8 @@ final class Assets {
 		$topbar_speed = max( 400, min( 3000, (int) ( $opts['loader_topbar_speed'] ?? 1150 ) ) );
 		$bar_h        = ( ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] ) && $logo_h > 22 ) ? max( 32, $logo_h + 12 ) : 32;
 		$inline_vars = sprintf(
-			':root{--man-adminbar-h:%dpx;--man-sidebar-width:%dpx;--man-menu-font-size:%dpx;--man-accent:%s;--man-accent-hover:%s;--man-accent-contrast:%s;--man-density-py:%s;--man-light-canvas:%s;--man-light-surface:%s;--man-light-surface-subtle:%s;--man-light-sidebar:%s;--man-light-menu-active-bg:%s;--man-light-submenu-bg:%s;--man-light-border:%s;--man-light-text:%s;--man-light-text-muted:%s;--man-light-link:%s;--man-dark-canvas:%s;--man-dark-surface:%s;--man-dark-surface-subtle:%s;--man-dark-sidebar:%s;--man-dark-menu-active-bg:%s;--man-dark-submenu-bg:%s;--man-dark-border:%s;--man-dark-text:%s;--man-dark-text-muted:%s;--man-dark-link:%s;--man-logo-height:%dpx;--man-loader-scale:%s;--man-topbar-duration:%dms;}',
+			':root{--man-adminbar-h:%dpx;--wp-admin--admin-bar--height:%dpx;--man-sidebar-width:%dpx;--man-menu-font-size:%dpx;--man-accent:%s;--man-accent-hover:%s;--man-accent-contrast:%s;--man-density-py:%s;--man-light-canvas:%s;--man-light-surface:%s;--man-light-surface-subtle:%s;--man-light-sidebar:%s;--man-light-menu-active-bg:%s;--man-light-submenu-bg:%s;--man-light-border:%s;--man-light-text:%s;--man-light-text-muted:%s;--man-light-link:%s;--man-dark-canvas:%s;--man-dark-surface:%s;--man-dark-surface-subtle:%s;--man-dark-sidebar:%s;--man-dark-menu-active-bg:%s;--man-dark-submenu-bg:%s;--man-dark-border:%s;--man-dark-text:%s;--man-dark-text-muted:%s;--man-dark-link:%s;--man-logo-height:%dpx;--man-loader-scale:%s;--man-topbar-duration:%dms;}',
+			$bar_h,
 			$bar_h,
 			(int) $opts['sidebar_width'],
 			(int) $opts['menu_font_size'],
@@ -320,9 +340,11 @@ final class Assets {
 			'restUrl'           => esc_url_raw( rest_url( Rest_Controller::NAMESPACE . '/preference' ) ),
 			'nonce'             => wp_create_nonce( 'wp_rest' ),
 			'initialPref'       => $fresh_system ? 'system' : $this->settings->get_user_theme( get_current_user_id() ),
-			'freshSystemMode'   => $fresh_system,
-			'isSettingsPage'    => $is_settings_page,
-			'isPlayground'      => $this->is_playground_environment(),
+			'freshSystemMode'      => $fresh_system,
+			'isSettingsPage'       => $is_settings_page,
+			'isCustomizer'         => $is_customizer,
+			'enableAdminBarToggle' => ! empty( $opts['enable_admin_bar_toggle'] ),
+			'isPlayground'         => $this->is_playground_environment(),
 			'enableSearch'      => (bool) $opts['enable_sidebar_search'],
 			'rememberScroll'    => (bool) $opts['remember_scroll_position'],
 			'expandActive'      => (bool) $opts['expand_active_submenu'],

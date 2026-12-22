@@ -28,7 +28,6 @@ final class Settings {
 	private const ALLOWED_VIEW_SITE_TARGETS   = array( 'same', 'new_tab' );
 	private const ALLOWED_LOADER_STYLES       = array( 'topbar_safe', 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card' );
 	private const ALLOWED_LOADER_BACKDROPS    = array( 'none', 'translucent', 'blur' );
-	private const ALLOWED_LOADER_CLOSE_DELAYS = array( 0, 180, 240, 300, 420, 600 );
 
 	public function register_hooks(): void {
 		add_action( 'admin_init', array( $this, 'register_setting' ) );
@@ -131,7 +130,7 @@ final class Settings {
 			'loader_on_navigation'     => true,
 			'loader_on_actions'        => true,
 			'loader_show_label'        => true,
-			'loader_close_delay'       => 180,
+			'loader_close_delay'       => 120,
 		);
 	}
 
@@ -553,8 +552,8 @@ final class Settings {
 		$loader_topbar_speed = max( 400, min( 3000, $loader_topbar_speed ) );
 
 		$loader_close_delay = isset( $input['loader_close_delay'] ) ? absint( $input['loader_close_delay'] ) : (int) $defaults['loader_close_delay'];
-		if ( ! in_array( $loader_close_delay, self::ALLOWED_LOADER_CLOSE_DELAYS, true ) ) {
-			$loader_close_delay = (int) $defaults['loader_close_delay'];
+		if ( 0 !== $loader_close_delay ) {
+			$loader_close_delay = max( 5, min( 3600, $loader_close_delay ) );
 		}
 
 		return array(

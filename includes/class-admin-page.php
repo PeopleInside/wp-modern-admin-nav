@@ -881,20 +881,46 @@ final class Admin_Page {
 								</td>
 							</tr>
 							<tr>
-								<th scope="row"><label for="man-loader-close-delay"><?php echo esc_html( I18n::t( 'Show close button after' ) ); ?></label></th>
+								<th scope="row"><label for="man-loader-close-delay-preset"><?php echo esc_html( I18n::t( 'Show close button after' ) ); ?></label></th>
 								<td>
+									<?php
+									$delay_val     = (int) $opts['loader_close_delay'];
+									$delay_presets = array( 15, 30, 60, 120, 180, 240, 300, 420, 600, 0 );
+									$is_custom     = ! in_array( $delay_val, $delay_presets, true );
+									?>
 									<div class="man-inline-field">
-										<select id="man-loader-close-delay" name="<?php echo esc_attr( $key ); ?>[loader_close_delay]" data-field="loader_close_delay" data-default="<?php echo esc_attr( (string) (int) $defaults['loader_close_delay'] ); ?>">
-											<option value="180" <?php selected( (int) $opts['loader_close_delay'], 180 ); ?>><?php echo esc_html( I18n::t( '3 minutes (default)' ) ); ?></option>
-											<option value="240" <?php selected( (int) $opts['loader_close_delay'], 240 ); ?>><?php echo esc_html( I18n::t( '4 minutes' ) ); ?></option>
-											<option value="300" <?php selected( (int) $opts['loader_close_delay'], 300 ); ?>><?php echo esc_html( I18n::t( '5 minutes' ) ); ?></option>
-											<option value="420" <?php selected( (int) $opts['loader_close_delay'], 420 ); ?>><?php echo esc_html( I18n::t( '7 minutes' ) ); ?></option>
-											<option value="600" <?php selected( (int) $opts['loader_close_delay'], 600 ); ?>><?php echo esc_html( I18n::t( '10 minutes' ) ); ?></option>
-											<option value="0" <?php selected( (int) $opts['loader_close_delay'], 0 ); ?>><?php echo esc_html( I18n::t( 'Never (hide close button)' ) ); ?></option>
+										<select id="man-loader-close-delay-preset" aria-label="<?php echo esc_attr( I18n::t( 'Show close button after' ) ); ?>">
+											<option value="15" <?php selected( ! $is_custom && 15 === $delay_val ); ?>><?php echo esc_html( I18n::t( '15 seconds' ) ); ?></option>
+											<option value="30" <?php selected( ! $is_custom && 30 === $delay_val ); ?>><?php echo esc_html( I18n::t( '30 seconds' ) ); ?></option>
+											<option value="60" <?php selected( ! $is_custom && 60 === $delay_val ); ?>><?php echo esc_html( I18n::t( '1 minute' ) ); ?></option>
+											<option value="120" <?php selected( ! $is_custom && 120 === $delay_val ); ?>><?php echo esc_html( I18n::t( '2 minutes (default)' ) ); ?></option>
+											<option value="180" <?php selected( ! $is_custom && 180 === $delay_val ); ?>><?php echo esc_html( I18n::t( '3 minutes' ) ); ?></option>
+											<option value="240" <?php selected( ! $is_custom && 240 === $delay_val ); ?>><?php echo esc_html( I18n::t( '4 minutes' ) ); ?></option>
+											<option value="300" <?php selected( ! $is_custom && 300 === $delay_val ); ?>><?php echo esc_html( I18n::t( '5 minutes' ) ); ?></option>
+											<option value="420" <?php selected( ! $is_custom && 420 === $delay_val ); ?>><?php echo esc_html( I18n::t( '7 minutes' ) ); ?></option>
+											<option value="600" <?php selected( ! $is_custom && 600 === $delay_val ); ?>><?php echo esc_html( I18n::t( '10 minutes' ) ); ?></option>
+											<option value="custom" <?php selected( $is_custom ); ?>><?php echo esc_html( I18n::t( 'Custom interval…' ) ); ?></option>
+											<option value="0" <?php selected( ! $is_custom && 0 === $delay_val ); ?>><?php echo esc_html( I18n::t( 'Never (hide close button)' ) ); ?></option>
 										</select>
-										<?php $this->render_reset_icon_button( 'loader_close_delay', (string) (int) $defaults['loader_close_delay'], I18n::t( 'Show close button after' ), (int) $opts['loader_close_delay'] === (int) $defaults['loader_close_delay'] ); ?>
+										<span id="man-loader-close-delay-custom-wrap" class="man-close-delay-custom" <?php echo $is_custom ? '' : 'hidden'; ?>>
+											<input
+												id="man-loader-close-delay"
+												type="number"
+												class="small-text"
+												min="0"
+												max="3600"
+												step="1"
+												name="<?php echo esc_attr( $key ); ?>[loader_close_delay]"
+												value="<?php echo esc_attr( (string) $delay_val ); ?>"
+												data-field="loader_close_delay"
+												data-default="<?php echo esc_attr( (string) (int) $defaults['loader_close_delay'] ); ?>"
+												aria-label="<?php echo esc_attr( I18n::t( 'Custom delay in seconds' ) ); ?>"
+											/>
+											<span class="man-close-delay-unit"><?php echo esc_html( I18n::t( 'seconds' ) ); ?></span>
+										</span>
+										<?php $this->render_reset_icon_button( 'loader_close_delay', (string) (int) $defaults['loader_close_delay'], I18n::t( 'Show close button after' ), $delay_val === (int) $defaults['loader_close_delay'] ); ?>
 									</div>
-									<p class="description"><?php echo esc_html( I18n::t( 'If loading takes longer than this delay, a close (×) button appears so you can dismiss it manually.' ) ); ?></p>
+									<p class="description"><?php echo esc_html( I18n::t( 'If loading takes longer than this delay, a close (×) button appears so you can dismiss it manually (custom: 5–3600 seconds).' ) ); ?></p>
 								</td>
 							</tr>
 							<tr>

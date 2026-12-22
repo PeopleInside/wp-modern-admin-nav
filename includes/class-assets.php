@@ -96,7 +96,7 @@ final class Assets {
 				'showLabel'     => ! empty( $opts['loader_show_label'] ),
 				'reducedMotion' => ! empty( $opts['reduced_motion_respect'] ),
 				'loadingLabel'  => I18n::t( 'Loading…' ),
-				'closeDelay'    => (int) ( $opts['loader_close_delay'] ?? 180 ),
+				'closeDelay'    => (int) ( $opts['loader_close_delay'] ?? 120 ),
 				'closeLabel'    => I18n::t( 'Close loader' ),
 			),
 		);
@@ -223,7 +223,7 @@ final class Assets {
 			. "if(st==='topbar'){topbar.classList.add('is-visible');overlay.setAttribute('aria-hidden','true');}"
 			. "else{overlay.classList.add('is-visible');overlay.setAttribute('aria-hidden','false');}"
 			. "var mounted=false;var hideDone=false;var maxTimer=null;var closeTimer=null;var closeUnlocked=false;"
-			. "var closeDelaySec=(typeof cfg.loader.closeDelay==='number'&&cfg.loader.closeDelay>=0)?cfg.loader.closeDelay:180;"
+			. "var closeDelaySec=(typeof cfg.loader.closeDelay==='number'&&cfg.loader.closeDelay>=0)?cfg.loader.closeDelay:120;"
 			. "var resetClose=function(){if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}closeUnlocked=false;closeBtn.classList.remove('is-visible');closeBtn.hidden=true;if(window.__manPageLoader){window.__manPageLoader.closeUnlocked=false;}};"
 			. "var unlockClose=function(){if(hideDone)return;closeUnlocked=true;closeBtn.hidden=false;closeBtn.classList.add('is-visible');if(window.__manPageLoader){window.__manPageLoader.closeUnlocked=true;}};"
 			. "var mount=function(){if(mounted||!document.body)return;mounted=true;document.body.appendChild(topbar);document.body.appendChild(overlay);document.body.appendChild(closeBtn);};"
@@ -231,9 +231,9 @@ final class Assets {
 			. "var hideLoader=function(){if(hideDone)return;hideDone=true;if(maxTimer){clearTimeout(maxTimer);maxTimer=null;}resetClose();if(window.__manPageLoader){window.__manPageLoader.active=false;}topbar.classList.remove('is-visible');overlay.classList.remove('is-visible');overlay.removeAttribute('data-source');overlay.setAttribute('aria-hidden','true');};"
 			. "closeBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(closeUnlocked){hideLoader();}});"
 			. "window.__manPageLoader={active:true,style:st,startedAt:Date.now(),closeDelay:closeDelaySec,closeUnlocked:false,hide:hideLoader,unlockClose:unlockClose,resetClose:resetClose};"
-			. "window.addEventListener('load',function(){setTimeout(hideLoader,80);},{once:true});"
+			. "if(document.readyState==='complete'){setTimeout(hideLoader,80);}else{window.addEventListener('load',function(){setTimeout(hideLoader,80);},{once:true});}"
 			. "window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted){hideLoader();}});"
-			. "document.addEventListener('DOMContentLoaded',function(){mount();if(!hideDone&&!maxTimer&&(safeEarly||closeDelaySec===0)){maxTimer=setTimeout(hideLoader,safeEarly?6000:5000);}},{once:true});"
+			. "document.addEventListener('DOMContentLoaded',function(){mount();if(!hideDone&&!maxTimer){maxTimer=setTimeout(hideLoader,safeEarly?6000:8000);}},{once:true});"
 			. "document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&window.__manPageLoader&&window.__manPageLoader.active&&(safeEarly||window.__manPageLoader.closeUnlocked)){hideLoader();}});"
 			. "if(safeEarly){setTimeout(hideLoader,8000);}else if(closeDelaySec>0){closeTimer=setTimeout(unlockClose,closeDelaySec*1000);}else{setTimeout(hideLoader,9000);}"
 			. "}"
@@ -373,7 +373,7 @@ final class Assets {
 			'loaderOnNav'       => ! empty( $opts['loader_on_navigation'] ),
 			'loaderOnActions'   => ! empty( $opts['loader_on_actions'] ),
 			'loaderShowLabel'   => ! empty( $opts['loader_show_label'] ),
-			'loaderCloseDelay'  => (int) ( $opts['loader_close_delay'] ?? 180 ),
+			'loaderCloseDelay'  => (int) ( $opts['loader_close_delay'] ?? 120 ),
 			'reducedMotion'     => ! empty( $opts['reduced_motion_respect'] ),
 			'bridge'            => $this->wp_dark_mode->get_bridge_config(),
 			'i18n'              => array(

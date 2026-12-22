@@ -46,6 +46,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			$this->maybe_migrate_expand_active_submenu();
+			$this->maybe_migrate_v163_defaults();
 			$this->settings->register_hooks();
 			$this->assets->register_hooks();
 			$this->admin_page->register_hooks();
@@ -69,10 +70,37 @@ final class Plugin {
 		}
 		$stored = get_option( Settings::OPTION_KEY, null );
 		if ( is_array( $stored ) ) {
-			$stored['expand_active_submenu'] = true;
-			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $stored ), false );
+			$merged                          = array_merge( Settings::get_defaults(), $stored );
+			$merged['expand_active_submenu'] = true;
+			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $merged ), false );
 		}
 		update_option( 'man_v161_expand_active_migrated', 1, false );
+	}
+
+	/**
+	 * One-time v1.6.3 migration: ensure sites upgrading from <= 1.6.2 have the
+	 * "View site" link next to the custom logo and smart dark color correction
+	 * enabled by default (fixing sites affected by missing-key sanitization),
+	 * and move the unmodified old default close delay (180s) to 120s (2 min).
+	 */
+	private function maybe_migrate_v163_defaults(): void {
+		if ( get_option( 'man_v163_defaults_migrated', false ) ) {
+			return;
+		}
+		$stored = get_option( Settings::OPTION_KEY, null );
+		if ( is_array( $stored ) ) {
+			$merged                               = array_merge( Settings::get_defaults(), $stored );
+			$merged['custom_logo_show_view_site'] = true;
+			$merged['smart_dark_color_fix']       = true;
+			if ( empty( $merged['custom_logo_view_site_target'] ) ) {
+				$merged['custom_logo_view_site_target'] = 'same';
+			}
+			if ( isset( $stored['loader_close_delay'] ) && 180 === (int) $stored['loader_close_delay'] ) {
+				$merged['loader_close_delay'] = 120;
+			}
+			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $merged ), false );
+		}
+		update_option( 'man_v163_defaults_migrated', 1, false );
 	}
 
 	/**

@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.6.2 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.6.3 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -5870,6 +5870,25 @@ body.wp-admin.man-enabled .man-preview-toggle-btn.is-active::before {
   align-items: center;
   gap: 8px;
   max-width: 100%;
+}
+
+.man-close-delay-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.man-close-delay-custom[hidden] {
+  display: none !important;
+}
+
+.man-close-delay-custom input[type="number"] {
+  width: 78px;
+}
+
+.man-close-delay-unit {
+  font-size: 13px;
+  color: var(--man-text-muted);
 }
 
 .man-logo-url-row {

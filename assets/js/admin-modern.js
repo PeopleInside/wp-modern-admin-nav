@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.6.2 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.6.3 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -1731,6 +1731,66 @@
       });
     });
 
+    const closeDelayPresetEl = document.getElementById('man-loader-close-delay-preset');
+    const closeDelayInputEl = document.getElementById('man-loader-close-delay');
+    const closeDelayCustomWrap = document.getElementById('man-loader-close-delay-custom-wrap');
+    const CLOSE_DELAY_PRESETS = new Set(['15', '30', '60', '120', '180', '240', '300', '420', '600', '0']);
+
+    const syncCloseDelayPresetUI = () => {
+      if (!closeDelayPresetEl || !closeDelayInputEl || !closeDelayCustomWrap) return;
+      const val = String(closeDelayInputEl.value || '').trim();
+      if (CLOSE_DELAY_PRESETS.has(val)) {
+        closeDelayPresetEl.value = val;
+        closeDelayCustomWrap.hidden = true;
+      } else {
+        closeDelayPresetEl.value = 'custom';
+        closeDelayCustomWrap.hidden = false;
+      }
+    };
+
+    if (closeDelayPresetEl && closeDelayInputEl && closeDelayCustomWrap) {
+      let lastCustomDelay = !CLOSE_DELAY_PRESETS.has(String(closeDelayInputEl.value)) && parseInt(closeDelayInputEl.value, 10) >= 5
+        ? String(parseInt(closeDelayInputEl.value, 10))
+        : '45';
+
+      closeDelayPresetEl.addEventListener('change', () => {
+        if (closeDelayPresetEl.value === 'custom') {
+          closeDelayCustomWrap.hidden = false;
+          const cur = parseInt(closeDelayInputEl.value, 10);
+          if (!Number.isFinite(cur) || cur < 5 || CLOSE_DELAY_PRESETS.has(String(cur))) {
+            closeDelayInputEl.value = lastCustomDelay;
+          }
+          closeDelayInputEl.focus();
+        } else {
+          closeDelayCustomWrap.hidden = true;
+          closeDelayInputEl.value = closeDelayPresetEl.value;
+        }
+        closeDelayInputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        closeDelayInputEl.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      closeDelayInputEl.addEventListener('input', () => {
+        const cur = parseInt(closeDelayInputEl.value, 10);
+        if (Number.isFinite(cur) && cur >= 5 && cur <= 3600) {
+          lastCustomDelay = String(cur);
+        }
+      });
+
+      closeDelayInputEl.addEventListener('change', () => {
+        if (closeDelayPresetEl.value === 'custom') {
+          const cur = parseInt(closeDelayInputEl.value, 10);
+          if (!Number.isFinite(cur) || cur < 5) {
+            closeDelayInputEl.value = '5';
+          } else if (cur > 3600) {
+            closeDelayInputEl.value = '3600';
+          }
+          lastCustomDelay = String(closeDelayInputEl.value);
+        }
+      });
+
+      syncCloseDelayPresetUI();
+    }
+
     const restoreSingleInput = (field, rawDefault) => {
       const input = getFieldControl(form, field);
       if (!input) return;
@@ -1752,6 +1812,9 @@
         const out = input.parentElement?.querySelector('.man-range-value');
         const unit = input.getAttribute('data-unit') || 'px';
         if (out) out.textContent = input.value + unit;
+      }
+      if (field === 'loader_close_delay') {
+        syncCloseDelayPresetUI();
       }
     };
 
@@ -3549,7 +3612,7 @@
       const raw = cfg.loaderCloseDelay;
       if (raw === 0 || raw === '0') return 0;
       const parsed = parseInt(raw, 10);
-      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 180;
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 120;
     };
 
     const resetCloseButton = () => {
@@ -3723,6 +3786,9 @@
       } else if (closeDelaySec > 0) {
         // Keep loader active while genuinely waiting, and reveal × strictly after the configured delay.
         scheduleCloseButton(closeDelaySec);
+        if (activeSource === 'ajax' && timeoutMs && timeoutMs > 0 && timeoutMs <= 15000) {
+          hideTimer = window.setTimeout(() => hide(true), timeoutMs);
+        }
       } else {
         // If close button is disabled ("Never"), retain the safety timeout so users can never get locked out.
         resetCloseButton();
@@ -3771,14 +3837,211 @@
       });
     }
 
-    // Always clean up on bfcache restore; Escape closes preview/safe mode immediately or long-running loader after × unlocks.
+    // Track real page unloads and async/SPA completions so plugin searches and AJAX/REST saves never leave the loader stuck.
+    let isUnloading = false;
+    let inFlightFetch = 0;
+    let inFlightXhr = 0;
+    let sawAsyncAfterShow = false;
+    let asyncDismissTimer = null;
+
+    const clearAsyncDismiss = () => {
+      if (asyncDismissTimer) {
+        window.clearTimeout(asyncDismissTimer);
+        asyncDismissTimer = null;
+      }
+    };
+
+    const isLoaderVisible = () =>
+      overlay.classList.contains('is-visible') || topbar.classList.contains('is-visible');
+
+    const scheduleAsyncDismiss = (delayMs = 260) => {
+      if (isUnloading) return;
+      if (!activeSource || activeSource === 'preview' || activeSource === 'pageload') return;
+      if (!isLoaderVisible()) return;
+      clearAsyncDismiss();
+      asyncDismissTimer = window.setTimeout(() => {
+        asyncDismissTimer = null;
+        if (isUnloading) return;
+        if (!activeSource || activeSource === 'preview' || activeSource === 'pageload') return;
+        if (inFlightFetch > 0 || inFlightXhr > 0) return;
+        hide(true);
+      }, delayMs);
+    };
+
+    const isHeartbeatRequest = (urlStr, bodyVal) => {
+      try {
+        const u = String(urlStr || '').toLowerCase();
+        if (u.includes('action=heartbeat')) return true;
+        if (typeof bodyVal === 'string' && bodyVal.toLowerCase().includes('action=heartbeat')) return true;
+        if (bodyVal && typeof URLSearchParams !== 'undefined' && bodyVal instanceof URLSearchParams) {
+          if (bodyVal.get('action') === 'heartbeat') return true;
+        }
+        if (bodyVal && typeof FormData !== 'undefined' && bodyVal instanceof FormData) {
+          if (bodyVal.get('action') === 'heartbeat') return true;
+        }
+      } catch (_err) {}
+      return false;
+    };
+
+    const onAsyncStart = () => {
+      clearAsyncDismiss();
+      if (activeSource === 'ajax' || activeSource === 'form' || activeSource === 'nav') {
+        sawAsyncAfterShow = true;
+      }
+    };
+
+    const onAsyncEnd = () => {
+      if (sawAsyncAfterShow && inFlightFetch <= 0 && inFlightXhr <= 0) {
+        scheduleAsyncDismiss(260);
+      }
+    };
+
+    window.addEventListener('beforeunload', () => {
+      isUnloading = true;
+      clearAsyncDismiss();
+    });
+    window.addEventListener('pagehide', () => {
+      isUnloading = true;
+      clearAsyncDismiss();
+    });
     window.addEventListener('pageshow', (ev) => {
+      isUnloading = false;
+      clearAsyncDismiss();
       if (ev && ev.persisted) hide(true);
       else if (activeSource !== 'pageload') hide(true);
     });
+
+    // If the early <head> loader was still active after the page finished loading (e.g. deferred JS ran post-load), clear it now.
+    if (activeSource === 'pageload') {
+      if (document.readyState === 'complete') {
+        window.setTimeout(() => {
+          if (activeSource === 'pageload') hide(true);
+        }, 80);
+      } else {
+        window.setTimeout(() => {
+          if (activeSource === 'pageload' && !isUnloading) hide(true);
+        }, 8000);
+      }
+    }
+
+    if (!window.__manNetTrackerInstalled) {
+      window.__manNetTrackerInstalled = true;
+      const tracker = {
+        onStart: () => {},
+        onEnd: () => {},
+        onRouteChange: () => {},
+      };
+      window.__manNetTracker = tracker;
+
+      if (typeof window.fetch === 'function') {
+        const origFetch = window.fetch;
+        window.fetch = function (input, init) {
+          const reqUrl = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+          const reqBody = init && init.body !== undefined ? init.body : null;
+          const track = !isHeartbeatRequest(reqUrl, reqBody);
+          if (track) {
+            inFlightFetch += 1;
+            tracker.onStart();
+          }
+          let result;
+          try {
+            result = origFetch.apply(this, arguments);
+          } catch (err) {
+            if (track) {
+              inFlightFetch = Math.max(0, inFlightFetch - 1);
+              tracker.onEnd();
+            }
+            throw err;
+          }
+          if (track && result && typeof result.finally === 'function') {
+            result.finally(() => {
+              inFlightFetch = Math.max(0, inFlightFetch - 1);
+              tracker.onEnd();
+            });
+          } else if (track && result && typeof result.then === 'function') {
+            result.then(
+              () => {
+                inFlightFetch = Math.max(0, inFlightFetch - 1);
+                tracker.onEnd();
+              },
+              () => {
+                inFlightFetch = Math.max(0, inFlightFetch - 1);
+                tracker.onEnd();
+              }
+            );
+          } else if (track) {
+            inFlightFetch = Math.max(0, inFlightFetch - 1);
+            tracker.onEnd();
+          }
+          return result;
+        };
+      }
+
+      if (typeof window.XMLHttpRequest === 'function' && window.XMLHttpRequest.prototype) {
+        const xhrMeta = new WeakMap();
+        const origOpen = window.XMLHttpRequest.prototype.open;
+        const origSend = window.XMLHttpRequest.prototype.send;
+        window.XMLHttpRequest.prototype.open = function (_method, url) {
+          xhrMeta.set(this, String(url || ''));
+          return origOpen.apply(this, arguments);
+        };
+        window.XMLHttpRequest.prototype.send = function (body) {
+          const url = xhrMeta.get(this) || '';
+          const track = !isHeartbeatRequest(url, body);
+          if (track) {
+            let ended = false;
+            const finish = () => {
+              if (ended) return;
+              ended = true;
+              inFlightXhr = Math.max(0, inFlightXhr - 1);
+              tracker.onEnd();
+            };
+            inFlightXhr += 1;
+            tracker.onStart();
+            this.addEventListener('loadend', finish, { once: true });
+            try {
+              return origSend.apply(this, arguments);
+            } catch (err) {
+              finish();
+              throw err;
+            }
+          }
+          return origSend.apply(this, arguments);
+        };
+      }
+
+      if (window.history && typeof window.history.pushState === 'function') {
+        const origPush = window.history.pushState;
+        window.history.pushState = function () {
+          const ret = origPush.apply(this, arguments);
+          tracker.onRouteChange();
+          return ret;
+        };
+      }
+      if (window.history && typeof window.history.replaceState === 'function') {
+        const origReplace = window.history.replaceState;
+        window.history.replaceState = function () {
+          const ret = origReplace.apply(this, arguments);
+          tracker.onRouteChange();
+          return ret;
+        };
+      }
+      window.addEventListener('popstate', () => tracker.onRouteChange());
+    }
+
+    if (window.__manNetTracker) {
+      window.__manNetTracker.onStart = onAsyncStart;
+      window.__manNetTracker.onEnd = onAsyncEnd;
+      window.__manNetTracker.onRouteChange = () => {
+        if (inFlightFetch <= 0 && inFlightXhr <= 0) {
+          scheduleAsyncDismiss(300);
+        }
+      };
+    }
+
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (!overlay.classList.contains('is-visible') && !topbar.classList.contains('is-visible')) return;
+      if (!isLoaderVisible()) return;
       if (safeMode || activeSource === 'preview' || closeUnlocked || (earlyState && earlyState.closeUnlocked)) {
         hide(true);
       }
@@ -3827,6 +4090,15 @@
       '[data-man-no-loader]',
     ].join(', ');
 
+    const startLoaderDeferred = (label, timeoutMs, source, checkCancelled) => {
+      sawAsyncAfterShow = false;
+      clearAsyncDismiss();
+      window.setTimeout(() => {
+        if (checkCancelled && checkCancelled()) return;
+        show(label, null, null, null, timeoutMs, source);
+      }, 0);
+    };
+
     if (cfg.loaderOnActions) {
       document.addEventListener('submit', (event) => {
         const form = event.target;
@@ -3837,6 +4109,11 @@
 
         const method = (form.getAttribute('method') || 'get').toLowerCase();
         const formAction = (form.getAttribute('action') || '').toLowerCase();
+        const isSearchForm =
+          method === 'get' &&
+          (form.matches('.search-form, #search-plugins-form, .search-plugins') ||
+            Boolean(form.querySelector('input[type="search"], input[name="s"]')));
+
         let label = i18n.loading || 'Loading…';
         if (form.classList.contains('man-settings-form') || method === 'post') {
           if (formAction.includes('delete') || (submitter && /delete|trash|elimina/i.test(submitter.name + ' ' + submitter.value))) {
@@ -3849,15 +4126,15 @@
             label = i18n.saving || 'Saving…';
           }
         }
-        if (safeMode) {
-          window.setTimeout(() => {
-            if (!event.defaultPrevented && !form.hasAttribute('data-man-no-loader')) {
-              show(label, null, null, null, 12000, 'form');
-            }
-          }, 0);
-        } else {
-          show(label, null, null, null, 45000, 'form');
-        }
+
+        const source = isSearchForm ? 'ajax' : 'form';
+        const timeoutMs = isSearchForm ? 10000 : (safeMode ? 12000 : 45000);
+        startLoaderDeferred(
+          label,
+          timeoutMs,
+          source,
+          () => event.defaultPrevented || form.hasAttribute('data-man-no-loader')
+        );
       });
     }
 
@@ -3887,22 +4164,8 @@
         }
         const isAjax = actionEl.matches('.update-now, .install-now, .activate-now') && actionEl.getAttribute('data-slug');
         const label = getActionLabelFromHrefOrClass(actionEl, rawHref);
-        if (safeMode) {
-          window.setTimeout(() => {
-            if (!event.defaultPrevented) {
-              show(label, null, null, null, isAjax ? 15000 : 8000, isAjax ? 'ajax' : 'nav');
-            }
-          }, 0);
-        } else {
-          show(
-            label,
-            null,
-            null,
-            null,
-            isAjax ? 45000 : 12000,
-            isAjax ? 'ajax' : 'nav'
-          );
-        }
+        const timeoutMs = isAjax ? (safeMode ? 15000 : 45000) : (safeMode ? 8000 : 12000);
+        startLoaderDeferred(label, timeoutMs, isAjax ? 'ajax' : 'nav', () => event.defaultPrevented);
         return;
       }
 
@@ -3925,25 +4188,26 @@
       }
       if (/export|download|man_export/i.test(parsed.search)) return;
 
-      if (safeMode) {
-        window.setTimeout(() => {
-          if (!event.defaultPrevented) {
-            show(i18n.loading || 'Loading…', null, null, null, 8000, 'nav');
-          }
-        }, 0);
-      } else {
-        show(i18n.loading || 'Loading…', null, null, null, 12000, 'nav');
-      }
+      startLoaderDeferred(
+        i18n.loading || 'Loading…',
+        safeMode ? 8000 : 12000,
+        'nav',
+        () => event.defaultPrevented
+      );
     });
 
-    // Show/dismiss loader cleanly around WordPress AJAX plugin/theme updates.
+    // Show/dismiss loader cleanly around WordPress AJAX plugin/theme updates and generic jQuery AJAX actions.
     if (window.jQuery && typeof window.jQuery === 'function') {
       const $doc = window.jQuery(document);
       if (cfg.loaderOnActions) {
         $doc.on('wp-plugin-updating wp-theme-updating', () => {
+          sawAsyncAfterShow = true;
+          clearAsyncDismiss();
           show(i18n.updating || 'Updating…', null, null, null, 45000, 'ajax');
         });
         $doc.on('wp-plugin-installing wp-theme-installing', () => {
+          sawAsyncAfterShow = true;
+          clearAsyncDismiss();
           show(i18n.installing || 'Installing…', null, null, null, 45000, 'ajax');
         });
       }
@@ -3961,31 +4225,30 @@
       ].join(' ');
 
       $doc.on(wpAjaxEvents, () => {
-        window.setTimeout(hide, 220);
+        window.setTimeout(() => hide(true), 220);
       });
       $doc.on('ajaxStop', () => {
-        if (activeSource === 'ajax') {
-          window.setTimeout(hide, 180);
+        if (activeSource === 'ajax' || activeSource === 'form' || activeSource === 'nav') {
+          scheduleAsyncDismiss(220);
         }
       });
-      if (safeMode) {
-        $doc.on('ajaxComplete ajaxError', () => {
-          if (activeSource === 'ajax') {
-            window.setTimeout(hide, 200);
-          }
-        });
-      }
+      $doc.on('ajaxComplete ajaxError', (_ev, _xhr, settings) => {
+        const reqUrl = settings && settings.url ? settings.url : '';
+        const reqData = settings && settings.data ? settings.data : '';
+        if (isHeartbeatRequest(reqUrl, reqData)) return;
+        if (activeSource === 'ajax' || activeSource === 'form' || activeSource === 'nav') {
+          scheduleAsyncDismiss(260);
+        }
+      });
     }
 
-    if (safeMode) {
-      const dismissStuckAjax = () => {
-        if (activeSource === 'ajax') {
-          window.setTimeout(hide, 200);
-        }
-      };
-      window.addEventListener('error', dismissStuckAjax);
-      window.addEventListener('unhandledrejection', dismissStuckAjax);
-    }
+    const dismissStuckAjax = () => {
+      if (activeSource === 'ajax' || (activeSource === 'form' && sawAsyncAfterShow)) {
+        scheduleAsyncDismiss(240);
+      }
+    };
+    window.addEventListener('error', dismissStuckAjax);
+    window.addEventListener('unhandledrejection', dismissStuckAjax);
   }
 
   function initCustomizerThemeToggle() {

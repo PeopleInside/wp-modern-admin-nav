@@ -4,13 +4,18 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.3 =
+* Fix: Fixed the preloader / action loader getting stuck on plugin searches, SPA navigation, and AJAX/REST settings saves (such as Vigilant) by passively tracking `fetch`, `XMLHttpRequest`, `history.pushState`/`replaceState`, and jQuery AJAX completions (excluding WordPress Heartbeat), dismissing non-navigation loaders as soon as requests finish, and auto-clearing stuck early page-load loaders once the page is ready.
+* Fix: Fixed the one-time upgrade migration bug that could save newly added default-ON options (`custom_logo_show_view_site`, `smart_dark_color_fix`) as disabled when upgrading directly from `<= 1.6.0`, and added a one-time v1.6.3 migration to enable the **"View site"** link and Smart dark mode color correction by default on upgraded sites (later manual changes are always respected).
+* Enhancement: Changed the default **Show close button (×) after** delay from 3 minutes to **2 minutes** (`120` seconds), added shorter presets (`15 seconds`, `30 seconds`, `1 minute`), and added a **Custom interval** option (`5`–`3600` seconds).
 
 = 1.6.2 =
 * Feature: Added a **"View site"** link (`custom_logo_show_view_site`, enabled by default) next to the top-left custom admin bar logo so quick access to the public site is restored when the site name is replaced.

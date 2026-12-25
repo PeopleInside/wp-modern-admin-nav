@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.6.3 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.6.4 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -2944,8 +2944,10 @@
       '[aria-modal="true"]',
       '[class*="inactivity"]',
       '[id*="inactivity"]',
-      '[class*="overlay"]:not(.wp-full-overlay):not(.wp-full-overlay-sidebar):not(.wp-full-overlay-sidebar-content):not(.wp-full-overlay-main):not(.wp-full-overlay-header):not(.wp-full-overlay-footer)',
-      '[id*="overlay"]',
+      // Note: Do not match generic [class*="overlay"] / [id*="overlay"] ancestors in SKIP_SELECTOR,
+      // because plugins whose slug/wrapper contains "overlay" (e.g. hide-video-overlay) would otherwise
+      // skip dark-mode inline background and contrast fixes for their entire settings page.
+      // Real modal/fullscreen overlay backdrops are skipped per-element inside applyFixToElement().
       '[class*="backdrop"]',
       '[id*="backdrop"]',
     ].join(', ');
@@ -3215,6 +3217,17 @@
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
       // Skip fullscreen fixed overlays unless explicitly scanning a floating portal popover/menu.
       if (cs.position === 'fixed' && !allowFixed) return;
+      // Skip genuine floating/modal overlay backdrops without blocking normal plugin pages
+      // whose class or id happens to contain "overlay" (e.g. hide-video-overlay settings).
+      if (!allowFixed && cs.position === 'absolute') {
+        const selfIdClass = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+        if (selfIdClass.includes('overlay')) {
+          const overlayBg = parseRgba(cs.backgroundColor);
+          const overlayAlpha = overlayBg ? overlayBg.a : 0;
+          const isTransparentBackdrop = overlayAlpha < 0.35 || cs.pointerEvents === 'none';
+          if (isTransparentBackdrop) return;
+        }
+      }
 
       const bg = parseRgba(cs.backgroundColor);
       const fg = parseRgba(cs.color);

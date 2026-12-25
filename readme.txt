@@ -4,13 +4,18 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.3
+Stable tag: 1.6.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.4 =
+* Fix: Fixed third-party plugin settings boxes with inline light neutral backgrounds (such as `style="background:#fff"`, `style="background: #fff"`, `style="background:#f6f7f7"`, `#f0f0f1`, `white`, and `rgb(255, 255, 255)`) staying bright white in Dark Mode while WordPress `.description` text inside them was lightened — adding safe zero-FOUC CSS overrides (preserving tinted semantic notices, translucent `rgba(...)` boxes, left accent borders, editors, buttons, and 2FA QR code frames).
+* Fix: Fixed `SKIP_SELECTOR` in the Smart Contrast Auto-Fixer excluding entire third-party plugin settings pages whose wrapper class or ID contains `overlay` (such as `hide-video-overlay`). Generic modal backdrop protection now runs per-element only on floating/transparent overlay layers.
+* Fix: Improved Dark Mode readability for generic `<code>` and `<pre>` elements inside `#wpbody-content` (including inside darkened plugin info boxes) using a translucent surface and high-contrast foreground.
 
 = 1.6.3 =
 * Fix: Fixed the preloader / action loader getting stuck on plugin searches, SPA navigation, and AJAX/REST settings saves (such as Vigilant) by passively tracking `fetch`, `XMLHttpRequest`, `history.pushState`/`replaceState`, and jQuery AJAX completions (excluding WordPress Heartbeat), dismissing non-navigation loaders as soon as requests finish, and auto-clearing stuck early page-load loaders once the page is ready.

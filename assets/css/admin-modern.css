@@ -1,5 +1,5 @@
 /*
- * Modern Admin Nav v1.6.3 — WordPress 7.2 Production Stylesheet
+ * Modern Admin Nav v1.6.4 — WordPress 7.2 Production Stylesheet
  * Complete wp-admin dark/light coverage (Dashboard, Welcome Panel, Activity,
  * Media Library modal, Add Plugins / Plugins cards, Users / Lists, modernized buttons,
  * collapsed-by-default submenus, dual-mode color kits, granular resets,
@@ -9461,4 +9461,138 @@ html:not([data-man-mode]) .man-floating-theme-toggle .man-icon-system,
 html[data-man-mode="dark"] .man-floating-theme-toggle .man-icon-moon,
 html[data-man-mode="light"] .man-floating-theme-toggle .man-icon-sun {
   display: block;
+}
+
+/* ==========================================================================
+ * Inline light neutral backgrounds & nested <code> readability (Dark Mode)
+ * Fixes third-party plugin boxes using inline style="background:#fff" /
+ * "background:#f6f7f7" / "background: #fff" etc. staying bright white while
+ * WordPress .description text inside them is lightened in Dark Mode.
+ * Deliberately preserves tinted semantic backgrounds (#fff8e5, #fff0f0),
+ * translucent rgba(...) boxes, QR code frames, editors, and accent left borders.
+ * ========================================================================== */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled
+  #wpbody-content
+  :is(
+    [style*="background:#fff;" i],
+    [style*="background:#fff " i],
+    [style$="background:#fff" i],
+    [style*="background: #fff;" i],
+    [style*="background: #fff " i],
+    [style$="background: #fff" i],
+    [style*="background:#ffffff" i],
+    [style*="background: #ffffff" i],
+    [style*="background-color:#fff;" i],
+    [style*="background-color:#fff " i],
+    [style$="background-color:#fff" i],
+    [style*="background-color: #fff;" i],
+    [style*="background-color: #fff " i],
+    [style$="background-color: #fff" i],
+    [style*="background-color:#ffffff" i],
+    [style*="background-color: #ffffff" i],
+    [style*="background:#f6f7f7" i],
+    [style*="background: #f6f7f7" i],
+    [style*="background-color:#f6f7f7" i],
+    [style*="background-color: #f6f7f7" i],
+    [style*="background:#f0f0f1" i],
+    [style*="background: #f0f0f1" i],
+    [style*="background-color:#f0f0f1" i],
+    [style*="background-color: #f0f0f1" i],
+    [style*="background:#f9f9f9" i],
+    [style*="background: #f9f9f9" i],
+    [style*="background-color:#f9f9f9" i],
+    [style*="background-color: #f9f9f9" i],
+    [style*="background:#f8f9fa" i],
+    [style*="background: #f8f9fa" i],
+    [style*="background-color:#f8f9fa" i],
+    [style*="background-color: #f8f9fa" i],
+    [style*="background:#f8fafc" i],
+    [style*="background: #f8fafc" i],
+    [style*="background-color:#f8fafc" i],
+    [style*="background-color: #f8fafc" i],
+    [style*="background:#f7f7f7" i],
+    [style*="background: #f7f7f7" i],
+    [style*="background-color:#f7f7f7" i],
+    [style*="background-color: #f7f7f7" i],
+    [style*="background:#f5f5f5" i],
+    [style*="background: #f5f5f5" i],
+    [style*="background-color:#f5f5f5" i],
+    [style*="background-color: #f5f5f5" i],
+    [style*="background:#f4f4f4" i],
+    [style*="background: #f4f4f4" i],
+    [style*="background-color:#f4f4f4" i],
+    [style*="background-color: #f4f4f4" i],
+    [style*="background:#f1f1f1" i],
+    [style*="background: #f1f1f1" i],
+    [style*="background-color:#f1f1f1" i],
+    [style*="background-color: #f1f1f1" i],
+    [style*="background:#f1f5f9" i],
+    [style*="background: #f1f5f9" i],
+    [style*="background-color:#f1f5f9" i],
+    [style*="background-color: #f1f5f9" i],
+    [style*="background:#fafafa" i],
+    [style*="background: #fafafa" i],
+    [style*="background-color:#fafafa" i],
+    [style*="background-color: #fafafa" i],
+    [style*="background:#fcfcfc" i],
+    [style*="background: #fcfcfc" i],
+    [style*="background-color:#fcfcfc" i],
+    [style*="background-color: #fcfcfc" i],
+    [style*="background:#eee;" i],
+    [style*="background:#eee " i],
+    [style$="background:#eee" i],
+    [style*="background: #eee;" i],
+    [style*="background: #eee " i],
+    [style$="background: #eee" i],
+    [style*="background:#eeeeee" i],
+    [style*="background: #eeeeee" i],
+    [style*="background-color:#eee;" i],
+    [style*="background-color: #eee;" i],
+    [style*="background-color:#eeeeee" i],
+    [style*="background-color: #eeeeee" i],
+    [style*="background:white" i],
+    [style*="background: white" i],
+    [style*="background-color:white" i],
+    [style*="background-color: white" i],
+    [style*="rgb(255, 255, 255)" i],
+    [style*="rgb(255,255,255)" i],
+    [style*="rgb(246, 247, 247)" i],
+    [style*="rgb(246,247,247)" i],
+    [style*="rgb(240, 240, 241)" i],
+    [style*="rgb(240,240,241)" i]
+  ):not(
+    .man-preserve-color,
+    .wp-dark-mode-ignore,
+    .wp-color-result,
+    .man-swatch-preview,
+    .vigilante-totp-qr-container,
+    .vigilante-totp-setup-qr,
+    .button,
+    .button-primary,
+    .button-secondary,
+    .button-link-delete,
+    .components-button,
+    img,
+    svg,
+    canvas,
+    video,
+    iframe
+  ) {
+  background-color: var(--man-surface-subtle) !important;
+  background-image: none !important;
+  color: var(--man-text) !important;
+  border-top-color: var(--man-border);
+  border-right-color: var(--man-border);
+  border-bottom-color: var(--man-border);
+}
+
+/* Keep nested <code> and <pre> blocks readable in Dark Mode across plugin settings */
+:is(html[data-man-theme="dark"], html[data-wp-dark-mode-active="true"]:not([data-man-theme="light"]))
+  body.wp-admin.man-enabled
+  #wpbody-content
+  :is(code, pre):not(.man-preserve-color, .man-preserve-color *, .wp-dark-mode-ignore, .wp-dark-mode-ignore *, .CodeMirror *, .cm-editor *, .ace_editor *) {
+  background-color: color-mix(in srgb, var(--man-text) 10%, transparent) !important;
+  color: var(--man-text) !important;
+  border-color: var(--man-border) !important;
 }

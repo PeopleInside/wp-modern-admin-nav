@@ -563,7 +563,7 @@ final class Admin_Page {
 								$this->render_feature_checkbox( $key, 'expand_active_submenu', I18n::t( 'Keep active parent menu open and highlight the current submenu item (off keeps sidebar compact)' ), ! empty( $opts['expand_active_submenu'] ), ! empty( $defaults['expand_active_submenu'] ) );
 								$this->render_feature_checkbox( $key, 'enable_hover_submenus', I18n::t( 'Show floating submenus on hover (off = click to expand inline)' ), ! empty( $opts['enable_hover_submenus'] ), ! empty( $defaults['enable_hover_submenus'] ) );
 								$this->render_feature_checkbox( $key, 'enable_admin_bar_toggle', I18n::t( 'Show dark mode toggle in top admin bar' ), ! empty( $opts['enable_admin_bar_toggle'] ), ! empty( $defaults['enable_admin_bar_toggle'] ) );
-								$this->render_feature_checkbox( $key, 'show_footer_info', I18n::t( 'Show PHP, memory, WP Memory, and IP info in admin footer (admins only)' ), ! empty( $opts['show_footer_info'] ), ! empty( $defaults['show_footer_info'] ) );
+								$this->render_feature_checkbox( $key, 'show_footer_info', I18n::t( 'Show PHP, database, memory, WP Memory, and IP info in admin footer (admins only)' ), ! empty( $opts['show_footer_info'] ), ! empty( $defaults['show_footer_info'] ) );
 								$this->render_feature_checkbox( $key, 'wp_dark_mode_sync', I18n::t( 'Synchronize with WP Dark Mode' ), ! empty( $opts['wp_dark_mode_sync'] ), ! empty( $defaults['wp_dark_mode_sync'] ) );
 								$this->render_feature_checkbox( $key, 'preserve_accent_contrast', I18n::t( 'Exclude active accent buttons from color inversion' ), ! empty( $opts['preserve_accent_contrast'] ), ! empty( $defaults['preserve_accent_contrast'] ) );
 								$this->render_feature_checkbox( $key, 'smart_dark_color_fix', I18n::t( 'Smart dark mode color correction (softens overly bright/neon plugin colors)' ), ! empty( $opts['smart_dark_color_fix'] ), ! empty( $defaults['smart_dark_color_fix'] ) );
@@ -674,20 +674,35 @@ final class Admin_Page {
 						<tr>
 							<th scope="row"><?php echo esc_html( I18n::t( '"View site" link' ) ); ?></th>
 							<td>
-								<?php $this->render_feature_checkbox( $key, 'custom_logo_show_view_site', I18n::t( 'Show "View site" link next to the top-left logo' ), ! empty( $opts['custom_logo_show_view_site'] ), ! empty( $defaults['custom_logo_show_view_site'] ) ); ?>
-								<p class="description"><?php echo esc_html( I18n::t( 'Restores quick access to your public site when the custom logo replaces the site name.' ) ); ?></p>
+								<?php $this->render_feature_checkbox( $key, 'custom_logo_show_view_site', I18n::t( 'Show "View site" link in the admin bar' ), ! empty( $opts['custom_logo_show_view_site'] ), ! empty( $defaults['custom_logo_show_view_site'] ) ); ?>
+								<p class="description"><?php echo esc_html( I18n::t( 'Enabled by default for quick access to your public site with distinct icons for same window and new tab.' ) ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="man-custom-logo-view-site-target"><?php echo esc_html( I18n::t( 'Open "View site" in' ) ); ?></label></th>
+							<th scope="row"><label for="man-custom-logo-view-site-position"><?php echo esc_html( I18n::t( '"View site" position' ) ); ?></label></th>
 							<td>
 								<div class="man-inline-field">
-									<select id="man-custom-logo-view-site-target" name="<?php echo esc_attr( $key ); ?>[custom_logo_view_site_target]" data-field="custom_logo_view_site_target" data-default="<?php echo esc_attr( (string) $defaults['custom_logo_view_site_target'] ); ?>">
-										<option value="same" <?php selected( $opts['custom_logo_view_site_target'] ?? 'same', 'same' ); ?>><?php echo esc_html( I18n::t( 'Same window' ) ); ?></option>
-										<option value="new_tab" <?php selected( $opts['custom_logo_view_site_target'] ?? 'same', 'new_tab' ); ?>><?php echo esc_html( I18n::t( 'New tab' ) ); ?></option>
+									<select id="man-custom-logo-view-site-position" name="<?php echo esc_attr( $key ); ?>[custom_logo_view_site_position]" data-field="custom_logo_view_site_position" data-default="<?php echo esc_attr( (string) $defaults['custom_logo_view_site_position'] ); ?>">
+										<option value="left" <?php selected( $opts['custom_logo_view_site_position'] ?? 'left', 'left' ); ?>><?php echo esc_html( I18n::t( 'Left (next to logo)' ) ); ?></option>
+										<option value="right" <?php selected( $opts['custom_logo_view_site_position'] ?? 'left', 'right' ); ?>><?php echo esc_html( I18n::t( 'Right (next to profile)' ) ); ?></option>
+										<option value="logo_submenu" <?php selected( $opts['custom_logo_view_site_position'] ?? 'left', 'logo_submenu' ); ?>><?php echo esc_html( I18n::t( 'Submenu on logo hover' ) ); ?></option>
 									</select>
-									<?php $this->render_reset_icon_button( 'custom_logo_view_site_target', (string) $defaults['custom_logo_view_site_target'], I18n::t( 'Open "View site" in' ), ( $opts['custom_logo_view_site_target'] ?? 'same' ) === $defaults['custom_logo_view_site_target'] ); ?>
+									<?php $this->render_reset_icon_button( 'custom_logo_view_site_position', (string) $defaults['custom_logo_view_site_position'], I18n::t( '"View site" position' ), ( $opts['custom_logo_view_site_position'] ?? 'left' ) === $defaults['custom_logo_view_site_position'] ); ?>
 								</div>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="man-custom-logo-view-site-display"><?php echo esc_html( I18n::t( '"View site" options' ) ); ?></label></th>
+							<td>
+								<div class="man-inline-field">
+									<select id="man-custom-logo-view-site-display" name="<?php echo esc_attr( $key ); ?>[custom_logo_view_site_display]" data-field="custom_logo_view_site_display" data-default="<?php echo esc_attr( (string) $defaults['custom_logo_view_site_display'] ); ?>">
+										<option value="both" <?php selected( $opts['custom_logo_view_site_display'] ?? 'both', 'both' ); ?>><?php echo esc_html( I18n::t( 'Both options (same window + new tab)' ) ); ?></option>
+										<option value="same" <?php selected( $opts['custom_logo_view_site_display'] ?? 'both', 'same' ); ?>><?php echo esc_html( I18n::t( 'Same window only' ) ); ?></option>
+										<option value="new_tab" <?php selected( $opts['custom_logo_view_site_display'] ?? 'both', 'new_tab' ); ?>><?php echo esc_html( I18n::t( 'New tab only' ) ); ?></option>
+									</select>
+									<?php $this->render_reset_icon_button( 'custom_logo_view_site_display', (string) $defaults['custom_logo_view_site_display'], I18n::t( '"View site" options' ), ( $opts['custom_logo_view_site_display'] ?? 'both' ) === $defaults['custom_logo_view_site_display'] ); ?>
+								</div>
+								<p class="description"><?php echo esc_html( I18n::t( 'Shows distinct icons after "View site": window with inner arrow for same window, external arrow for new tab.' ) ); ?></p>
 							</td>
 						</tr>
 					</tbody>

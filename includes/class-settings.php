@@ -26,6 +26,8 @@ final class Settings {
 	private const ALLOWED_LOGO_POS         = array( 'top-left', 'top-right' );
 	private const ALLOWED_LOGO_FRAME          = array( 'none', 'rounded', 'circle' );
 	private const ALLOWED_VIEW_SITE_TARGETS   = array( 'same', 'new_tab' );
+	private const ALLOWED_VIEW_SITE_POSITIONS = array( 'left', 'right', 'logo_submenu' );
+	private const ALLOWED_VIEW_SITE_DISPLAYS  = array( 'both', 'same', 'new_tab' );
 	private const ALLOWED_LOADER_STYLES       = array( 'topbar_safe', 'topbar', 'spinner', 'dots', 'pulse', 'wave', 'card' );
 	private const ALLOWED_LOADER_BACKDROPS    = array( 'none', 'translucent', 'blur' );
 
@@ -119,8 +121,10 @@ final class Settings {
 			'custom_logo_position'     => 'top-left',
 			'custom_logo_frame'        => 'none',
 			'custom_logo_link'             => '',
-			'custom_logo_show_view_site'   => true,
-			'custom_logo_view_site_target' => 'same',
+			'custom_logo_show_view_site'     => true,
+			'custom_logo_view_site_position' => 'left',
+			'custom_logo_view_site_display'  => 'both',
+			'custom_logo_view_site_target'   => 'same',
 			// Loading animations & transition preloader.
 			'loader_enabled'           => true,
 			'loader_style'             => 'topbar_safe',
@@ -168,6 +172,8 @@ final class Settings {
 				'custom_logo_frame',
 				'custom_logo_link',
 				'custom_logo_show_view_site',
+				'custom_logo_view_site_position',
+				'custom_logo_view_site_display',
 				'custom_logo_view_site_target',
 			),
 			'dark_palette'  => array(
@@ -526,6 +532,16 @@ final class Settings {
 			$view_site_target = 'same';
 		}
 
+		$view_site_position = isset( $input['custom_logo_view_site_position'] ) ? sanitize_key( (string) $input['custom_logo_view_site_position'] ) : (string) $defaults['custom_logo_view_site_position'];
+		if ( ! in_array( $view_site_position, self::ALLOWED_VIEW_SITE_POSITIONS, true ) ) {
+			$view_site_position = 'left';
+		}
+
+		$view_site_display = isset( $input['custom_logo_view_site_display'] ) ? sanitize_key( (string) $input['custom_logo_view_site_display'] ) : (string) $defaults['custom_logo_view_site_display'];
+		if ( ! in_array( $view_site_display, self::ALLOWED_VIEW_SITE_DISPLAYS, true ) ) {
+			$view_site_display = 'both';
+		}
+
 		$loader_style = isset( $input['loader_style'] ) ? sanitize_key( (string) $input['loader_style'] ) : (string) $defaults['loader_style'];
 		if ( ! in_array( $loader_style, self::ALLOWED_LOADER_STYLES, true ) ) {
 			$loader_style = (string) $defaults['loader_style'];
@@ -604,8 +620,10 @@ final class Settings {
 			'custom_logo_position'     => $logo_pos,
 			'custom_logo_frame'        => $logo_frame,
 			'custom_logo_link'             => $this->clean_logo_url( $input['custom_logo_link'] ?? '' ),
-			'custom_logo_show_view_site'   => ! empty( $input['custom_logo_show_view_site'] ),
-			'custom_logo_view_site_target' => $view_site_target,
+			'custom_logo_show_view_site'     => ! empty( $input['custom_logo_show_view_site'] ),
+			'custom_logo_view_site_position' => $view_site_position,
+			'custom_logo_view_site_display'  => $view_site_display,
+			'custom_logo_view_site_target'   => 'new_tab' === $view_site_display ? 'new_tab' : ( 'same' === $view_site_display ? 'same' : $view_site_target ),
 			// Loading animations & transition preloader.
 			'loader_enabled'           => ! empty( $input['loader_enabled'] ),
 			'loader_style'             => $loader_style,

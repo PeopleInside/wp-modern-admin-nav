@@ -4,13 +4,21 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.4
+Stable tag: 1.6.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.5 =
+* Feature: Enabled **"View site"** by default (with one-time upgrade migration), added placement choices (**Left**, **Right**, or **Submenu on logo hover**), display choices (**Both options**, **Same window only**, or **New tab only**), and two symmetric icon buttons right after **"View site"** (browser window with inward arrow for same window, external arrow for new tab) with hover tooltips.
+* Enhancement: Enlarged the top-right and dropdown account avatars, redesigned the account dropdown card with a CSS Grid header so **"Edit profile"** always wraps cleanly onto its own line underneath the user name, and added a subtle animated green online indicator dot at the bottom-right of the avatar.
+* Fix: Replaced `<rect>` and `<circle>` elements in the System/Light/Dark mode admin bar toggle SVGs with pure `<path>` icons (plus a client-side fallback guard) and added descriptive hover tooltips so the System Mode monitor icon always renders completely.
+* Enhancement: Displayed the explicit database engine and version in the admin footer (e.g. `MariaDB 10.11.6`, `MySQL 8.0.36`, `Percona`, or `SQLite`) and replaced the footer IPv6 native `title` attribute with an interactive popover showing selectable IPv6 text, a one-click Copy button, a close (`×`) button, and auto-close on mouse leave / Escape.
+* Fix: Prevented UpdraftPlus fixed bottom save banners on `options-general.php?page=updraftplus` from sliding underneath the left admin sidebar via explicit CSS offsets and improved `initSidebarOverlapFix()` observation.
+* Fix: Fixed clipped sidebar menu icons and stray fallback Dashicon gears appearing beside custom plugin icons (such as Activity Log, LoginPress, Content Views, and WP Dark Mode) by unifying `div.wp-menu-image` sizing to `24px × 24px` with `overflow: visible`, hiding stray `<br>` nodes, removing `!important` from `::before` display/size, preserving inline SVG fills, and hiding `::before` when a menu item renders its own SVG, `<img>`, or `url()` background image.
 
 = 1.6.4 =
 * Fix: Fixed third-party plugin settings boxes with inline light neutral backgrounds (such as `style="background:#fff"`, `style="background: #fff"`, `style="background:#f6f7f7"`, `#f0f0f1`, `white`, and `rgb(255, 255, 255)`) staying bright white in Dark Mode while WordPress `.description` text inside them was lightened — adding safe zero-FOUC CSS overrides (preserving tinted semantic notices, translucent `rgba(...)` boxes, left accent borders, editors, buttons, and 2FA QR code frames).

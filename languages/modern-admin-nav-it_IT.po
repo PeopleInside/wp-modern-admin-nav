@@ -244,3 +244,65 @@ msgstr "Velocità scorrimento barra in alto"
 
 msgid "Lower values scroll faster across the top bar (default: 1150ms). Applies to both top bar styles."
 msgstr "Valori più bassi rendono lo scorrimento più veloce (predefinito: 1150ms). Si applica a entrambi gli stili barra superiore."
+
+msgid "System Mode (follows your device) — click for Light Mode"
+msgstr "Modalità sistema (segue il dispositivo) — clicca per Modalità chiara"
+
+msgid "Light Mode — click for Dark Mode"
+msgstr "Modalità chiara — clicca per Modalità scura"
+
+msgid "Dark Mode — click for System Mode"
+msgstr "Modalità scura — clicca per Modalità sistema"
+
+msgid "View site (opens in the same window)"
+msgstr "Visualizza sito (apre nella stessa finestra)"
+
+msgid "Show \"View site\" link in the admin bar"
+msgstr "Mostra il link \"Visualizza sito\" nella barra admin"
+
+msgid "Enabled by default for quick access to your public site with distinct icons for same window and new tab."
+msgstr "Attivo di default per accedere rapidamente al sito pubblico con icone distinte per stessa finestra e nuova scheda."
+
+msgid "\"View site\" position"
+msgstr "Posizione \"Visualizza sito\""
+
+msgid "Left (next to logo)"
+msgstr "Sinistra (accanto al logo)"
+
+msgid "Right (next to profile)"
+msgstr "Destra (accanto al profilo)"
+
+msgid "Submenu on logo hover"
+msgstr "Sottomenu al passaggio sul logo"
+
+msgid "\"View site\" options"
+msgstr "Opzioni \"Visualizza sito\""
+
+msgid "Both options (same window + new tab)"
+msgstr "Entrambe le opzioni (stessa finestra + nuova scheda)"
+
+msgid "Same window only"
+msgstr "Solo stessa finestra"
+
+msgid "New tab only"
+msgstr "Solo nuova scheda"
+
+msgid "Shows distinct icons: Home icon for same window, external arrow icon for new tab."
+msgstr "Mostra icone distinte: icona Home per la stessa finestra, freccia esterna per una nuova scheda."
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Copied!"
+msgstr "Copiato!"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Show PHP, database, memory, WP Memory, and IP info in admin footer (admins only)"
+msgstr "Mostra PHP, database, memoria, WP Memory e IP nel footer admin (solo amministratori)"
+
+msgid "Shows distinct icons after \"View site\": window with inner arrow for same window, external arrow for new tab."
+msgstr "Mostra icone distinte dopo \"Visualizza sito\": finestra con freccia interna per la stessa finestra, freccia esterna per una nuova scheda."
+
+

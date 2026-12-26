@@ -243,3 +243,65 @@ msgstr ""
 
 msgid "Lower values scroll faster across the top bar (default: 1150ms). Applies to both top bar styles."
 msgstr ""
+
+msgid "System Mode (follows your device) — click for Light Mode"
+msgstr ""
+
+msgid "Light Mode — click for Dark Mode"
+msgstr ""
+
+msgid "Dark Mode — click for System Mode"
+msgstr ""
+
+msgid "View site (opens in the same window)"
+msgstr ""
+
+msgid "Show \"View site\" link in the admin bar"
+msgstr ""
+
+msgid "Enabled by default for quick access to your public site with distinct icons for same window and new tab."
+msgstr ""
+
+msgid "\"View site\" position"
+msgstr ""
+
+msgid "Left (next to logo)"
+msgstr ""
+
+msgid "Right (next to profile)"
+msgstr ""
+
+msgid "Submenu on logo hover"
+msgstr ""
+
+msgid "\"View site\" options"
+msgstr ""
+
+msgid "Both options (same window + new tab)"
+msgstr ""
+
+msgid "Same window only"
+msgstr ""
+
+msgid "New tab only"
+msgstr ""
+
+msgid "Shows distinct icons: Home icon for same window, external arrow icon for new tab."
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copied!"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Show PHP, database, memory, WP Memory, and IP info in admin footer (admins only)"
+msgstr ""
+
+msgid "Shows distinct icons after \"View site\": window with inner arrow for same window, external arrow for new tab."
+msgstr ""
+
+

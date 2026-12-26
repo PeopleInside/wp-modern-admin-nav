@@ -47,6 +47,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			$this->maybe_migrate_expand_active_submenu();
 			$this->maybe_migrate_v163_defaults();
+			$this->maybe_migrate_v165_defaults();
 			$this->settings->register_hooks();
 			$this->assets->register_hooks();
 			$this->admin_page->register_hooks();
@@ -104,6 +105,25 @@ final class Plugin {
 	}
 
 	/**
+	 * One-time v1.6.5 migration: enable "View site" by default and initialize
+	 * its new position ('left') and display mode ('both') on upgrading sites.
+	 */
+	private function maybe_migrate_v165_defaults(): void {
+		if ( get_option( 'man_v165_defaults_migrated', false ) ) {
+			return;
+		}
+		$stored = get_option( Settings::OPTION_KEY, null );
+		if ( is_array( $stored ) ) {
+			$merged                                   = array_merge( Settings::get_defaults(), $stored );
+			$merged['custom_logo_show_view_site']     = true;
+			$merged['custom_logo_view_site_position'] = ! empty( $stored['custom_logo_view_site_position'] ) ? (string) $stored['custom_logo_view_site_position'] : 'left';
+			$merged['custom_logo_view_site_display']  = ! empty( $stored['custom_logo_view_site_display'] ) ? (string) $stored['custom_logo_view_site_display'] : 'both';
+			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $merged ), false );
+		}
+		update_option( 'man_v165_defaults_migrated', 1, false );
+	}
+
+	/**
 	 * Show useful runtime diagnostics in the admin footer (admins only, toggleable in settings).
 	 */
 	public function filter_admin_footer_info( mixed $content ): mixed {
@@ -119,7 +139,7 @@ final class Plugin {
 		$mem_used   = size_format( memory_get_usage( true ) );
 		$mem_limit  = (string) ini_get( 'memory_limit' );
 		$wp_mem     = defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : $mem_limit;
-		$db_ver     = is_object( $wpdb ) && method_exists( $wpdb, 'db_version' ) ? (string) $wpdb->db_version() : '';
+		$db_label   = $this->resolve_database_version_label();
 		$srv_ips     = $this->resolve_server_ips();
 		$server_ipv4 = $srv_ips['ipv4'];
 		$server_ipv6 = $srv_ips['ipv6'];
@@ -135,23 +155,25 @@ final class Plugin {
 			sprintf( 'WP Memory %s', esc_html( $wp_mem ) ),
 		);
 
-		if ( '' !== $db_ver ) {
-			$parts[] = sprintf( 'DB %s', esc_html( $db_ver ) );
+		if ( '' !== $db_label ) {
+			$parts[] = esc_html( $db_label );
 		}
 		if ( '' !== $server_ipv4 ) {
 			$ip_html = sprintf( '%s %s', esc_html( I18n::t( 'Server IP' ) ), esc_html( $server_ipv4 ) );
 			if ( '' !== $server_ipv6 ) {
 				$ip_html .= sprintf(
-					' <span class="man-footer-badge" title="%s">IPv6</span>',
+					' <button type="button" class="man-footer-badge man-ipv6-badge" data-ipv6="%s" data-ipv6-label="%s" aria-expanded="false" aria-haspopup="dialog">IPv6</button>',
+					esc_attr( $server_ipv6 ),
 					esc_attr( 'IPv6: ' . $server_ipv6 )
 				);
 			}
 			$parts[] = $ip_html;
 		} elseif ( '' !== $server_ipv6 ) {
 			$parts[] = sprintf(
-				'%s %s <span class="man-footer-badge" title="%s">%s</span>',
+				'%s %s <button type="button" class="man-footer-badge man-ipv6-badge" data-ipv6="%s" data-ipv6-label="%s" aria-expanded="false" aria-haspopup="dialog">%s</button>',
 				esc_html( I18n::t( 'Server IP' ) ),
 				esc_html( $server_ipv6 ),
+				esc_attr( $server_ipv6 ),
 				esc_attr( I18n::t( 'IPv6 address active (no IPv4 detected)' ) ),
 				esc_html( I18n::t( 'IPv6 only' ) )
 			);
@@ -167,6 +189,47 @@ final class Plugin {
 		}
 
 		return '<span class="man-footer-info">' . implode( ' <span class="man-footer-sep" aria-hidden="true">·</span> ', $parts ) . '</span>';
+	}
+
+	/**
+	 * Detect the database engine name and version (e.g. "MariaDB 10.11.6", "MySQL 8.0.36", or "SQLite 3.45.0").
+	 */
+	private function resolve_database_version_label(): string {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) ) {
+			return '';
+		}
+
+		$server_info = '';
+		if ( method_exists( $wpdb, 'db_server_info' ) ) {
+			$server_info = trim( (string) $wpdb->db_server_info() );
+		}
+		$db_ver = method_exists( $wpdb, 'db_version' ) ? trim( (string) $wpdb->db_version() ) : '';
+
+		$raw = '' !== $server_info ? $server_info : $db_ver;
+		if ( '' === $raw ) {
+			return '';
+		}
+
+		$lower = strtolower( $raw );
+		if ( str_contains( $lower, 'mariadb' ) ) {
+			$engine = 'MariaDB';
+			$ver    = preg_match( '/(\d+\.\d+(?:\.\d+)?)-mariadb/i', $raw, $m )
+				? $m[1]
+				: ( '' !== $db_ver ? $db_ver : $raw );
+			return $engine . ' ' . $ver;
+		}
+		if ( str_contains( $lower, 'sqlite' ) || defined( 'SQLITE_DB_DROPIN_VERSION' ) ) {
+			$ver = preg_match( '/(\d+\.\d+(?:\.\d+)?)/', $raw, $m ) ? $m[1] : $db_ver;
+			return '' !== $ver ? 'SQLite ' . $ver : 'SQLite';
+		}
+		if ( str_contains( $lower, 'percona' ) ) {
+			$ver = '' !== $db_ver ? $db_ver : ( preg_match( '/(\d+\.\d+(?:\.\d+)?)/', $raw, $m ) ? $m[1] : '' );
+			return '' !== $ver ? 'Percona ' . $ver : 'Percona';
+		}
+
+		$clean_ver = '' !== $db_ver ? $db_ver : ( preg_match( '/(\d+\.\d+(?:\.\d+)?)/', $raw, $m ) ? $m[1] : $raw );
+		return 'MySQL ' . $clean_ver;
 	}
 
 	/**

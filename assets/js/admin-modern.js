@@ -1,5 +1,5 @@
 /**
- * Modern Admin Nav v1.6.4 — Client Controller (Vanilla ES2022, zero jQuery)
+ * Modern Admin Nav v1.6.5 — Client Controller (Vanilla ES2022, zero jQuery)
  *
  * Key fixes in v1.1.0:
  * - Writes cookie + localStorage + keepalive REST POST on every toggle so dark mode
@@ -381,19 +381,63 @@
     });
   }
 
+  const THEME_ICONS_SVG = {
+    system:
+      '<svg class="man-icon-system" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>' +
+        '<path d="M12 6a4 4 0 0 1 0 8V6z" fill="currentColor" stroke="none"/>' +
+        '<path d="M8 21h8"/><path d="M12 17v4"/>' +
+      '</svg>',
+    moon:
+      '<svg class="man-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>' +
+      '</svg>',
+    sun:
+      '<svg class="man-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>' +
+        '<path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/>' +
+      '</svg>',
+  };
+
+  function ensureAdminBarToggleIcons() {
+    const iconWrap = document.querySelector('#wp-admin-bar-man-theme-toggle .man-toggle-icon');
+    if (!iconWrap) return;
+    const sysSvg = iconWrap.querySelector('.man-icon-system');
+    const moonSvg = iconWrap.querySelector('.man-icon-moon');
+    const sunSvg = iconWrap.querySelector('.man-icon-sun');
+    const needsRebuild =
+      !sysSvg ||
+      !moonSvg ||
+      !sunSvg ||
+      sysSvg.querySelectorAll('path').length < 3 ||
+      sunSvg.querySelectorAll('path').length < 5;
+    if (needsRebuild) {
+      iconWrap.innerHTML = THEME_ICONS_SVG.system + THEME_ICONS_SVG.moon + THEME_ICONS_SVG.sun;
+    }
+  }
+
   function updateToggleUI(mode, resolved) {
+    ensureAdminBarToggleIcons();
     const labelText =
       mode === 'system'
         ? (i18n.systemModeLabel || 'System Mode')
         : mode === 'dark'
           ? (i18n.darkModeLabel || 'Dark Mode')
           : (i18n.lightModeLabel || 'Light Mode');
+    const tooltipText =
+      mode === 'system'
+        ? (i18n.systemModeTooltip || 'System Mode (follows your device) — click for Light Mode')
+        : mode === 'dark'
+          ? (i18n.darkModeTooltip || 'Dark Mode — click for System Mode')
+          : (i18n.lightModeTooltip || 'Light Mode — click for Dark Mode');
     const cycleLabel = i18n.cycleThemeLabel || 'Cycle theme mode';
 
     const link = document.querySelector('#wp-admin-bar-man-theme-toggle > a');
     if (link) {
       link.setAttribute('aria-pressed', String(resolved === 'dark'));
-      link.setAttribute('aria-label', cycleLabel);
+      link.setAttribute('aria-label', tooltipText);
+      link.setAttribute('title', tooltipText);
+      link.setAttribute('data-man-tooltip', tooltipText);
       const label = link.querySelector('.man-toggle-label');
       if (label) label.textContent = labelText;
     }
@@ -1170,127 +1214,229 @@
 
   function buildViewSiteIcon(isNewTab) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'man-view-site-icon');
+    svg.setAttribute('class', 'man-view-site-icon ' + (isNewTab ? 'man-vs-icon-new-tab' : 'man-vs-icon-same'));
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '14');
-    svg.setAttribute('height', '14');
+    svg.setAttribute('width', '15');
+    svg.setAttribute('height', '15');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
     svg.setAttribute('stroke-width', '2');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('aria-hidden', 'true');
-    if (isNewTab) {
+    const paths = isNewTab
+      ? [
+          'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+          'M15 3h6v6',
+          'M10 14L21 3',
+        ]
+      : [
+          'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
+          'M4 9h16',
+          'M8.5 14.5h6.5',
+          'M12.5 12L15 14.5 12.5 17',
+        ];
+    paths.forEach((d) => {
       const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6');
-      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-      poly.setAttribute('points', '15 3 21 3 21 9');
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', '10');
-      line.setAttribute('y1', '14');
-      line.setAttribute('x2', '21');
-      line.setAttribute('y2', '3');
+      p.setAttribute('d', d);
       svg.appendChild(p);
-      svg.appendChild(poly);
-      svg.appendChild(line);
-    } else {
-      const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p1.setAttribute('d', 'M3 10.5L12 3l9 7.5');
-      const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p2.setAttribute('d', 'M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5');
-      const p3 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p3.setAttribute('d', 'M9 21v-6h6v6');
-      svg.appendChild(p1);
-      svg.appendChild(p2);
-      svg.appendChild(p3);
-    }
+    });
     return svg;
   }
 
-  function syncAdminBarViewSiteNode(show, targetMode, rootList) {
-    const existing = document.getElementById('wp-admin-bar-man-view-site');
-    if (!show || !rootList) {
-      if (existing) existing.remove();
-      return;
-    }
+  function removeAllViewSiteNodes() {
+    ['wp-admin-bar-man-view-site', 'wp-admin-bar-man-view-site-same', 'wp-admin-bar-man-view-site-new-tab'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    document.querySelectorAll('#wp-admin-bar-man-custom-logo .ab-sub-wrapper, #wp-admin-bar-man-view-site-default').forEach((wrap) => {
+      if (wrap.id === 'wp-admin-bar-man-view-site-default') {
+        wrap.remove();
+      } else if (!wrap.querySelector('li')) {
+        wrap.remove();
+      }
+    });
+  }
 
-    const isNewTab = targetMode === 'new_tab';
+  function ensureSubmenuList(parentLi) {
+    if (!parentLi) return null;
+    parentLi.classList.add('menupop');
+    let subWrap = parentLi.querySelector(':scope > .ab-sub-wrapper');
+    if (!subWrap) {
+      subWrap = document.createElement('div');
+      subWrap.className = 'ab-sub-wrapper';
+      parentLi.appendChild(subWrap);
+    }
+    let subUl = subWrap.querySelector(':scope > .ab-submenu');
+    if (!subUl) {
+      subUl = document.createElement('ul');
+      subUl.className = 'ab-submenu';
+      subWrap.appendChild(subUl);
+    }
+    return subUl;
+  }
+
+  function syncAdminBarViewSiteNode(show, position, displayMode, rootList, secondaryList, hasCustomLogo) {
+    removeAllViewSiteNodes();
+    if (!show) return;
+
+    const pos = position === 'right' || position === 'logo_submenu' ? position : 'left';
+    const mode = displayMode === 'same' || displayMode === 'new_tab' ? displayMode : 'both';
+    const showSame = mode === 'both' || mode === 'same';
+    const showNewTab = mode === 'both' || mode === 'new_tab';
+
     const homeUrl = sanitizeHttpUrl(cfg.homeUrl || '') || sanitizeHttpUrl(cfg.adminUrl || '') || '#';
     const labelText = i18n.viewSiteLabel || 'View site';
-    const titleText = isNewTab ? (i18n.viewSiteNewTabTitle || 'View site (opens in a new tab)') : labelText;
+    const sameTitle = i18n.viewSiteSameTitle || 'View site (opens in the same window)';
+    const newTabTitle = i18n.viewSiteNewTabTitle || 'View site (opens in a new tab)';
     const sameText = i18n.openInSameWindow || 'Open in same window';
     const newTabText = i18n.openInNewTab || 'Open in new tab';
 
-    let li = existing;
-    if (!li) {
-      li = document.createElement('li');
-      li.id = 'wp-admin-bar-man-view-site';
-      li.className = 'menupop man-view-site-node man-preserve-color';
+    if (pos === 'logo_submenu') {
+      const targetParent = hasCustomLogo
+        ? document.getElementById('wp-admin-bar-man-custom-logo')
+        : document.getElementById('wp-admin-bar-site-name');
+      const subUl = ensureSubmenuList(targetParent);
+      if (subUl) {
+        if (showSame) {
+          const liSame = document.createElement('li');
+          liSame.id = 'wp-admin-bar-man-view-site-same';
+          liSame.className = 'man-view-site-subnode man-view-site-same-node man-preserve-color';
+          const aSame = document.createElement('a');
+          aSame.className = 'ab-item';
+          aSame.setAttribute('href', homeUrl);
+          aSame.setAttribute('title', sameTitle);
+          aSame.appendChild(buildViewSiteIcon(false));
+          const span = document.createElement('span');
+          span.className = 'man-view-site-label';
+          span.textContent = sameText;
+          aSame.appendChild(span);
+          liSame.appendChild(aSame);
+          subUl.appendChild(liSame);
+        }
+        if (showNewTab) {
+          const liNew = document.createElement('li');
+          liNew.id = 'wp-admin-bar-man-view-site-new-tab';
+          liNew.className = 'man-view-site-subnode man-view-site-newtab-node man-preserve-color';
+          const aNew = document.createElement('a');
+          aNew.className = 'ab-item';
+          aNew.setAttribute('href', homeUrl);
+          aNew.setAttribute('title', newTabTitle);
+          aNew.setAttribute('target', '_blank');
+          aNew.setAttribute('rel', 'noopener noreferrer');
+          aNew.appendChild(buildViewSiteIcon(true));
+          const span = document.createElement('span');
+          span.className = 'man-view-site-label';
+          span.textContent = newTabText;
+          aNew.appendChild(span);
+          liNew.appendChild(aNew);
+          subUl.appendChild(liNew);
+        }
+        return;
+      }
+    }
 
-      const anchor = document.createElement('a');
-      anchor.className = 'ab-item';
-      anchor.setAttribute('role', 'menuitem');
-      anchor.setAttribute('aria-expanded', 'false');
-      li.appendChild(anchor);
+    const isRight = pos === 'right';
+    const targetList = isRight ? secondaryList : rootList;
+    if (!targetList) return;
+    const posClass = isRight ? 'man-view-site-right' : 'man-view-site-left';
 
-      const subWrap = document.createElement('div');
-      subWrap.className = 'ab-sub-wrapper';
-      const subUl = document.createElement('ul');
-      subUl.id = 'wp-admin-bar-man-view-site-default';
-      subUl.className = 'ab-submenu';
+    const nodesToAdd = [];
+    if (showSame && showNewTab) {
+      const liLabel = document.createElement('li');
+      liLabel.id = 'wp-admin-bar-man-view-site';
+      liLabel.className = 'man-view-site-node man-vs-group-label man-preserve-color ' + posClass;
+      const divLabel = document.createElement('div');
+      divLabel.className = 'ab-item ab-empty-item';
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'man-view-site-label';
+      labelSpan.textContent = labelText;
+      divLabel.appendChild(labelSpan);
+      liLabel.appendChild(divLabel);
+      nodesToAdd.push(liLabel);
 
       const liSame = document.createElement('li');
       liSame.id = 'wp-admin-bar-man-view-site-same';
-      liSame.className = 'man-view-site-subnode';
+      liSame.className = 'man-view-site-node man-view-site-same-node man-vs-group-btn man-vs-group-same man-preserve-color ' + posClass;
       const aSame = document.createElement('a');
       aSame.className = 'ab-item';
       aSame.setAttribute('href', homeUrl);
-      aSame.textContent = sameText;
+      aSame.setAttribute('title', sameTitle);
+      aSame.setAttribute('data-man-tooltip', sameTitle);
+      aSame.setAttribute('aria-label', sameTitle);
+      aSame.appendChild(buildViewSiteIcon(false));
+      const sameSr = document.createElement('span');
+      sameSr.className = 'screen-reader-text';
+      sameSr.textContent = sameText;
+      aSame.appendChild(sameSr);
       liSame.appendChild(aSame);
+      nodesToAdd.push(liSame);
 
       const liNew = document.createElement('li');
       liNew.id = 'wp-admin-bar-man-view-site-new-tab';
-      liNew.className = 'man-view-site-subnode';
+      liNew.className = 'man-view-site-node man-view-site-newtab-node man-vs-group-btn man-vs-group-newtab man-preserve-color ' + posClass;
       const aNew = document.createElement('a');
       aNew.className = 'ab-item';
       aNew.setAttribute('href', homeUrl);
+      aNew.setAttribute('title', newTabTitle);
+      aNew.setAttribute('data-man-tooltip', newTabTitle);
+      aNew.setAttribute('aria-label', newTabTitle);
       aNew.setAttribute('target', '_blank');
       aNew.setAttribute('rel', 'noopener noreferrer');
-      aNew.textContent = newTabText;
+      aNew.appendChild(buildViewSiteIcon(true));
+      const newSr = document.createElement('span');
+      newSr.className = 'screen-reader-text';
+      newSr.textContent = newTabText;
+      aNew.appendChild(newSr);
       liNew.appendChild(aNew);
-
-      subUl.appendChild(liSame);
-      subUl.appendChild(liNew);
-      subWrap.appendChild(subUl);
-      li.appendChild(subWrap);
-    }
-
-    const anchor = li.querySelector(':scope > a.ab-item');
-    if (anchor) {
-      anchor.setAttribute('href', homeUrl);
-      anchor.setAttribute('title', titleText);
-      if (isNewTab) {
-        anchor.setAttribute('target', '_blank');
-        anchor.setAttribute('rel', 'noopener noreferrer');
-      } else {
-        anchor.removeAttribute('target');
-        anchor.removeAttribute('rel');
-      }
-      anchor.textContent = '';
-      anchor.appendChild(buildViewSiteIcon(isNewTab));
+      nodesToAdd.push(liNew);
+    } else if (showSame) {
+      const liSame = document.createElement('li');
+      liSame.id = 'wp-admin-bar-man-view-site';
+      liSame.className = 'man-view-site-node man-view-site-same-node man-vs-single man-preserve-color ' + posClass;
+      const aSame = document.createElement('a');
+      aSame.className = 'ab-item';
+      aSame.setAttribute('href', homeUrl);
+      aSame.setAttribute('title', sameTitle);
+      aSame.setAttribute('data-man-tooltip', sameTitle);
+      aSame.appendChild(buildViewSiteIcon(false));
       const span = document.createElement('span');
       span.className = 'man-view-site-label';
       span.textContent = labelText;
-      anchor.appendChild(span);
+      aSame.appendChild(span);
+      liSame.appendChild(aSame);
+      nodesToAdd.push(liSame);
+    } else if (showNewTab) {
+      const liNew = document.createElement('li');
+      liNew.id = 'wp-admin-bar-man-view-site';
+      liNew.className = 'man-view-site-node man-view-site-newtab-node man-vs-single man-preserve-color ' + posClass;
+      const aNew = document.createElement('a');
+      aNew.className = 'ab-item';
+      aNew.setAttribute('href', homeUrl);
+      aNew.setAttribute('title', newTabTitle);
+      aNew.setAttribute('data-man-tooltip', newTabTitle);
+      aNew.setAttribute('target', '_blank');
+      aNew.setAttribute('rel', 'noopener noreferrer');
+      aNew.appendChild(buildViewSiteIcon(true));
+      const span = document.createElement('span');
+      span.className = 'man-view-site-label';
+      span.textContent = labelText;
+      aNew.appendChild(span);
+      liNew.appendChild(aNew);
+      nodesToAdd.push(liNew);
     }
 
-    if (li.parentElement !== rootList) {
+    if (isRight) {
+      const toggleEl = document.getElementById('wp-admin-bar-man-theme-toggle');
+      const ref = toggleEl && toggleEl.parentElement === targetList ? toggleEl : targetList.firstChild;
+      nodesToAdd.forEach((n) => targetList.insertBefore(n, ref));
+    } else {
       const logoEl = document.getElementById('wp-admin-bar-man-custom-logo');
-      if (logoEl && logoEl.parentElement === rootList && logoEl.nextSibling) {
-        rootList.insertBefore(li, logoEl.nextSibling);
-      } else {
-        rootList.prepend(li);
-      }
+      let ref = logoEl && logoEl.parentElement === targetList ? logoEl.nextSibling : targetList.firstChild;
+      nodesToAdd.forEach((n) => {
+        targetList.insertBefore(n, ref);
+        ref = n.nextSibling;
+      });
     }
   }
 
@@ -1310,7 +1456,8 @@
     const href = safeLink || sanitizeHttpUrl(cfg.adminUrl || '') || '#';
     const px = Math.max(16, Math.min(42, parseInt(opts.height, 10) || 22));
     const showViewSite = opts.showViewSite !== false;
-    const viewSiteTarget = opts.viewSiteTarget === 'new_tab' ? 'new_tab' : 'same';
+    const viewSitePosition = opts.viewSitePosition || 'left';
+    const viewSiteDisplay = opts.viewSiteDisplay || 'both';
 
     const barH = (enabled && px > 22 ? Math.max(32, px + 12) : 32) + 'px';
     root.style.setProperty('--man-logo-height', px + 'px');
@@ -1324,9 +1471,9 @@
 
     if (!enabled) {
       if (existingNode) existingNode.remove();
-      syncAdminBarViewSiteNode(false, viewSiteTarget, rootList);
       wpLogoNode?.classList.remove('man-logo-hidden-native');
       siteNameNode?.classList.remove('man-logo-hidden-native');
+      syncAdminBarViewSiteNode(showViewSite, viewSitePosition, viewSiteDisplay, rootList, secondaryList, false);
       syncGutenbergWButton({ enabled: false, url: '', alt, frame });
       return;
     }
@@ -1344,7 +1491,7 @@
     }
 
     node.className = 'man-custom-logo-node man-preserve-color ' + (position === 'top-left' ? 'man-logo-left' : 'man-logo-right');
-    const anchor = node.querySelector('a.ab-item');
+    const anchor = node.querySelector(':scope > a.ab-item');
     const img = node.querySelector('img');
     if (anchor) {
       anchor.setAttribute('href', href);
@@ -1363,13 +1510,12 @@
     if (position === 'top-left' && rootList) {
       siteNameNode?.classList.add('man-logo-hidden-native');
       if (node.parentElement !== rootList) rootList.prepend(node);
-      syncAdminBarViewSiteNode(showViewSite, viewSiteTarget, rootList);
     } else if (secondaryList) {
       siteNameNode?.classList.remove('man-logo-hidden-native');
-      syncAdminBarViewSiteNode(false, viewSiteTarget, rootList);
       if (node.parentElement !== secondaryList) secondaryList.appendChild(node);
     }
 
+    syncAdminBarViewSiteNode(showViewSite, viewSitePosition, viewSiteDisplay, rootList, secondaryList, true);
     syncGutenbergWButton({ enabled: true, url, alt, frame });
   }
 
@@ -1498,7 +1644,8 @@
       link: values.custom_logo_link || '',
       height: values.custom_logo_height || 22,
       showViewSite: values.custom_logo_show_view_site !== undefined ? Boolean(values.custom_logo_show_view_site) : true,
-      viewSiteTarget: values.custom_logo_view_site_target === 'new_tab' ? 'new_tab' : 'same',
+      viewSitePosition: values.custom_logo_view_site_position || 'left',
+      viewSiteDisplay: values.custom_logo_view_site_display || 'both',
     });
   }
 
@@ -1515,7 +1662,8 @@
     const linkEl = document.getElementById('man-custom-logo-link');
     const heightEl = document.getElementById('man-custom-logo-height');
     const showViewSiteEl = document.getElementById('man-custom-logo-show-view-site');
-    const viewSiteTargetEl = document.getElementById('man-custom-logo-view-site-target');
+    const viewSitePosEl = document.getElementById('man-custom-logo-view-site-position');
+    const viewSiteDisplayEl = document.getElementById('man-custom-logo-view-site-display');
 
     applyAdminBarLogoVisual({
       enabled: Boolean(enabledEl.checked),
@@ -1526,7 +1674,8 @@
       link: linkEl ? linkEl.value.trim() : '',
       height: heightEl ? heightEl.value : 22,
       showViewSite: showViewSiteEl ? Boolean(showViewSiteEl.checked) : true,
-      viewSiteTarget: viewSiteTargetEl ? viewSiteTargetEl.value : 'same',
+      viewSitePosition: viewSitePosEl ? viewSitePosEl.value : 'left',
+      viewSiteDisplay: viewSiteDisplayEl ? viewSiteDisplayEl.value : 'both',
     });
   }
 
@@ -1922,7 +2071,7 @@
       });
     }
 
-    ['man-custom-logo-enabled', 'man-custom-logo-position', 'man-custom-logo-frame', 'man-custom-logo-alt', 'man-custom-logo-link', 'man-custom-logo-show-view-site', 'man-custom-logo-view-site-target'].forEach((id) => {
+    ['man-custom-logo-enabled', 'man-custom-logo-position', 'man-custom-logo-frame', 'man-custom-logo-alt', 'man-custom-logo-link', 'man-custom-logo-show-view-site', 'man-custom-logo-view-site-position', 'man-custom-logo-view-site-display'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', syncLiveAdminBarLogo);
@@ -4273,17 +4422,7 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'man-customizer-theme-toggle man-preserve-color';
-    btn.innerHTML =
-      '<svg class="man-icon-system" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>' +
-      '</svg>' +
-      '<svg class="man-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>' +
-      '</svg>' +
-      '<svg class="man-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="4"/>' +
-        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' +
-      '</svg>';
+    btn.innerHTML = THEME_ICONS_SVG.system + THEME_ICONS_SVG.moon + THEME_ICONS_SVG.sun;
 
     btn.addEventListener('click', (event) => {
       event.preventDefault();
@@ -4387,7 +4526,7 @@
     const SKIP_OVERLAP = [
       '#adminmenumain', '#adminmenuback', '#adminmenuwrap', '#adminmenu',
       '#wpadminbar', '#wpfooter', '.man-floating-submenu',
-      '.man-floating-theme-toggle',
+      '.man-floating-theme-toggle', '.man-ipv6-popover',
       '.man-loader-overlay', '.man-loader-topbar', '.man-settings-wrap',
       '.media-modal', '.media-modal-backdrop', '.components-modal__frame',
       '.components-popover', '#TB_window', '.ui-dialog',
@@ -4395,67 +4534,93 @@
       '[class*="overlay"]', '[class*="backdrop"]', '[class*="modal"]',
     ].join(', ');
 
-    const run = () => {
-      restoreAll();
-      if (window.innerWidth < 783) return;
-      const menuCs = window.getComputedStyle(menuWrap);
-      if (menuCs.display === 'none' || menuCs.visibility === 'hidden') return;
-      const menuRect = menuWrap.getBoundingClientRect();
-      if (menuRect.width < 20 || menuRect.right <= 20 || menuRect.left > 10) return;
-
-      const sidebarRight = Math.round(menuRect.right);
-      const isFolded = document.body.classList.contains('folded');
-      const offsetVar = isFolded ? 'var(--man-sidebar-folded)' : 'var(--man-sidebar-width)';
-
-      const wpContent = document.getElementById('wpcontent');
-      const candidates = new Set();
-      if (wpContent) {
-        wpContent.querySelectorAll('header, [class*="header"], [class*="banner"], [class*="topbar"], [class*="navbar"], [id*="header"]').forEach((el) => candidates.add(el));
-        wpContent.querySelectorAll('#wpbody-content > *, #wpbody-content > * > *').forEach((el) => candidates.add(el));
+    const isUpdraftPage = () => {
+      try {
+        if (document.body.classList.contains('settings_page_updraftplus')) return true;
+        return /[?&]page=updraftplus(?:&|$)/i.test(window.location.search || '');
+      } catch (_err) {
+        return false;
       }
-      document.querySelectorAll('#wpwrap > *, body > div').forEach((el) => {
-        if (window.getComputedStyle(el).position === 'fixed') candidates.add(el);
-      });
+    };
 
-      candidates.forEach((el) => {
-        if (!el || el.nodeType !== 1) return;
-        if (el.closest(SKIP_OVERLAP)) return;
-        const cs = window.getComputedStyle(el);
-        if (cs.display === 'none' || cs.visibility === 'hidden') return;
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 200 || rect.height < 24 || rect.height > window.innerHeight * 0.45) return;
-        if (rect.left >= sidebarRight - 1 || rect.right <= 0) return;
+    let isApplying = false;
 
-        if (cs.position === 'fixed' || cs.position === 'absolute') {
-          if (rect.left < 0) return;
-          const op = el.offsetParent;
-          const isViewportAnchored =
-            cs.position === 'fixed' ||
-            !op ||
-            op === document.body ||
-            op === document.documentElement ||
-            op.id === 'wpwrap';
-          // Shift hardcoded WP-core sidebar offsets (e.g. left: 160px / 36px) to the real sidebar edge.
-          if (isViewportAnchored && (cs.position === 'fixed' || (rect.left >= 24 && rect.left <= 180))) {
-            save(el);
-            el.style.setProperty('left', offsetVar, 'important');
-            if (cs.right === 'auto' || cs.width.includes('calc') || rect.right > window.innerWidth - 2) {
-              el.style.setProperty('width', 'calc(100% - ' + offsetVar + ')', 'important');
-            }
-            el.style.setProperty('max-width', 'calc(100% - ' + offsetVar + ')', 'important');
-            el.setAttribute('data-man-sidebar-offset', 'fixed');
-            adjusted.add(el);
-          }
-        } else {
-          const ml = parseFloat(cs.marginLeft) || 0;
-          if (ml < -2 && rect.left >= sidebarRight - 120) {
-            save(el);
-            el.style.setProperty('margin-left', '0px', 'important');
-            el.setAttribute('data-man-sidebar-offset', 'margin');
-            adjusted.add(el);
+    const run = () => {
+      if (isApplying) return;
+      isApplying = true;
+      try {
+        restoreAll();
+        if (window.innerWidth < 783) return;
+        const menuCs = window.getComputedStyle(menuWrap);
+        if (menuCs.display === 'none' || menuCs.visibility === 'hidden') return;
+        const menuRect = menuWrap.getBoundingClientRect();
+        if (menuRect.width < 20 || menuRect.right <= 20 || menuRect.left > 10) return;
+
+        const sidebarRight = Math.round(menuRect.right);
+        const isFolded = document.body.classList.contains('folded');
+        const offsetVar = isFolded ? 'var(--man-sidebar-folded)' : 'var(--man-sidebar-width)';
+        const updraft = isUpdraftPage();
+
+        const wpContent = document.getElementById('wpcontent');
+        const candidates = new Set();
+        if (wpContent) {
+          wpContent
+            .querySelectorAll('header, [class*="header"], [class*="banner"], [class*="topbar"], [class*="navbar"], [id*="header"], [class*="snackbar"], [class*="toast"], [class*="save-bar"], [class*="bottom_bar"], [class*="bottom-bar"], [style*="fixed"]')
+            .forEach((el) => candidates.add(el));
+          wpContent.querySelectorAll('#wpbody-content > *, #wpbody-content > * > *').forEach((el) => candidates.add(el));
+          if (updraft) {
+            wpContent.querySelectorAll('div, section, aside, footer, p').forEach((el) => {
+              const p = window.getComputedStyle(el).position;
+              if (p === 'fixed' || p === 'sticky') candidates.add(el);
+            });
           }
         }
-      });
+        document.querySelectorAll('#wpwrap > *, body > div, body > section, body > aside, body > footer').forEach((el) => {
+          if (window.getComputedStyle(el).position === 'fixed') candidates.add(el);
+        });
+
+        candidates.forEach((el) => {
+          if (!el || el.nodeType !== 1) return;
+          if (el.closest(SKIP_OVERLAP)) return;
+          const cs = window.getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 180 || rect.height < 18 || rect.height > window.innerHeight * 0.45) return;
+          if (rect.left >= sidebarRight - 1 || rect.right <= 0) return;
+
+          if (cs.position === 'fixed' || cs.position === 'absolute') {
+            if (rect.left < 0) return;
+            const op = el.offsetParent;
+            const isViewportAnchored =
+              cs.position === 'fixed' ||
+              !op ||
+              op === document.body ||
+              op === document.documentElement ||
+              op.id === 'wpwrap';
+            // Shift hardcoded WP-core sidebar offsets or full-width fixed top/bottom banners to the real sidebar edge.
+            if (isViewportAnchored && (cs.position === 'fixed' || (rect.left >= 0 && rect.left <= 180))) {
+              save(el);
+              el.style.setProperty('left', offsetVar, 'important');
+              if (cs.right === 'auto' || cs.width.includes('calc') || rect.right > window.innerWidth - 2) {
+                el.style.setProperty('width', 'calc(100% - ' + offsetVar + ')', 'important');
+              }
+              el.style.setProperty('max-width', 'calc(100% - ' + offsetVar + ')', 'important');
+              el.setAttribute('data-man-sidebar-offset', 'fixed');
+              adjusted.add(el);
+            }
+          } else {
+            const ml = parseFloat(cs.marginLeft) || 0;
+            if (ml < -2 && rect.left >= sidebarRight - 120) {
+              save(el);
+              el.style.setProperty('margin-left', '0px', 'important');
+              el.setAttribute('data-man-sidebar-offset', 'margin');
+              adjusted.add(el);
+            }
+          }
+        });
+      } finally {
+        isApplying = false;
+      }
     };
 
     const schedule = (delay = 80) => {
@@ -4471,15 +4636,26 @@
     const rootObs = new MutationObserver(() => schedule(80));
     rootObs.observe(root, { attributes: true, attributeFilter: ['style'] });
     const contentObs = new MutationObserver((mutations) => {
+      if (isApplying) return;
       for (let i = 0; i < mutations.length; i += 1) {
-        if (mutations[i].addedNodes.length > 0) {
-          schedule(120);
+        const m = mutations[i];
+        if (m.type === 'childList' && m.addedNodes.length > 0) {
+          schedule(100);
           return;
+        }
+        if (m.type === 'attributes' && m.target && m.target.nodeType === 1 && !m.target.hasAttribute('data-man-sidebar-offset')) {
+          const pos = window.getComputedStyle(m.target).position;
+          if (pos === 'fixed' || pos === 'sticky') {
+            schedule(80);
+            return;
+          }
         }
       }
     });
-    const observeRoot = document.getElementById('wpbody-content') || document.body;
-    contentObs.observe(observeRoot, { childList: true, subtree: true });
+    const obsOpts = isUpdraftPage()
+      ? { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }
+      : { childList: true, subtree: true };
+    contentObs.observe(document.body, obsOpts);
   }
 
   function isBravePopupPage() {
@@ -4815,17 +4991,7 @@
     btn.type = 'button';
     btn.hidden = true;
     btn.className = 'man-floating-theme-toggle man-preserve-color wp-dark-mode-ignore';
-    btn.innerHTML =
-      '<svg class="man-icon-system" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>' +
-      '</svg>' +
-      '<svg class="man-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>' +
-      '</svg>' +
-      '<svg class="man-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="4"/>' +
-        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' +
-      '</svg>';
+    btn.innerHTML = THEME_ICONS_SVG.system + THEME_ICONS_SVG.moon + THEME_ICONS_SVG.sun;
 
     btn.addEventListener('click', (event) => {
       event.preventDefault();
@@ -4894,14 +5060,275 @@
     window.setTimeout(() => schedule(80), 2200);
   }
 
+  function initAccountAvatarEnhancer() {
+    const account = document.getElementById('wp-admin-bar-my-account');
+    if (!account) return;
+
+    const wrapAvatar = (img) => {
+      if (!img || !img.parentElement || img.parentElement.classList.contains('man-avatar-wrap')) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'man-avatar-wrap';
+      img.parentElement.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      const dot = document.createElement('span');
+      dot.className = 'man-online-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(dot);
+    };
+
+    const enhance = () => {
+      account.querySelectorAll(':scope > a.ab-item img.avatar, #wp-admin-bar-user-info img.avatar').forEach(wrapAvatar);
+    };
+
+    enhance();
+    const obs = new MutationObserver(enhance);
+    obs.observe(account, { childList: true, subtree: true });
+  }
+
+  function initFooterIpv6Popover() {
+    const badges = document.querySelectorAll('.man-ipv6-badge[data-ipv6]');
+    if (!badges.length) return;
+
+    const popover = document.createElement('div');
+    popover.className = 'man-ipv6-popover man-preserve-color wp-dark-mode-ignore';
+    popover.setAttribute('role', 'dialog');
+    popover.setAttribute('aria-label', 'IPv6');
+    popover.hidden = true;
+
+    const head = document.createElement('div');
+    head.className = 'man-ipv6-popover-head';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'man-ipv6-popover-title';
+    titleEl.textContent = 'IPv6';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'man-ipv6-close';
+    closeBtn.setAttribute('aria-label', i18n.closeLabel || 'Close');
+    closeBtn.setAttribute('title', i18n.closeLabel || 'Close');
+    closeBtn.textContent = '×';
+    head.appendChild(titleEl);
+    head.appendChild(closeBtn);
+
+    const row = document.createElement('div');
+    row.className = 'man-ipv6-popover-row';
+    const valueEl = document.createElement('code');
+    valueEl.className = 'man-ipv6-value';
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'man-ipv6-copy-btn';
+    copyBtn.textContent = i18n.copyLabel || 'Copy';
+    row.appendChild(valueEl);
+    row.appendChild(copyBtn);
+
+    const noteEl = document.createElement('p');
+    noteEl.className = 'man-ipv6-popover-note';
+    noteEl.hidden = true;
+
+    popover.appendChild(head);
+    popover.appendChild(row);
+    popover.appendChild(noteEl);
+    document.body.appendChild(popover);
+
+    let activeBadge = null;
+    let hideTimerIpv6 = null;
+    let copyTimer = null;
+    let suppressUntil = 0;
+
+    const cancelHide = () => {
+      if (hideTimerIpv6) {
+        window.clearTimeout(hideTimerIpv6);
+        hideTimerIpv6 = null;
+      }
+    };
+
+    const closePopover = (suppressMs = 0) => {
+      cancelHide();
+      if (suppressMs > 0) suppressUntil = Date.now() + suppressMs;
+      popover.hidden = true;
+      if (activeBadge) {
+        activeBadge.setAttribute('aria-expanded', 'false');
+        activeBadge = null;
+      }
+    };
+
+    const scheduleHide = () => {
+      cancelHide();
+      hideTimerIpv6 = window.setTimeout(() => closePopover(0), 220);
+    };
+
+    const positionPopover = (badge) => {
+      const rect = badge.getBoundingClientRect();
+      popover.style.left = '8px';
+      popover.style.top = '8px';
+      popover.hidden = false;
+      const popRect = popover.getBoundingClientRect();
+      let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+      left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, left));
+      let top = rect.top - popRect.height - 8;
+      if (top < 12) {
+        top = Math.min(window.innerHeight - popRect.height - 12, rect.bottom + 8);
+      }
+      popover.style.left = Math.round(left) + 'px';
+      popover.style.top = Math.round(top) + 'px';
+    };
+
+    const openPopover = (badge, force = false) => {
+      if (!force && Date.now() < suppressUntil) return;
+      cancelHide();
+      const ipv6 = badge.getAttribute('data-ipv6') || '';
+      const label = badge.getAttribute('data-ipv6-label') || '';
+      if (!ipv6) return;
+      if (activeBadge && activeBadge !== badge) {
+        activeBadge.setAttribute('aria-expanded', 'false');
+      }
+      activeBadge = badge;
+      activeBadge.setAttribute('aria-expanded', 'true');
+      valueEl.textContent = ipv6;
+      const showNote = label && label !== 'IPv6: ' + ipv6;
+      noteEl.textContent = showNote ? label : '';
+      noteEl.hidden = !showNote;
+      copyBtn.textContent = i18n.copyLabel || 'Copy';
+      copyBtn.classList.remove('is-copied');
+      positionPopover(badge);
+    };
+
+    const fallbackCopy = (text) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        return true;
+      } catch (_err) {
+        return false;
+      }
+    };
+
+    copyBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const text = valueEl.textContent || '';
+      if (!text) return;
+      const onDone = () => {
+        copyBtn.textContent = i18n.copiedLabel || 'Copied!';
+        copyBtn.classList.add('is-copied');
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyBtn.textContent = i18n.copyLabel || 'Copy';
+          copyBtn.classList.remove('is-copied');
+        }, 1800);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => {
+          if (fallbackCopy(text)) onDone();
+        });
+      } else if (fallbackCopy(text)) {
+        onDone();
+      }
+    });
+
+    closeBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closePopover(600);
+    });
+
+    popover.addEventListener('mouseenter', cancelHide);
+    popover.addEventListener('mouseleave', scheduleHide);
+
+    badges.forEach((badge) => {
+      badge.addEventListener('mouseenter', () => openPopover(badge, false));
+      badge.addEventListener('mouseleave', scheduleHide);
+      badge.addEventListener('focus', () => openPopover(badge, false));
+      badge.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (activeBadge === badge && !popover.hidden) {
+          closePopover(300);
+        } else {
+          openPopover(badge, true);
+        }
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (popover.hidden) return;
+      if (popover.contains(event.target)) return;
+      if (activeBadge && activeBadge.contains(event.target)) return;
+      closePopover(0);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !popover.hidden) {
+        closePopover(300);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeBadge && !popover.hidden) positionPopover(activeBadge);
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (activeBadge && !popover.hidden) positionPopover(activeBadge);
+    }, { passive: true });
+  }
+
+  function initMenuIconCleanup() {
+    const menu = document.getElementById('adminmenu');
+    if (!menu) return;
+
+    const markCustomIcons = () => {
+      menu.querySelectorAll('div.wp-menu-image').forEach((el) => {
+        if (el.classList.contains('svg') || el.querySelector('img, svg')) {
+          el.classList.add('man-has-custom-icon');
+          return;
+        }
+        const styleAttr = el.getAttribute('style') || '';
+        if (/background-image\s*:/i.test(styleAttr) && /url\(/i.test(styleAttr)) {
+          el.classList.add('man-has-custom-icon');
+          return;
+        }
+        const bg = window.getComputedStyle(el).backgroundImage || '';
+        if (bg && bg !== 'none' && /url\(/i.test(bg)) {
+          el.classList.add('man-has-custom-icon');
+        }
+      });
+    };
+
+    markCustomIcons();
+    window.setTimeout(markCustomIcons, 400);
+    window.setTimeout(markCustomIcons, 1200);
+  }
+
+  function initViewSiteTooltips() {
+    document.querySelectorAll('#wpadminbar .man-view-site-node > a.ab-item').forEach((a) => {
+      const title = a.getAttribute('title');
+      if (title && !a.getAttribute('data-man-tooltip')) {
+        a.setAttribute('data-man-tooltip', title);
+      }
+      if (title && !a.getAttribute('aria-label')) {
+        a.setAttribute('aria-label', title);
+      }
+    });
+  }
+
   function boot() {
     initThemeSync();
+    ensureAdminBarToggleIcons();
+    initViewSiteTooltips();
+    initAccountAvatarEnhancer();
+    initFooterIpv6Popover();
     initCustomizerThemeToggle();
     initGutenbergTopOffset();
     initSidebarOverlapFix();
     initLogoMediaPicker();
     initGutenbergLogoWatcher();
     initSidebarSearch();
+    initMenuIconCleanup();
     initScrollRestoration();
     initFloatingSubmenus();
     initMobileAdminBarScroll();

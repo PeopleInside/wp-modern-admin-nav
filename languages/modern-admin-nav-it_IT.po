@@ -254,14 +254,14 @@ msgstr "Modalità chiara — clicca per Modalità scura"
 msgid "Dark Mode — click for System Mode"
 msgstr "Modalità scura — clicca per Modalità sistema"
 
-msgid "View site (opens in the same window)"
-msgstr "Visualizza sito (apre nella stessa finestra)"
+msgid "View site (opens in the same tab)"
+msgstr "Visualizza sito (apre nella stessa scheda)"
 
 msgid "Show \"View site\" link in the admin bar"
 msgstr "Mostra il link \"Visualizza sito\" nella barra admin"
 
-msgid "Enabled by default for quick access to your public site with distinct icons for same window and new tab."
-msgstr "Attivo di default per accedere rapidamente al sito pubblico con icone distinte per stessa finestra e nuova scheda."
+msgid "Enabled by default as a submenu on logo hover so you can open your public site in the same tab or a new tab."
+msgstr "Attivo di default nel sottomenu al passaggio sul logo, per aprire il sito pubblico nella stessa scheda o in una nuova scheda."
 
 msgid "\"View site\" position"
 msgstr "Posizione \"Visualizza sito\""
@@ -278,17 +278,53 @@ msgstr "Sottomenu al passaggio sul logo"
 msgid "\"View site\" options"
 msgstr "Opzioni \"Visualizza sito\""
 
-msgid "Both options (same window + new tab)"
-msgstr "Entrambe le opzioni (stessa finestra + nuova scheda)"
+msgid "Both options (same tab + new tab)"
+msgstr "Entrambe le opzioni (stessa scheda + nuova scheda)"
 
-msgid "Same window only"
-msgstr "Solo stessa finestra"
+msgid "Same tab only"
+msgstr "Solo stessa scheda"
 
 msgid "New tab only"
 msgstr "Solo nuova scheda"
 
-msgid "Shows distinct icons: Home icon for same window, external arrow icon for new tab."
-msgstr "Mostra icone distinte: icona Home per la stessa finestra, freccia esterna per una nuova scheda."
+msgid "Same tab"
+msgstr "Stessa scheda"
+
+msgid "Open in same tab"
+msgstr "Apri nella stessa scheda"
+
+msgid "Open site in same tab"
+msgstr "Apri sito nella stessa scheda"
+
+msgid "Open site in a new tab"
+msgstr "Apri sito in una nuova scheda"
+
+msgid "Open public site in same tab"
+msgstr "Apri sito pubblico nella stessa scheda"
+
+msgid "Open public site in a new tab"
+msgstr "Apri sito pubblico in una nuova scheda"
+
+msgid "View public site (opens in the same tab)"
+msgstr "Visualizza il sito pubblico (apre nella stessa scheda)"
+
+msgid "View public site (opens in a new tab)"
+msgstr "Visualizza il sito pubblico (apre in una nuova scheda)"
+
+msgid "View public site"
+msgstr "Visualizza il sito pubblico"
+
+msgid "Go to Dashboard"
+msgstr "Vai alla dashboard"
+
+msgid "Go to Dashboard (opens in the same tab)"
+msgstr "Vai alla dashboard (apre nella stessa scheda)"
+
+msgid "Optional destination for the logo link, or for the \"Go to Dashboard\" item inside the logo hover menu (the logo is non-clickable only when \"View site\" is set to the logo hover submenu)."
+msgstr "Destinazione opzionale per il link del logo o per la voce \"Vai alla dashboard\" nel menu al passaggio sul logo (il logo non è cliccabile solo quando \"Visualizza sito\" è nel sottomenu al passaggio sul logo)."
+
+msgid "Shows distinct icons: Home icon for same tab, external arrow icon for new tab."
+msgstr "Mostra icone distinte: icona Home per la stessa scheda, freccia esterna per una nuova scheda."
 
 msgid "Copy"
 msgstr "Copia"
@@ -302,7 +338,7 @@ msgstr "Chiudi"
 msgid "Show PHP, database, memory, WP Memory, and IP info in admin footer (admins only)"
 msgstr "Mostra PHP, database, memoria, WP Memory e IP nel footer admin (solo amministratori)"
 
-msgid "Shows distinct icons after \"View site\": window with inner arrow for same window, external arrow for new tab."
-msgstr "Mostra icone distinte dopo \"Visualizza sito\": finestra con freccia interna per la stessa finestra, freccia esterna per una nuova scheda."
+msgid "Shows distinct icons after \"View site\": tab with inner arrow for same tab, external arrow for new tab."
+msgstr "Mostra icone distinte dopo \"Visualizza sito\": scheda con freccia interna per la stessa scheda, freccia esterna per una nuova scheda."
 
 

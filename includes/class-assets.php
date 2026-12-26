@@ -366,7 +366,7 @@ final class Assets {
 			'customLogoAlt'     => (string) ( $opts['custom_logo_alt'] ?: get_bloginfo( 'name' ) ),
 			'customLogoFrame'   => (string) $opts['custom_logo_frame'],
 			'viewSiteShow'      => ! empty( $opts['custom_logo_show_view_site'] ),
-			'viewSitePosition'  => (string) ( $opts['custom_logo_view_site_position'] ?? 'left' ),
+			'viewSitePosition'  => (string) ( $opts['custom_logo_view_site_position'] ?? 'logo_submenu' ),
 			'viewSiteDisplay'   => (string) ( $opts['custom_logo_view_site_display'] ?? 'both' ),
 			'loaderEnabled'     => ! empty( $opts['loader_enabled'] ),
 			'loaderStyle'       => (string) $opts['loader_style'],
@@ -392,10 +392,13 @@ final class Assets {
 				'darkModeTooltip'     => I18n::t( 'Dark Mode — click for System Mode' ),
 				'cycleThemeLabel'     => I18n::t( 'Cycle theme mode' ),
 				'viewSiteLabel'       => I18n::t( 'View site' ),
-				'viewSiteSameTitle'   => I18n::t( 'View site (opens in the same window)' ),
-				'viewSiteNewTabTitle' => I18n::t( 'View site (opens in a new tab)' ),
-				'openInSameWindow'    => I18n::t( 'Open in same window' ),
-				'openInNewTab'        => I18n::t( 'Open in new tab' ),
+				'viewSiteSameTitle'      => I18n::t( 'View public site (opens in the same tab)' ),
+				'viewSiteNewTabTitle'    => I18n::t( 'View public site (opens in a new tab)' ),
+				'openInSameTab'          => I18n::t( 'Open public site in same tab' ),
+				'openInNewTab'           => I18n::t( 'Open public site in a new tab' ),
+				'viewSiteSubmenuHeading' => I18n::t( 'View public site' ),
+				'goToDashboard'          => I18n::t( 'Go to Dashboard' ),
+				'goToDashboardTitle'     => I18n::t( 'Go to Dashboard (opens in the same tab)' ),
 				'copyLabel'           => I18n::t( 'Copy' ),
 				'copiedLabel'         => I18n::t( 'Copied!' ),
 				'closeLabel'          => I18n::t( 'Close' ),
@@ -510,8 +513,20 @@ final class Assets {
 			);
 		}
 
-		$has_custom_logo = ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] );
-		$logo_position   = (string) ( $opts['custom_logo_position'] ?? 'top-left' );
+		$has_custom_logo   = ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] );
+		$logo_position     = (string) ( $opts['custom_logo_position'] ?? 'top-left' );
+		$vs_show           = ! empty( $opts['custom_logo_show_view_site'] );
+		$vs_pos            = (string) ( $opts['custom_logo_view_site_position'] ?? 'logo_submenu' );
+		$vs_display        = (string) ( $opts['custom_logo_view_site_display'] ?? 'both' );
+		$logo_uses_submenu = $has_custom_logo && $vs_show && 'logo_submenu' === $vs_pos;
+
+		// Tab with inward arrow (same tab) vs external arrow (new tab). Pure <path> for KSES safety.
+		$same_icon = '<svg class="man-view-site-icon man-vs-icon-same" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+			. '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/><path d="M8.5 14.5h6.5"/><path d="M12.5 12L15 14.5 12.5 17"/>'
+			. '</svg>';
+		$new_tab_icon = '<svg class="man-view-site-icon man-vs-icon-new-tab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+			. '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/>'
+			. '</svg>';
 
 		if ( $has_custom_logo ) {
 			$logo_url  = (string) $opts['custom_logo_url'];
@@ -529,63 +544,78 @@ final class Assets {
 			// Always hide the native WordPress "W" logo whenever a custom logo is active.
 			$wp_admin_bar->remove_node( 'wp-logo' );
 
+			$logo_classes = 'man-custom-logo-node ' . ( 'top-left' === $logo_position ? 'man-logo-left' : 'man-logo-right' ) . ' man-preserve-color' . ( $logo_uses_submenu ? ' man-logo-submenu-mode' : '' );
+			$logo_node    = array(
+				'id'    => 'man-custom-logo',
+				'title' => $img,
+				'meta'  => array(
+					'class' => $logo_classes,
+					'title' => $logo_alt,
+				),
+			);
+
 			if ( 'top-left' === $logo_position ) {
 				$wp_admin_bar->remove_node( 'site-name' );
-				$wp_admin_bar->add_node(
-					array(
-						'id'    => 'man-custom-logo',
-						'title' => $img,
-						'href'  => esc_url( $logo_link ),
-						'meta'  => array(
-							'class' => 'man-custom-logo-node man-logo-left man-preserve-color',
-							'title' => $logo_alt,
-						),
-					)
-				);
 			} else {
-				$wp_admin_bar->add_node(
-					array(
-						'id'     => 'man-custom-logo',
-						'parent' => 'top-secondary',
-						'title'  => $img,
-						'href'   => esc_url( $logo_link ),
-						'meta'   => array(
-							'class' => 'man-custom-logo-node man-logo-right man-preserve-color',
-							'title' => $logo_alt,
-						),
-					)
-				);
+				$logo_node['parent'] = 'top-secondary';
 			}
+
+			// Make the logo non-clickable only when View site uses the logo hover submenu.
+			if ( ! $logo_uses_submenu ) {
+				$logo_node['href'] = esc_url( $logo_link );
+			}
+
+			$wp_admin_bar->add_node( $logo_node );
 		}
 
-		// Render "View site" (enabled by default in 1.6.5) on left, right, or as logo hover submenu.
-		if ( ! empty( $opts['custom_logo_show_view_site'] ) ) {
-			$vs_pos     = (string) ( $opts['custom_logo_view_site_position'] ?? 'left' );
-			$vs_display = (string) ( $opts['custom_logo_view_site_display'] ?? 'both' );
+		// Render "Go to Dashboard" + "View public site" (enabled by default in hover submenu) with clear "tab" labels.
+		if ( $vs_show ) {
 			$home_url   = esc_url( home_url( '/' ) );
 			$view_label = I18n::t( 'View site' );
-
-			// Browser window with inward arrow (same window) vs external arrow (new tab). Pure <path> for KSES safety.
-			$same_icon = '<svg class="man-view-site-icon man-vs-icon-same" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-				. '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h16"/><path d="M8.5 14.5h6.5"/><path d="M12.5 12L15 14.5 12.5 17"/>'
-				. '</svg>';
-			$new_tab_icon = '<svg class="man-view-site-icon man-vs-icon-new-tab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-				. '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/>'
-				. '</svg>';
+			$dash_url   = ( $has_custom_logo && ! empty( $opts['custom_logo_link'] ) ) ? (string) $opts['custom_logo_link'] : admin_url();
 
 			if ( 'logo_submenu' === $vs_pos ) {
 				$parent_id = $has_custom_logo ? 'man-custom-logo' : ( $wp_admin_bar->get_node( 'site-name' ) ? 'site-name' : '' );
+				if ( 'site-name' === $parent_id ) {
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+					$is_settings_screen = isset( $_GET['page'] ) && Admin_Page::MENU_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) );
+					if ( ! $is_settings_screen ) {
+						$wp_admin_bar->remove_node( 'view-site' );
+					}
+				}
 				if ( '' !== $parent_id ) {
+					$wp_admin_bar->add_node(
+						array(
+							'id'     => 'man-logo-dashboard',
+							'parent' => $parent_id,
+							'title'  => $same_icon . '<span class="man-view-site-label">' . esc_html( I18n::t( 'Go to Dashboard' ) ) . '</span>',
+							'href'   => esc_url( $dash_url ),
+							'meta'   => array(
+								'class' => 'man-view-site-subnode man-logo-dashboard-node man-preserve-color',
+								'title' => I18n::t( 'Go to Dashboard (opens in the same tab)' ),
+							),
+						)
+					);
+					$wp_admin_bar->add_node(
+						array(
+							'id'     => 'man-view-site-heading',
+							'parent' => $parent_id,
+							'title'  => '<span class="man-view-site-heading-text">' . esc_html( I18n::t( 'View public site' ) ) . '</span>',
+							'meta'   => array(
+								'class' => 'man-view-site-heading man-preserve-color',
+							),
+						)
+					);
 					if ( 'both' === $vs_display || 'same' === $vs_display ) {
 						$wp_admin_bar->add_node(
 							array(
 								'id'     => 'man-view-site-same',
 								'parent' => $parent_id,
-								'title'  => $same_icon . '<span class="man-view-site-label">' . esc_html( I18n::t( 'Open in same window' ) ) . '</span>',
+								'title'  => $same_icon . '<span class="man-view-site-label">' . esc_html( I18n::t( 'Open public site in same tab' ) ) . '</span>',
 								'href'   => $home_url,
 								'meta'   => array(
 									'class' => 'man-view-site-subnode man-view-site-same-node man-preserve-color',
-									'title' => I18n::t( 'View site (opens in the same window)' ),
+									'title' => I18n::t( 'View public site (opens in the same tab)' ),
 								),
 							)
 						);
@@ -595,11 +625,11 @@ final class Assets {
 							array(
 								'id'     => 'man-view-site-new-tab',
 								'parent' => $parent_id,
-								'title'  => $new_tab_icon . '<span class="man-view-site-label">' . esc_html( I18n::t( 'Open in new tab' ) ) . '</span>',
+								'title'  => $new_tab_icon . '<span class="man-view-site-label">' . esc_html( I18n::t( 'Open public site in a new tab' ) ) . '</span>',
 								'href'   => $home_url,
 								'meta'   => array(
 									'class'  => 'man-view-site-subnode man-view-site-newtab-node man-preserve-color',
-									'title'  => I18n::t( 'View site (opens in a new tab)' ),
+									'title'  => I18n::t( 'View public site (opens in a new tab)' ),
 									'target' => '_blank',
 									'rel'    => 'noopener noreferrer',
 								),
@@ -615,7 +645,7 @@ final class Assets {
 				$show_newtab = ( 'both' === $vs_display || 'new_tab' === $vs_display );
 
 				if ( $show_same && $show_newtab ) {
-					// Label followed by two symmetric icon buttons (same window + new tab).
+					// Label followed by two symmetric icon buttons (same tab + new tab).
 					$label_args = array(
 						'id'    => 'man-view-site',
 						'title' => '<span class="man-view-site-label">' . esc_html( $view_label ) . '</span>',
@@ -625,20 +655,20 @@ final class Assets {
 					);
 					$same_args = array(
 						'id'    => 'man-view-site-same',
-						'title' => $same_icon . '<span class="screen-reader-text">' . esc_html( I18n::t( 'Open in same window' ) ) . '</span>',
+						'title' => $same_icon . '<span class="screen-reader-text">' . esc_html( I18n::t( 'Open public site in same tab' ) ) . '</span>',
 						'href'  => $home_url,
 						'meta'  => array(
 							'class' => 'man-view-site-node man-view-site-same-node man-vs-group-btn man-vs-group-same man-preserve-color ' . $pos_class,
-							'title' => I18n::t( 'View site (opens in the same window)' ),
+							'title' => I18n::t( 'View public site (opens in the same tab)' ),
 						),
 					);
 					$nt_args = array(
 						'id'    => 'man-view-site-new-tab',
-						'title' => $new_tab_icon . '<span class="screen-reader-text">' . esc_html( I18n::t( 'Open in new tab' ) ) . '</span>',
+						'title' => $new_tab_icon . '<span class="screen-reader-text">' . esc_html( I18n::t( 'Open public site in a new tab' ) ) . '</span>',
 						'href'  => $home_url,
 						'meta'  => array(
 							'class'  => 'man-view-site-node man-view-site-newtab-node man-vs-group-btn man-vs-group-newtab man-preserve-color ' . $pos_class,
-							'title'  => I18n::t( 'View site (opens in a new tab)' ),
+							'title'  => I18n::t( 'View public site (opens in a new tab)' ),
 							'target' => '_blank',
 							'rel'    => 'noopener noreferrer',
 						),
@@ -658,7 +688,7 @@ final class Assets {
 						'href'  => $home_url,
 						'meta'  => array(
 							'class' => 'man-view-site-node man-view-site-same-node man-vs-single man-preserve-color ' . $pos_class,
-							'title' => I18n::t( 'View site (opens in the same window)' ),
+							'title' => I18n::t( 'View public site (opens in the same tab)' ),
 						),
 					);
 					if ( '' !== $parent_id ) {
@@ -672,7 +702,7 @@ final class Assets {
 						'href'  => $home_url,
 						'meta'  => array(
 							'class'  => 'man-view-site-node man-view-site-newtab-node man-vs-single man-preserve-color ' . $pos_class,
-							'title'  => I18n::t( 'View site (opens in a new tab)' ),
+							'title'  => I18n::t( 'View public site (opens in a new tab)' ),
 							'target' => '_blank',
 							'rel'    => 'noopener noreferrer',
 						),

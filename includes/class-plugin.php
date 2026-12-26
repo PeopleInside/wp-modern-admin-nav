@@ -48,6 +48,7 @@ final class Plugin {
 			$this->maybe_migrate_expand_active_submenu();
 			$this->maybe_migrate_v163_defaults();
 			$this->maybe_migrate_v165_defaults();
+			$this->maybe_migrate_v166_defaults();
 			$this->settings->register_hooks();
 			$this->assets->register_hooks();
 			$this->admin_page->register_hooks();
@@ -121,6 +122,28 @@ final class Plugin {
 			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $merged ), false );
 		}
 		update_option( 'man_v165_defaults_migrated', 1, false );
+	}
+
+	/**
+	 * One-time v1.6.6 migration: set "View site" default position to the logo
+	 * hover submenu ('logo_submenu') on upgrading sites that were still using
+	 * the previous default ('left') or had no position stored.
+	 */
+	private function maybe_migrate_v166_defaults(): void {
+		if ( get_option( 'man_v166_view_site_submenu_migrated', false ) ) {
+			return;
+		}
+		$stored = get_option( Settings::OPTION_KEY, null );
+		if ( is_array( $stored ) ) {
+			$merged = array_merge( Settings::get_defaults(), $stored );
+			$cur    = isset( $stored['custom_logo_view_site_position'] ) ? (string) $stored['custom_logo_view_site_position'] : '';
+			if ( '' === $cur || 'left' === $cur ) {
+				$merged['custom_logo_view_site_position'] = 'logo_submenu';
+			}
+			$merged['custom_logo_view_site_display'] = ! empty( $stored['custom_logo_view_site_display'] ) ? (string) $stored['custom_logo_view_site_display'] : 'both';
+			update_option( Settings::OPTION_KEY, $this->settings->sanitize( $merged ), false );
+		}
+		update_option( 'man_v166_view_site_submenu_migrated', 1, false );
 	}
 
 	/**
@@ -360,11 +383,17 @@ final class Plugin {
 			$extra[] = 'man-smart-dark-colors';
 		}
 
-		if ( ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] ) ) {
+		$has_custom_logo = ! empty( $opts['custom_logo_enabled'] ) && ! empty( $opts['custom_logo_url'] );
+		$vs_show         = ! empty( $opts['custom_logo_show_view_site'] );
+		$vs_pos          = (string) ( $opts['custom_logo_view_site_position'] ?? 'logo_submenu' );
+
+		if ( $has_custom_logo ) {
 			$extra[] = 'man-has-custom-logo';
 			if ( 'top-left' === $opts['custom_logo_position'] ) {
 				$extra[] = 'man-custom-logo-left';
 			}
+		} elseif ( $vs_show && 'logo_submenu' === $vs_pos ) {
+			$extra[] = 'man-hide-native-view-site';
 		}
 
 		return trim( $classes . ' ' . implode( ' ', $extra ) );

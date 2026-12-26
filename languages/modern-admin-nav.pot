@@ -253,13 +253,13 @@ msgstr ""
 msgid "Dark Mode — click for System Mode"
 msgstr ""
 
-msgid "View site (opens in the same window)"
+msgid "View site (opens in the same tab)"
 msgstr ""
 
 msgid "Show \"View site\" link in the admin bar"
 msgstr ""
 
-msgid "Enabled by default for quick access to your public site with distinct icons for same window and new tab."
+msgid "Enabled by default as a submenu on logo hover so you can open your public site in the same tab or a new tab."
 msgstr ""
 
 msgid "\"View site\" position"
@@ -277,16 +277,52 @@ msgstr ""
 msgid "\"View site\" options"
 msgstr ""
 
-msgid "Both options (same window + new tab)"
+msgid "Both options (same tab + new tab)"
 msgstr ""
 
-msgid "Same window only"
+msgid "Same tab only"
 msgstr ""
 
 msgid "New tab only"
 msgstr ""
 
-msgid "Shows distinct icons: Home icon for same window, external arrow icon for new tab."
+msgid "Same tab"
+msgstr ""
+
+msgid "Open in same tab"
+msgstr ""
+
+msgid "Open site in same tab"
+msgstr ""
+
+msgid "Open site in a new tab"
+msgstr ""
+
+msgid "Open public site in same tab"
+msgstr ""
+
+msgid "Open public site in a new tab"
+msgstr ""
+
+msgid "View public site (opens in the same tab)"
+msgstr ""
+
+msgid "View public site (opens in a new tab)"
+msgstr ""
+
+msgid "View public site"
+msgstr ""
+
+msgid "Go to Dashboard"
+msgstr ""
+
+msgid "Go to Dashboard (opens in the same tab)"
+msgstr ""
+
+msgid "Optional destination for the logo link, or for the \"Go to Dashboard\" item inside the logo hover menu (the logo is non-clickable only when \"View site\" is set to the logo hover submenu)."
+msgstr ""
+
+msgid "Shows distinct icons: Home icon for same tab, external arrow icon for new tab."
 msgstr ""
 
 msgid "Copy"
@@ -301,7 +337,7 @@ msgstr ""
 msgid "Show PHP, database, memory, WP Memory, and IP info in admin footer (admins only)"
 msgstr ""
 
-msgid "Shows distinct icons after \"View site\": window with inner arrow for same window, external arrow for new tab."
+msgid "Shows distinct icons after \"View site\": tab with inner arrow for same tab, external arrow for new tab."
 msgstr ""
 
 

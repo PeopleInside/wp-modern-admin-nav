@@ -4,13 +4,21 @@ Tags: admin, dark-mode, sidebar, wp-dark-mode, wordpress-7.2, custom-logo
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.5
+Stable tag: 1.6.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Modern WordPress 7.2 admin interface with persistent dark mode, System Mode toggle, customizable palettes, custom top-left logo, WP Dark Mode bridge, and scrollable left navigation.
 
 == Changelog ==
+
+= 1.6.6 =
+* Fix: Fixed the white left actions sidebar (`.media-frame-menu` / `.media-menu`, including the faint "Azioni" heading, menu links, active item, separator, and responsive menu toggle) and white attachment filename caption overlays (`.attachment .filename`) inside the WordPress Add Media / Media Library modal in Dark Mode, System Mode (when OS is dark), WP Dark Mode, and across all 6 Color Kits.
+* Fix: Added complete Dark/Light theme coverage for remaining Add Media modal panels and states — including the selection bar (`.media-selection`), "Insert from URL" / embed settings, uploader dropzone and status/progress bars, error banners, gallery/playlist settings, inline image editor (`.imgedit-wrap`), filter/search inputs, buttons, and dark-mode non-image icon legibility.
+* Fix: Extended the runtime Smart Contrast Auto-Fixer to scan `.media-modal` panels (including third-party tabs such as stock media libraries) and react when WordPress opens media modals (`body.modal-open`), while keeping thumbnail previews, checks, and unrelated `[role="dialog"]` popups untouched.
+* Enhancement: Extended responsive horizontal scrolling to the **desktop** top admin bar (`>= 783px`) whenever items exceed the available viewport width — removing the `783px–1180px` clipping (`overflow: hidden`) and `#wp-admin-bar-root-default` shrink overlap, adding theme-aware edge fade masks, chevron scroll buttons, bottom scroll progress bar, mouse-wheel/RTL horizontal scroll, unclipped floating dropdown submenus (right-aligned for right-side menus), and non-clipped floating tooltips.
+* Fix: Fixed desktop 3rd-level nested admin bar submenus (`.ab-submenu .ab-sub-wrapper`) inheriting `top: var(--man-adminbar-h)` / `left: 0` instead of opening cleanly beside their parent item.
+* Enhancement: Set **"View site"** to default to **Submenu on logo hover** (`logo_submenu`, with a one-time upgrade migration from the previous default), added a descriptive **"View public site"** heading, updated action labels to **"Open site in same tab"** / **"Open site in a new tab"**, and standardized all View Site labels and descriptions to use **"tab"** / **"scheda"** consistently. When **"View site"** is active in **Submenu on logo hover** mode, the custom logo is non-clickable and includes a **"Go to Dashboard"** link (same-tab icon) inside its hover submenu; in other positions the logo stays directly clickable.
 
 = 1.6.5 =
 * Feature: Enabled **"View site"** by default (with one-time upgrade migration), added placement choices (**Left**, **Right**, or **Submenu on logo hover**), display choices (**Both options**, **Same window only**, or **New tab only**), and two symmetric icon buttons right after **"View site"** (browser window with inward arrow for same window, external arrow for new tab) with hover tooltips.

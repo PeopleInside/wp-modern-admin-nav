@@ -122,7 +122,7 @@ final class Settings {
 			'custom_logo_frame'        => 'none',
 			'custom_logo_link'             => '',
 			'custom_logo_show_view_site'     => true,
-			'custom_logo_view_site_position' => 'left',
+			'custom_logo_view_site_position' => 'logo_submenu',
 			'custom_logo_view_site_display'  => 'both',
 			'custom_logo_view_site_target'   => 'same',
 			// Loading animations & transition preloader.
@@ -534,7 +534,7 @@ final class Settings {
 
 		$view_site_position = isset( $input['custom_logo_view_site_position'] ) ? sanitize_key( (string) $input['custom_logo_view_site_position'] ) : (string) $defaults['custom_logo_view_site_position'];
 		if ( ! in_array( $view_site_position, self::ALLOWED_VIEW_SITE_POSITIONS, true ) ) {
-			$view_site_position = 'left';
+			$view_site_position = 'logo_submenu';
 		}
 
 		$view_site_display = isset( $input['custom_logo_view_site_display'] ) ? sanitize_key( (string) $input['custom_logo_view_site_display'] ) : (string) $defaults['custom_logo_view_site_display'];

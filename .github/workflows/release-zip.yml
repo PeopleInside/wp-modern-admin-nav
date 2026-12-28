@@ -20,8 +20,8 @@ jobs:
           PLUGIN_NAME="modern-admin-nav"
           # Recupera la versione dal tag della release (es. 1.5.3)
           VERSION="${{ github.event.release.tag_name }}"
-          # Nome del file ZIP con la versione
-          ZIP_NAME="${PLUGIN_NAME}-${VERSION}.zip"
+          # Nome del file ZIP con la versione e prefisso wp-
+          ZIP_NAME="wp-${PLUGIN_NAME}-${VERSION}.zip"
           
           mkdir -p "$PLUGIN_NAME"
           
